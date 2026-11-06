@@ -15,9 +15,14 @@ extern "C" {
 #include <r_main.h>
 #include <r_state.h>
 #include <palette_esp32.h>
+#include <r_smooth_imp.h>
 extern doom_boolean advancedemo;
 extern int demosequence;
 }
+
+#ifdef DOOM_IMP_SHOWCASE
+#include "imp_showcase.h"
+#endif
 
 SET_LOOP_TASK_STACK_SIZE(24576);
 
@@ -267,6 +272,10 @@ public:
         }
 #endif
         drawFps();
+#ifdef DOOM_IMP_SHOWCASE
+        drawOverlayGlyph(0b010110010010111, 1);
+        drawOverlayGlyph(0b111001111100111, 65);
+#endif
         outputTimeUs_ += micros() - frameStartUs_;
         frameValid_ = true;
         ++frames_;
@@ -277,13 +286,14 @@ public:
         const uint32_t now = millis();
         if (now - lastReport_ >= 5000) {
             Serial.printf("DOOM: %.1f FPS, unique=%.1f FPS, logic=%.1f TPS, demo=%d, gametic=%d, output=%.2f ms, "
-                          "pixels=%.0f%%, PSRAM free=%u\n",
+                          "pixels=%.0f%%, smooth=%u, PSRAM free=%u\n",
                           frames_ * 1000.0f / (now - lastReport_),
                           uniqueFrames_ * 1000.0f / (now - lastReport_),
                           logicTics_ * 1000.0f / (now - lastReport_),
                           static_cast<int>(demoplayback), gametic,
                           outputTimeUs_ / (frames_ * 1000.0f),
                           updatedPixels_ * 100.0f / (frames_ * kWidth * kHeight),
+                          smooth_imp_draw_count,
                           heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
             frames_ = 0;
             uniqueFrames_ = 0;
@@ -481,6 +491,13 @@ void setup() {
     DG_Display = &display;
     DG_Input = nullptr;
 
+#ifdef DOOM_IMP_SHOWCASE
+    if (!ImpShowcase::begin()) fail("Preview init failed");
+    display.promoteFrameCache();
+    Serial.println("Imp showcase: left=original, right=interpolated, native size, 60 FPS");
+    return;
+#endif
+
     static char arg0[] = "doom";
     static char arg1[] = "-iwad";
     static char arg2[] = "/doom1.wad";
@@ -598,7 +615,11 @@ void loop() {
     const int beforeEpisode = gameepisode, beforeMap = gamemap;
     const uint32_t tickStarted = micros();
 #endif
+#ifdef DOOM_IMP_SHOWCASE
+    ImpShowcase::drawFrame();
+#else
     doomgeneric_Tick();
+#endif
 #ifdef DOOM_RENDER_PROFILE
     const uint32_t tickElapsed = micros() - tickStarted;
     if (wasLevel && gamestate == GS_LEVEL && gameepisode == beforeEpisode && gamemap == beforeMap &&

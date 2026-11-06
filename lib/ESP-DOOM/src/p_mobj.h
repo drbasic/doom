@@ -212,6 +212,8 @@ typedef struct mobj_s
     fixed_t interp_x, interp_y, interp_z;
     angle_t interp_angle;
     int interp_tic;
+    state_t *interp_state;
+    int interp_state_tics;
 
     // More list: links in sector (if needed)
     struct mobj_s*	snext;

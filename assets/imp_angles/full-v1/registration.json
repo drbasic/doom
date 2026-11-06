@@ -1,0 +1,338 @@
+[
+  {
+    "angle": 22.5,
+    "pose": "A",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      22,
+      13,
+      62,
+      69
+    ],
+    "native_sha256": "355a3524fd76780169e3809819c9562af015ed426057ff1bdd913921ee58e3c2"
+  },
+  {
+    "angle": 22.5,
+    "pose": "B",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      25,
+      13,
+      63,
+      69
+    ],
+    "native_sha256": "bb3edab93671e6736b91bbcae0fcf544bc162ec7e3f158f94452c07958c0add5"
+  },
+  {
+    "angle": 22.5,
+    "pose": "C",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      24,
+      10,
+      64,
+      69
+    ],
+    "native_sha256": "816c871c4acf4d57be6f92beb0873010da0c8e0a9a879665cefe479c71974d8f"
+  },
+  {
+    "angle": 22.5,
+    "pose": "D",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      24,
+      13,
+      65,
+      69
+    ],
+    "native_sha256": "2b75cba1523c8bbcd9a8d02f9f94f9f10afaeb5c19dd164eb6d9f7d6112e736b"
+  },
+  {
+    "angle": 22.5,
+    "pose": "E",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      20,
+      11,
+      60,
+      69
+    ],
+    "native_sha256": "3457495b65fd2d793a2db351f627997c54f70c4e12154f55e75bf6a5c2796301"
+  },
+  {
+    "angle": 22.5,
+    "pose": "F",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      18,
+      15,
+      62,
+      69
+    ],
+    "native_sha256": "ca6dbae08b155785d2f1219645706ff21db04ba8927475caccd5bf4d6016a5f9"
+  },
+  {
+    "angle": 22.5,
+    "pose": "G",
+    "source_sha256": "30bbdf153731fd1e3cb5daae3d107f7d9028f581898e1b8fe332165ee6d23776",
+    "registered_bounds": [
+      25,
+      14,
+      69,
+      69
+    ],
+    "native_sha256": "a6edea2a9f8769554b8756f6fffcb93349abd75087c2cbfe8d89f3ac214ecfda"
+  },
+  {
+    "angle": 67.5,
+    "pose": "A",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      24,
+      17,
+      62,
+      69
+    ],
+    "native_sha256": "5e96564ccd160c82b410cf4c93fb58a73607391570e97bb361905626a7588d3a"
+  },
+  {
+    "angle": 67.5,
+    "pose": "B",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      26,
+      15,
+      64,
+      69
+    ],
+    "native_sha256": "88409d008ddc071f4868c71db4a5ae12eb357d063263cbedbad6d01f407e1de7"
+  },
+  {
+    "angle": 67.5,
+    "pose": "C",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      26,
+      13,
+      62,
+      69
+    ],
+    "native_sha256": "6a9aa9547f8f4746725dc3a587aa48a2db1c62f5939934f7a29188514cee92b6"
+  },
+  {
+    "angle": 67.5,
+    "pose": "D",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      22,
+      17,
+      64,
+      69
+    ],
+    "native_sha256": "b667f273d31404b556fe670cc7799dd8e12938efcfa75bb21962ea684f358750"
+  },
+  {
+    "angle": 67.5,
+    "pose": "E",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      23,
+      17,
+      59,
+      69
+    ],
+    "native_sha256": "4ca2abf05c65760275f53292ed6b4ae904f4d77e3c8236f387a31db24072ba18"
+  },
+  {
+    "angle": 67.5,
+    "pose": "F",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      18,
+      17,
+      62,
+      69
+    ],
+    "native_sha256": "c64d43c2320eccab1a578db7375dd17071d845565712174682226551697dd594"
+  },
+  {
+    "angle": 67.5,
+    "pose": "G",
+    "source_sha256": "abd0228027ac46346f31789dcef5a0398661af954b477a098303ca4534c8e37b",
+    "registered_bounds": [
+      14,
+      16,
+      71,
+      69
+    ],
+    "native_sha256": "442a4c167229f34319dc8468670b46e893c8467803a8e68b9e93f4bf8be7c61e"
+  },
+  {
+    "angle": 112.5,
+    "pose": "A",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      22,
+      21,
+      55,
+      69
+    ],
+    "native_sha256": "acf3a6058be4b1a8bcc61a65f19de9af030db7ef24642315bdc17928d593b62e"
+  },
+  {
+    "angle": 112.5,
+    "pose": "B",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      22,
+      20,
+      58,
+      69
+    ],
+    "native_sha256": "0a5fa81e9af5962e807c6e2e68e1ca6497e98fd69a8747a9fcc9a9847132bec7"
+  },
+  {
+    "angle": 112.5,
+    "pose": "C",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      28,
+      17,
+      58,
+      69
+    ],
+    "native_sha256": "8351cc434084b4e0cce46263b8773a503923dcd6878b7f341e28a61342b9255a"
+  },
+  {
+    "angle": 112.5,
+    "pose": "D",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      22,
+      22,
+      56,
+      69
+    ],
+    "native_sha256": "79710de71bf8b4d79ea7b4f9d02197c755fb3331fd0a4e20857e930f6d3a3f92"
+  },
+  {
+    "angle": 112.5,
+    "pose": "E",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      18,
+      21,
+      54,
+      69
+    ],
+    "native_sha256": "f4a8e6877ff7b5f095e406d94c8bd4bc54fb10a87accef02734fd4d274d1f22a"
+  },
+  {
+    "angle": 112.5,
+    "pose": "F",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      23,
+      21,
+      62,
+      69
+    ],
+    "native_sha256": "57fc2674aeec71238d7a32f3300a43d2e997d33a6c5cdbb4b6c0f22b6fa55317"
+  },
+  {
+    "angle": 112.5,
+    "pose": "G",
+    "source_sha256": "4502229555dc106c9e2fb3e80079f89bcb692cda1687a69c38dfc440cd0f98f4",
+    "registered_bounds": [
+      15,
+      20,
+      67,
+      69
+    ],
+    "native_sha256": "29ab0a4b9ad012f5ec203825731b66e974a46ba5ed0b92e979e4c06279d17e36"
+  },
+  {
+    "angle": 157.5,
+    "pose": "A",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      20,
+      21,
+      52,
+      69
+    ],
+    "native_sha256": "47f71b9f414c5f871b7e9445eaa9e5684a4493a5e8e7242f5a20b791c2884f2c"
+  },
+  {
+    "angle": 157.5,
+    "pose": "B",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      20,
+      23,
+      53,
+      69
+    ],
+    "native_sha256": "4a71897352c7360f00ff1444b336467dfaa39acd3b2453cf1ced7c267d67cb39"
+  },
+  {
+    "angle": 157.5,
+    "pose": "C",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      23,
+      19,
+      55,
+      69
+    ],
+    "native_sha256": "37da5f4d481c5fe0ea4db2da1962fdbd89ac993c47f1ac28825ca483a5d4085c"
+  },
+  {
+    "angle": 157.5,
+    "pose": "D",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      21,
+      23,
+      53,
+      69
+    ],
+    "native_sha256": "6c2ce6179ed1fad8a56bfb23fa9b1f8c14267ab2c4d1ce288a28106ff47b0317"
+  },
+  {
+    "angle": 157.5,
+    "pose": "E",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      22,
+      21,
+      58,
+      69
+    ],
+    "native_sha256": "63eb545ec27f45ca8a809a8eca4c2488021109e2f2e77cc919ae532b0a321bdb"
+  },
+  {
+    "angle": 157.5,
+    "pose": "F",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      26,
+      23,
+      60,
+      69
+    ],
+    "native_sha256": "ebd8385083c94fccd685a100aab0a7cb9c46720d0e64d1117e0d54e6caaa2433"
+  },
+  {
+    "angle": 157.5,
+    "pose": "G",
+    "source_sha256": "bed87e384762361c8518ba1dd2c27e6194a8c5959d0e9e4e8f4554cdb9b245a2",
+    "registered_bounds": [
+      20,
+      21,
+      58,
+      69
+    ],
+    "native_sha256": "5f69934acfd8796040a853bfb5727faea6d18bf6f5b5303011af461ab13a92fa"
+  }
+]

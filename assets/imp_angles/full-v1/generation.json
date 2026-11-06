@@ -1,0 +1,30 @@
+[
+  {
+    "angle": 22.5,
+    "source": "22_5.png",
+    "prompt": "22_5-prompt.txt",
+    "generator": "built-in image_gen",
+    "poses": "ABCDEFG"
+  },
+  {
+    "angle": 67.5,
+    "source": "67_5.png",
+    "prompt": "67_5-prompt.txt",
+    "generator": "built-in image_gen",
+    "poses": "ABCDEFG"
+  },
+  {
+    "angle": 112.5,
+    "source": "112_5.png",
+    "prompt": "112_5-prompt.txt",
+    "generator": "built-in image_gen",
+    "poses": "ABCDEFG"
+  },
+  {
+    "angle": 157.5,
+    "source": "157_5.png",
+    "prompt": "157_5-prompt.txt",
+    "generator": "built-in image_gen",
+    "poses": "ABCDEFG"
+  }
+]

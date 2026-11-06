@@ -33,6 +33,7 @@
 
 #include "r_local.h"
 #include "r_interp.h"
+#include "r_smooth_imp.h"
 
 #include "doomstat.h"
 
@@ -417,10 +418,16 @@ R_DrawVisSprite
     column_t*		column;
     int			texturecolumn;
     fixed_t		frac;
-    patch_t*		patch;
+    const patch_t*       patch;
 	
 	
-    patch = W_CacheLumpNum (vis->patch+firstspritelump, PU_CACHE);
+    if (vis->patch < 0)
+    {
+        patch = R_SmoothImpPatch(-vis->patch - 1);
+        ++smooth_imp_draw_count;
+    }
+    else
+        patch = W_CacheLumpNum (vis->patch+firstspritelump, PU_CACHE);
 
     dc_colormap = vis->colormap;
     
@@ -485,7 +492,7 @@ void R_ProjectSprite (mobj_t* thing)
     spriteframe_t*	sprframe;
     int			lump;
     
-    unsigned		rot;
+    unsigned		rot = 0;
     doom_boolean		flip;
     
     int			index;
@@ -559,8 +566,34 @@ void R_ProjectSprite (mobj_t* thing)
     
     }
     
+    fixed_t patch_width = spritewidth[lump];
+    fixed_t patch_offset = spriteoffset[lump];
+    fixed_t patch_top = spritetopoffset[lump];
+    int smooth_frame = -1;
+    // Original sprite tables keep eight rotations. Extra imp views have their
+    // own sixteen-direction selection, centered on each 22.5-degree interval.
+    unsigned int smooth_rotation = sprframe->rotate
+        ? R_SmoothImpRotation(ang, render_angle) : 0;
+    if (thing->type == MT_TROOP && thing->sprite == SPR_TROO && thing->state)
+    {
+        state_t *render_state;
+        int render_tics;
+        fixed_t sub_tic;
+        R_InterpolatedSpriteState(thing, &render_state, &render_tics, &sub_tic);
+        smooth_frame = R_SmoothImpFrame((statenum_t)(render_state - states), render_tics, smooth_rotation, sub_tic);
+    }
+    if (smooth_frame >= 0)
+    {
+        const patch_t *smooth = R_SmoothImpPatch(smooth_frame);
+        patch_width = SHORT(smooth->width) * FRACUNIT;
+        patch_offset = SHORT(smooth->leftoffset) * FRACUNIT;
+        patch_top = SHORT(smooth->topoffset) * FRACUNIT;
+        flip = smooth_rotation > 8;
+        if (flip) patch_offset = patch_width - FRACUNIT - patch_offset;
+    }
+
     // calculate edges of the shape
-    tx -= spriteoffset[lump];	
+    tx -= patch_offset;
     
     x1 = (centerxfrac + FixedMul (tx,xscale) ) >>FRACBITS;
     
@@ -568,7 +601,7 @@ void R_ProjectSprite (mobj_t* thing)
     if (x1 > viewwidth)
 	return;
     
-    tx +=  spritewidth[lump];
+    tx += patch_width;
     
     x2 = ((centerxfrac + FixedMul (tx,xscale) ) >>FRACBITS) - 1;
     
@@ -585,7 +618,7 @@ void R_ProjectSprite (mobj_t* thing)
     vis->gx = render_x;
     vis->gy = render_y;
     vis->gz = render_z;
-    vis->gzt = render_z + spritetopoffset[lump];
+    vis->gzt = render_z + patch_top;
     vis->texturemid = vis->gzt - viewz;
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth-1 : x2;	
@@ -593,7 +626,7 @@ void R_ProjectSprite (mobj_t* thing)
 
     if (flip)
     {
-	vis->startfrac = spritewidth[lump]-1;
+	vis->startfrac = patch_width-1;
 	vis->xiscale = -iscale;
     }
     else
@@ -604,7 +637,8 @@ void R_ProjectSprite (mobj_t* thing)
 
     if (vis->x1 > x1)
 	vis->startfrac += vis->xiscale*(vis->x1-x1);
-    vis->patch = lump;
+    // Negative IDs address immutable extra patches embedded in flash.
+    vis->patch = smooth_frame >= 0 ? -smooth_frame - 1 : lump;
     
     // get light level
     if (thing->flags & MF_SHADOW)

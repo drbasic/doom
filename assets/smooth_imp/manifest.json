@@ -1,0 +1,91 @@
+{
+  "sheet_sha256": "05baba349bd9d039e1fcadf714bd52b55499a0b385ce3879b04c3ab625a20fc9",
+  "source": "Built-in image_gen; prompt.txt; original Doom imp reference",
+  "canvas": [
+    80,
+    80
+  ],
+  "origin": [
+    40,
+    64
+  ],
+  "frames": [
+    {
+      "name": "AB",
+      "bytes": 1372,
+      "sha256": "c38d25703da2137838c8dbdeee0d2416469cb9afbba409f20c1f9cd851cec7ec",
+      "patch_header": [
+        35,
+        53,
+        16,
+        49
+      ]
+    },
+    {
+      "name": "BC",
+      "bytes": 1377,
+      "sha256": "23f43685518e064c86880861f68fc14347ee71f1ffb06b072a94b634b92155b3",
+      "patch_header": [
+        35,
+        53,
+        16,
+        49
+      ]
+    },
+    {
+      "name": "CD",
+      "bytes": 1379,
+      "sha256": "71007eaae04f77598fc4f605ab2f11df950cea3bdf614f708febee88959aed7b",
+      "patch_header": [
+        35,
+        54,
+        16,
+        50
+      ]
+    },
+    {
+      "name": "DA",
+      "bytes": 1355,
+      "sha256": "d05b639adc328fce95e128962d4323d10b308c5f3e1bd18f3d25aef0046cebe6",
+      "patch_header": [
+        34,
+        53,
+        15,
+        49
+      ]
+    },
+    {
+      "name": "EF",
+      "bytes": 1434,
+      "sha256": "9d3fcfe8fb24d016a67e214e535ca5c761326e4ba8ff3157130420278bd29d89",
+      "patch_header": [
+        40,
+        54,
+        22,
+        50
+      ]
+    },
+    {
+      "name": "FG",
+      "bytes": 1418,
+      "sha256": "8b3d0b804b487452063d2c1e1445788b70459490de3b13eb1cb5c178e2213686",
+      "patch_header": [
+        40,
+        53,
+        19,
+        49
+      ]
+    },
+    {
+      "name": "GA",
+      "bytes": 1312,
+      "sha256": "0db4879bd1d35043e94279062aaef81361879f35021d50385ecc275a1ea52d71",
+      "patch_header": [
+        34,
+        53,
+        15,
+        49
+      ]
+    }
+  ]
+}

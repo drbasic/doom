@@ -41,6 +41,8 @@ void R_CaptureInterpolationTic(void)
             thing->interp_z = thing->z;
             thing->interp_angle = thing->angle;
             thing->interp_tic = gametic;
+            thing->interp_state = thing->state;
+            thing->interp_state_tics = thing->tics;
         }
     }
     for (i = 0; i < MAXPLAYERS; ++i)
@@ -98,6 +100,19 @@ void R_InterpolatedView(player_t *player, fixed_t *x, fixed_t *y,
     *z = player->viewz;
     if (old_player_mo[index] == player->mo && CanInterpolate(player->mo))
         *z = R_LerpPosition(old_viewz[index], player->viewz, fraction);
+}
+
+void R_InterpolatedSpriteState(mobj_t *thing, state_t **state, int *tics, fixed_t *subtic)
+{
+    *state = thing->state;
+    *tics = thing->tics;
+    *subtic = 0;
+    if (CanInterpolate(thing) && thing->interp_state)
+    {
+        *state = thing->interp_state;
+        *tics = thing->interp_state_tics;
+        *subtic = fraction;
+    }
 }
 
 void R_InterpolatedWeapon(player_t *player, pspdef_t *sprite,

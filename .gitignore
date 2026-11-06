@@ -3,3 +3,8 @@
 data/*.wad
 data/*.lmp
 __pycache__/
+assets/**/*.gif
+assets/**/preview-source.png
+assets/**/view-keyframes.png
+assets/**/native-sheet.png
+assets/**/native-keys.png
