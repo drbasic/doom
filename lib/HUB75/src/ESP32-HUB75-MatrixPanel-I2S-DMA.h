@@ -514,6 +514,10 @@ public:
                         const uint16_t* yMap, uint16_t* previous, bool previousValid,
                         uint32_t& changedPixels);
   bool verifyIndexedFrame();
+  bool drawSupersampledFrame(const uint8_t* source, int sourceWidth, int sourceHeight,
+                             const uint32_t* palette, uint32_t* previous,
+                             bool previousValid, uint32_t& changedPixels);
+  bool verifySupersampledFrame();
   virtual void fillScreen(uint16_t color);                      // overwrite adafruit implementation
 
   /**
@@ -795,6 +799,12 @@ private:
   uint8_t indexedPaletteBits_[PIXEL_COLOR_DEPTH_BITS_MAX][256] = {};
   uint16_t indexedPalette565_[256] = {};
   bool indexedPaletteValid_ = false;
+#ifdef DOOM_SUPERSAMPLE2X
+  uint64_t linearPalette_[256] = {};
+  uint64_t pwmSpread_[256] = {};
+  uint32_t supersamplePalette_[256] = {};
+  bool supersamplePaletteValid_ = false;
+#endif
 
   /* Setup the DMA Link List chain and configure the ESP32 DMA + I2S or LCD peripheral */
   bool setupDMA(const HUB75_I2S_CFG &opts);

@@ -1130,3 +1130,131 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
     return correct;
 #endif
 }
+
+#include "hub75_supersample.h"
+
+bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersampledFrame(
+    const uint8_t* source, int sourceWidth, int sourceHeight, const uint32_t* palette,
+    uint32_t* previous, bool previousValid, uint32_t& changedPixels)
+{
+#if !defined(DOOM_SUPERSAMPLE2X) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
+    return false;
+#else
+    const int width = PIXELS_PER_ROW, rows = ROWS_PER_FRAME;
+    if (!initialized || sourceWidth != width * 2 || sourceHeight != rows * 4
+        || width > 128 || m_cfg.getPixelColorDepthBits() != 8 || getRotation() != 0) return false;
+    if (!supersamplePaletteValid_ || memcmp(supersamplePalette_, palette, sizeof(supersamplePalette_)))
+    {
+        for (int i = 0; i < 256; ++i) {
+            const uint32_t rgb = palette[i];
+            linearPalette_[i] = hub75PackLinear(lumConvTab[(rgb >> 16) & 255],
+                                                lumConvTab[(rgb >> 8) & 255], lumConvTab[rgb & 255]);
+            uint64_t spread = 0;
+            for (int bit = 0; bit < 8; ++bit)
+                spread |= uint64_t((i >> bit) & 1) << (bit * 8);
+            pwmSpread_[i] = spread;
+        }
+        memcpy(supersamplePalette_, palette, sizeof(supersamplePalette_));
+        supersamplePaletteValid_ = true;
+    }
+    uint32_t topLow[128], topHigh[128], bottomLow[128], bottomHigh[128];
+    changedPixels = 0;
+    for (int y = 0; y < rows; ++y) {
+        const uint8_t* top = source + y * 2 * sourceWidth;
+        const uint8_t* bottom = source + (y + rows) * 2 * sourceWidth;
+        for (int x = 0; x < width; ++x) {
+            const int sx = x * 2;
+            const uint32_t upper = hub75AverageLinear(linearPalette_[top[sx]], linearPalette_[top[sx + 1]],
+                linearPalette_[top[sourceWidth + sx]], linearPalette_[top[sourceWidth + sx + 1]]);
+            const uint32_t lower = hub75AverageLinear(linearPalette_[bottom[sx]], linearPalette_[bottom[sx + 1]],
+                linearPalette_[bottom[sourceWidth + sx]], linearPalette_[bottom[sourceWidth + sx + 1]]);
+            const uint64_t top = pwmSpread_[upper >> 16] | (pwmSpread_[(upper >> 8) & 255] << 1) | (pwmSpread_[upper & 255] << 2);
+            const uint64_t bottom = pwmSpread_[lower >> 16] | (pwmSpread_[(lower >> 8) & 255] << 1) | (pwmSpread_[lower & 255] << 2);
+            topLow[x] = uint32_t(top); topHigh[x] = uint32_t(top >> 32);
+            bottomLow[x] = uint32_t(bottom); bottomHigh[x] = uint32_t(bottom >> 32);
+            const int up = y * width + x, down = (y + rows) * width + x;
+            if (!previous || !previousValid || previous[up] != upper) {
+                ++changedPixels;
+                if (previous) previous[up] = upper;
+            }
+            if (!previous || !previousValid || previous[down] != lower) {
+                ++changedPixels;
+                if (previous) previous[down] = lower;
+            }
+        }
+        uint16_t* row = fb->rowBits[y]->data;
+        for (int bit = 0; bit < 8; ++bit) {
+            const int shift = (bit & 3) * 8;
+            const uint32_t* upper = bit < 4 ? topLow : topHigh;
+            const uint32_t* lower = bit < 4 ? bottomLow : bottomHigh;
+            uint16_t* destination = row + bit * width;
+            typedef uint32_t AliasWord __attribute__((__may_alias__));
+            AliasWord* words = reinterpret_cast<AliasWord*>(destination);
+            constexpr uint32_t keep = uint32_t(BITMASK_RGB12_CLEAR) | (uint32_t(BITMASK_RGB12_CLEAR) << 16);
+            int x = 0;
+            if ((width & 1) == 0) {
+                for (; x + 1 < width; x += 2) {
+                    const uint32_t first = ((upper[x] >> shift) & 7) | (((lower[x] >> shift) & 7) << 3);
+                    const uint32_t second = ((upper[x + 1] >> shift) & 7) | (((lower[x + 1] >> shift) & 7) << 3);
+                    words[x / 2] = (words[x / 2] & keep) | first | (second << 16);
+                }
+            }
+            for (; x < width; ++x)
+                destination[x] = (destination[x] & BITMASK_RGB12_CLEAR)
+                    | ((upper[x] >> shift) & 7) | (((lower[x] >> shift) & 7) << 3);
+        }
+    }
+    return true;
+#endif
+}
+
+bool MatrixPanel_I2S_DMA::verifySupersampledFrame()
+{
+#if !defined(DOOM_SUPERSAMPLE2X) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
+    return false;
+#else
+    if (PIXELS_PER_ROW != 128 || m_cfg.mx_height != 64) return false;
+    constexpr int sw = 256, sh = 128;
+    const int rowBytes = PIXELS_PER_ROW * 8 * sizeof(uint16_t);
+    auto* source = static_cast<uint8_t*>(heap_caps_malloc(sw * sh, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    auto* reference = static_cast<uint8_t*>(heap_caps_malloc(rowBytes * ROWS_PER_FRAME, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!source || !reference) { free(source); free(reference); return false; }
+    uint32_t palette[256];
+    for (int i = 0; i < 256; ++i)
+        palette[i] = uint32_t((i * 37) & 255) << 16 | uint32_t((i * 71) & 255) << 8 | ((i * 19) & 255);
+    palette[0] = 0; palette[1] = 0xffffff;
+    for (int y = 0; y < 64; ++y) {
+        for (int x = 0; x < 128; ++x) {
+            const uint8_t index = (x * 13 + y * 17) & 255;
+            source[y * 2 * sw + x * 2] = source[y * 2 * sw + x * 2 + 1] = index;
+            source[(y * 2 + 1) * sw + x * 2] = source[(y * 2 + 1) * sw + x * 2 + 1] = index;
+            const uint32_t color = palette[index];
+            drawPixelRGB888(x, y, color >> 16, color >> 8, color);
+        }
+    }
+    for (int y = 0; y < ROWS_PER_FRAME; ++y)
+        memcpy(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes);
+    clearScreen();
+    uint32_t changed;
+    bool correct = drawSupersampledFrame(source, sw, sh, palette, nullptr, false, changed);
+    for (int y = 0; y < ROWS_PER_FRAME && correct; ++y)
+        correct = memcmp(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes) == 0;
+    // Coverage check: 0..4 white samples must produce PWM 0,64,128,191,255,
+    // rather than averaging palette indices or gamma-encoded channel values.
+    memset(source, 0, sw * sh);
+    const uint8_t pwm[] = {0, 64, 128, 191, 255};
+    for (int n = 0; n <= 4; ++n) {
+        const int offsets[] = {2*n, 2*n+1, sw+2*n, sw+2*n+1};
+        for (int i = 0; i < n; ++i) source[offsets[i]] = 1;
+    }
+    correct = correct && drawSupersampledFrame(source, sw, sh, palette, nullptr, false, changed);
+    for (int bit = 0; bit < 8 && correct; ++bit)
+        for (int x = 0; x <= 4; ++x) {
+            const uint16_t value = fb->rowBits[0]->data[bit * 128 + x] & 7;
+            if (value != ((pwm[x] & (1 << bit)) ? 7 : 0)) correct = false;
+        }
+    free(reference); free(source);
+    clearScreen();
+    return correct;
+#endif
+}

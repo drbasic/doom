@@ -436,7 +436,7 @@ R_DrawVisSprite
 	    ( (vis->mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT-8) );
     }
 	
-    dc_iscale = abs(vis->xiscale)>>detailshift;
+    dc_iscale = vis->yiscale ? vis->yiscale : abs(vis->xiscale)>>detailshift;
     dc_texturemid = vis->texturemid;
     frac = vis->startfrac;
     spryscale = vis->scale;
@@ -581,6 +581,7 @@ void R_ProjectSprite (mobj_t* thing)
     
     vis->mobjflags = thing->flags;
     vis->scale = xscale<<detailshift;
+    vis->yiscale = 0;
     vis->gx = render_x;
     vis->gy = render_y;
     vis->gz = render_z;
@@ -730,6 +731,11 @@ void R_DrawPSprite (pspdef_t* psp)
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth-1 : x2;	
     vis->scale = pspritescale<<detailshift;
+    vis->yiscale = 0;
+#ifdef DOOM_NATIVE_PANEL
+    vis->scale = FRACUNIT * viewheight / 200;
+    vis->yiscale = FRACUNIT * 200 / viewheight;
+#endif
     
     if (flip)
     {

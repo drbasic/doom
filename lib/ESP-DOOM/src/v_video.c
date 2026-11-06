@@ -33,6 +33,7 @@
 #include "m_bbox.h"
 #include "m_misc.h"
 #include "v_video.h"
+#include "v_native.h"
 #include "w_wad.h"
 #include "z_zone.h"
 
@@ -138,6 +139,10 @@ void V_SetPatchClipCallback(vpatchclipfunc_t func)
 
 void V_DrawPatch(int x, int y, patch_t *patch)
 { 
+#ifdef DOOM_NATIVE_PANEL
+    V_DrawNativePatch(dest_screen, SCREENWIDTH, SCREENHEIGHT, x, y, patch, false);
+    return;
+#endif
     int count;
     int col;
     column_t *column;
@@ -202,6 +207,10 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
 void V_DrawPatchFlipped(int x, int y, patch_t *patch)
 {
+#ifdef DOOM_NATIVE_PANEL
+    V_DrawNativePatch(dest_screen, SCREENWIDTH, SCREENHEIGHT, x, y, patch, true);
+    return;
+#endif
     int count;
     int col; 
     column_t *column; 
@@ -588,6 +597,12 @@ void V_DrawBox(int x, int y, int w, int h, int c)
  
 void V_DrawRawScreen(byte *raw)
 {
+#ifdef DOOM_NATIVE_PANEL
+    for (int y = 0; y < SCREENHEIGHT; ++y)
+        for (int x = 0; x < SCREENWIDTH; ++x)
+            dest_screen[y * SCREENWIDTH + x] = raw[(y * 200 / SCREENHEIGHT) * 320 + x * 320 / SCREENWIDTH];
+    return;
+#endif
     memcpy(dest_screen, raw, SCREENWIDTH * SCREENHEIGHT);
 }
 

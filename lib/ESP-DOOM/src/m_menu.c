@@ -33,6 +33,14 @@
 #include "i_system.h"
 #include "i_timer.h"
 #include "i_video.h"
+#ifdef DOOM_NATIVE_PANEL
+#define MENU_SCREENWIDTH 320
+#define MENU_SCREENHEIGHT 200
+#else
+#define MENU_SCREENWIDTH SCREENWIDTH
+#define MENU_SCREENHEIGHT SCREENHEIGHT
+#endif
+
 #include "m_misc.h"
 #include "v_video.h"
 #include "w_wad.h"
@@ -1390,7 +1398,7 @@ M_WriteText
 	}
 		
 	w = SHORT (hu_font[c]->width);
-	if (cx+w > SCREENWIDTH)
+	if (cx+w > MENU_SCREENWIDTH)
 	    break;
 	V_DrawPatchDirect(cx, cy, hu_font[c]);
 	cx+=w;
@@ -1964,7 +1972,7 @@ void M_Drawer (void)
     if (messageToPrint)
     {
 	start = 0;
-	y = SCREENHEIGHT/2 - M_StringHeight(messageString) / 2;
+	y = MENU_SCREENHEIGHT/2 - M_StringHeight(messageString) / 2;
 	while (messageString[start] != '\0')
 	{
 	    int foundnewline = 0;
@@ -1992,7 +2000,7 @@ void M_Drawer (void)
                 start += strlen(string);
             }
 
-	    x = SCREENWIDTH/2 - M_StringWidth(string) / 2;
+	    x = MENU_SCREENWIDTH/2 - M_StringWidth(string) / 2;
 	    M_WriteText(x, y, string);
 	    y += SHORT(hu_font[0]->height);
 	}

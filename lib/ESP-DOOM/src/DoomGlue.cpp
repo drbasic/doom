@@ -239,6 +239,17 @@ void DG_DrawFrame()
     DG_Display->beginFrame();
 
     const uint8_t* src = (const uint8_t*)DG_ScreenBuffer;
+#ifdef DOOM_SUPERSAMPLE2X
+    static_assert(DOOMGENERIC_RESX == kPanelW * 2 && DOOMGENERIC_RESY == kPanelH * 2,
+                  "Supersampling requires twice the panel width and height");
+    static uint32_t palette888[256];
+    for (int i = 0; i < 256; ++i) palette888[i] = DG_PaletteColor888(i);
+    if (DG_Display->writeSupersampledFrame(src, DOOMGENERIC_RESX, DOOMGENERIC_RESY, palette888))
+    {
+        DG_Display->endFrame();
+        return;
+    }
+#endif
 
     if (kContentW == kPanelW && kContentH == kPanelH
         && kPanelX0 == 0 && kPanelY0 == 0)

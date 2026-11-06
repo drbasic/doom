@@ -207,8 +207,10 @@ void D_Display (void)
     } else
     	wipe = false;
 
+#ifndef DOOM_NATIVE_PANEL
     if (gamestate == GS_LEVEL && gametic)
-    	HU_Erase();
+        HU_Erase();
+#endif
     // do buffered drawing
     switch (gamestate)
     {
@@ -221,8 +223,10 @@ void D_Display (void)
 			redrawsbar = true;
 		if (inhelpscreensstate && !inhelpscreens)
 			redrawsbar = true;              // just put away the help screen
-		ST_Drawer (viewheight == 200, redrawsbar );
-		fullscreen = viewheight == 200;
+#ifndef DOOM_NATIVE_PANEL
+        ST_Drawer (viewheight == SCREENHEIGHT, redrawsbar);
+#endif
+        fullscreen = viewheight == SCREENHEIGHT;
 		break;
 
       case GS_INTERMISSION:
@@ -242,8 +246,10 @@ void D_Display (void)
     // draw the view directly
     if (gamestate == GS_LEVEL && !automapactive && gametic)
     	R_RenderPlayerView (&players[displayplayer]);
+#ifndef DOOM_NATIVE_PANEL
     if (gamestate == GS_LEVEL && gametic)
-    	HU_Drawer ();
+        HU_Drawer ();
+#endif
     // clean up border stuff
     if (gamestate != oldgamestate && gamestate != GS_LEVEL)
     	I_SetPalette (W_CacheLumpName (DEH_String("PLAYPAL"),PU_CACHE));
@@ -256,7 +262,7 @@ void D_Display (void)
 		R_FillBackScreen ();    // draw the pattern into the back screen
     }
     // see if the border needs to be updated to the screen
-    if (gamestate == GS_LEVEL && !automapactive && scaledviewwidth != 320)
+    if (gamestate == GS_LEVEL && !automapactive && scaledviewwidth != SCREENWIDTH)
     {
 		if (menuactive || menuactivestate || !viewactivestate)
 			borderdrawcount = 3;
@@ -281,12 +287,17 @@ void D_Display (void)
     // draw pause pic
     if (paused)
     {
+#ifdef DOOM_NATIVE_PANEL
+        V_DrawPatchDirect((320 - 68) / 2, 4,
+                         W_CacheLumpName(DEH_String("M_PAUSE"), PU_CACHE));
+#else
 		if (automapactive)
 			y = 4;
 		else
 			y = viewwindowy+4;
 		V_DrawPatchDirect(viewwindowx + (scaledviewwidth - 68) / 2, y,
 							  W_CacheLumpName (DEH_String("M_PAUSE"), PU_CACHE));
+#endif
     }
 
 

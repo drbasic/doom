@@ -624,6 +624,10 @@ void F_BunnyScroll (void)
     if (scrolled < 0)
 	scrolled = 0;
 		
+#ifdef DOOM_NATIVE_PANEL
+    V_DrawPatch(-scrolled, 0, p1);
+    V_DrawPatch(320 - scrolled, 0, p2);
+#else
     for ( x=0 ; x<SCREENWIDTH ; x++)
     {
 	if (x+scrolled < 320)
@@ -631,6 +635,8 @@ void F_BunnyScroll (void)
 	else
 	    F_DrawPatchCol (x, p2, x+scrolled - 320);		
     }
+
+#endif
 	
     if (finalecount < 1130)
 	return;

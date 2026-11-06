@@ -54,10 +54,22 @@ public:
             return false;
         }
         Serial.println("HUB75 bulk output verified: DMA words match drawPixel");
+#ifdef DOOM_SUPERSAMPLE2X
+        if (!panel->verifySupersampledFrame()) {
+            Serial.println("HUB75 supersampling verification failed");
+            return false;
+        }
+        Serial.println("HUB75 supersampling verified: colors and linear-light averaging");
+#endif
         panel->setBrightness8(kBrightness);
+#ifdef DOOM_SUPERSAMPLE2X
+        previousLinear_ = static_cast<uint32_t*>(heap_caps_malloc(
+            kWidth * kHeight * sizeof(uint32_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+#else
         previousFrame_ = static_cast<uint16_t*>(heap_caps_malloc(
             kWidth * kHeight * sizeof(uint16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
         if (!previousFrame_) Serial.println("Frame cache unavailable; using full redraw");
+#endif
         panel->clearScreen();
         panel->setTextWrap(true);
         panel->setTextColor(panel->color565(255, 128, 0));
@@ -125,7 +137,31 @@ public:
     int width() const override { return kWidth; }
     int height() const override { return kHeight; }
 
+    bool writeSupersampledFrame(const uint8_t* source, int width, int height,
+                                 const uint32_t* palette) override {
+        uint32_t changed = 0;
+        if (!panel->drawSupersampledFrame(source, width, height, palette,
+                                         previousLinear_, frameValid_, changed)) return false;
+        updatedPixels_ += changed;
+        frameChanged_ = changed > 0;
+        return true;
+    }
+
     void promoteFrameCache() {
+#ifdef DOOM_SUPERSAMPLE2X
+        constexpr size_t bytes = kWidth * kHeight * sizeof(uint32_t);
+        constexpr size_t reserve = 32 * 1024;
+        if (previousLinear_ && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) > bytes + reserve) {
+            auto* faster = static_cast<uint32_t*>(heap_caps_malloc(
+                bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+            if (faster) {
+                if (frameValid_) memcpy(faster, previousLinear_, bytes);
+                free(previousLinear_);
+                previousLinear_ = faster;
+                Serial.println("Supersample cache promoted to internal RAM");
+            }
+        }
+#else
         constexpr size_t bytes = kWidth * kHeight * sizeof(uint16_t);
         constexpr size_t reserve = 32 * 1024;
         if (previousFrame_ && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) > bytes + reserve) {
@@ -138,11 +174,13 @@ public:
                 Serial.println("Frame cache promoted to internal RAM");
             }
         }
+#endif
         Serial.printf("Internal RAM free: %u bytes\n", ESP.getFreeHeap());
     }
 
 private:
     uint16_t* previousFrame_ = nullptr;
+    uint32_t* previousLinear_ = nullptr;
     bool frameValid_ = false;
     bool frameChanged_ = false;
     uint32_t frameStartUs_ = 0;
@@ -168,7 +206,8 @@ void setup() {
         stdout = console;
         stderr = console;
     }
-    Serial.printf("\nDOOM HUB75: 128x64, brightness 100%%, flash=%u, PSRAM=%u\n",
+    Serial.printf("\nDOOM HUB75: render %dx%d, HUD off, brightness 100%%, flash=%u, PSRAM=%u\n",
+                  DOOMGENERIC_RESX, DOOMGENERIC_RESY,
                   ESP.getFlashChipSize(), ESP.getPsramSize());
     if (!psramFound() || ESP.getFreePsram() < 7 * 1024 * 1024) {
         fail("PSRAM missing");

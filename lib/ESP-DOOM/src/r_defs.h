@@ -359,6 +359,7 @@ typedef struct vissprite_s
     
     // negative if flipped
     fixed_t		xiscale;	
+    fixed_t         yiscale;  // Zero for world sprites; independent weapon Y scale.
 
     fixed_t		texturemid;
     int			patch;

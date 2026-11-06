@@ -656,6 +656,10 @@ R_SetViewSize
 ( int		blocks,
   int		detail )
 {
+#ifdef DOOM_NATIVE_PANEL
+    blocks = 11;  // Full native framebuffer; no area reserved for the status bar.
+    detail = 0;
+#endif
     setsizeneeded = true;
     setblocks = blocks;
     setdetail = detail;
@@ -716,8 +720,9 @@ void R_ExecuteSetViewSize (void)
     R_InitTextureMapping ();
     
     // psprite scales
-    pspritescale = FRACUNIT*viewwidth/SCREENWIDTH;
-    pspriteiscale = FRACUNIT*SCREENWIDTH/viewwidth;
+    // Weapon artwork and its offsets remain in Doom's logical 320x200 space.
+    pspritescale = FRACUNIT*viewwidth/320;
+    pspriteiscale = FRACUNIT*320/viewwidth;
     
     // thing clipping
     for (i=0 ; i<viewwidth ; i++)

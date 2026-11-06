@@ -21,11 +21,12 @@
 #define __I_VIDEO__
 
 #include "doomtype.h"
+#include "doomgeneric.h"
 
 // Screen width and height.
 
-#define SCREENWIDTH  320
-#define SCREENHEIGHT 200
+#define SCREENWIDTH  DOOMGENERIC_RESX
+#define SCREENHEIGHT DOOMGENERIC_RESY
 
 // Screen width used for "squash" scale functions
 
