@@ -18,5 +18,18 @@ int main()
     assert(hub75AverageLinear(red, red, red, red) == 0xff0000);
     assert(hub75AverageLinear(red, green, blue, white) == 0x808080);
     assert(hub75AverageLinear(white, blue, red, green) == 0x808080);
+    uint32_t random = 1;
+    for (int n = 0; n < 65536; ++n) {
+        random = random * 1664525u + 1013904223u;
+        const uint32_t rgb = random & 0xffffff;
+        uint32_t low, high;
+        hub75PackPwm(rgb, low, high);
+        for (int bit = 0; bit < 8; ++bit) {
+            const unsigned expected = ((rgb >> (16 + bit)) & 1)
+                | (((rgb >> (8 + bit)) & 1) << 1) | (((rgb >> bit) & 1) << 2);
+            const uint32_t packed = bit < 4 ? low : high;
+            assert(((packed >> ((bit & 3) * 8)) & 7) == expected);
+        }
+    }
     std::puts("Linear-light supersampling math passed");
 }

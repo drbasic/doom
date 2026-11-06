@@ -421,6 +421,14 @@ typedef struct
 //
 // Now what is a visplane, anyway?
 // 
+#if SCREENHEIGHT >= 255
+typedef uint16_t plane_height_t;
+#define VISPLANE_UNUSED UINT16_MAX
+#else
+typedef byte plane_height_t;
+#define VISPLANE_UNUSED 0xff
+#endif
+
 typedef struct
 {
   fixed_t		height;
@@ -431,15 +439,15 @@ typedef struct
   
   // leave pads for [minx-1]/[maxx+1]
   
-  byte		pad1;
+  plane_height_t pad1;
   // Here lies the rub for all
   //  dynamic resize/change of resolution.
-  byte		top[SCREENWIDTH];
-  byte		pad2;
-  byte		pad3;
+  plane_height_t top[SCREENWIDTH];
+  plane_height_t pad2;
+  plane_height_t pad3;
   // See above.
-  byte		bottom[SCREENWIDTH];
-  byte		pad4;
+  plane_height_t bottom[SCREENWIDTH];
+  plane_height_t pad4;
 
 } visplane_t;
 

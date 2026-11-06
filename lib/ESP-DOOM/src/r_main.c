@@ -24,6 +24,10 @@
 
 #include <stdlib.h>
 #include <math.h>
+#ifdef DOOM_RENDER_PROFILE
+#include <esp_timer.h>
+unsigned int R_LastRenderTimeUs;
+#endif
 
 
 #include "doomdef.h"
@@ -608,6 +612,18 @@ void R_InitTextureMapping (void)
 //
 #define DISTMAP		2
 
+#ifdef DOOM_RENDER_AB
+static int render_divisor = 1;
+
+int R_RenderDivisor(void) { return render_divisor; }
+
+void R_SetRenderDivisor(int divisor)
+{
+    render_divisor = divisor == 2 ? 2 : 1;
+    R_SetViewSize(11, 0);
+}
+#endif
+
 void R_InitLightTables (void)
 {
     int		i;
@@ -623,7 +639,11 @@ void R_InitLightTables (void)
 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
 	for (j=0 ; j<MAXLIGHTZ ; j++)
 	{
-	    scale = FixedDiv ((SCREENWIDTH/2*FRACUNIT), (j+1)<<LIGHTZSHIFT);
+    scale = FixedDiv ((SCREENWIDTH/2*FRACUNIT
+#ifdef DOOM_RENDER_AB
+                      / render_divisor
+#endif
+                     ), (j+1)<<LIGHTZSHIFT);
 	    scale >>= LIGHTSCALESHIFT;
 	    level = startmap - scale/DISTMAP;
 	    
@@ -684,6 +704,10 @@ void R_ExecuteSetViewSize (void)
     {
 	scaledviewwidth = SCREENWIDTH;
 	viewheight = SCREENHEIGHT;
+#ifdef DOOM_RENDER_AB
+        scaledviewwidth /= render_divisor;
+        viewheight /= render_divisor;
+#endif
     }
     else
     {
@@ -718,6 +742,9 @@ void R_ExecuteSetViewSize (void)
     R_InitBuffer (scaledviewwidth, viewheight);
 	
     R_InitTextureMapping ();
+#ifdef DOOM_RENDER_AB
+    R_InitLightTables();
+#endif
     
     // psprite scales
     // Weapon artwork and its offsets remain in Doom's logical 320x200 space.
@@ -749,7 +776,11 @@ void R_ExecuteSetViewSize (void)
 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
 	for (j=0 ; j<MAXLIGHTSCALE ; j++)
 	{
-	    level = startmap - j*SCREENWIDTH/(viewwidth<<detailshift)/DISTMAP;
+    level = startmap - j*SCREENWIDTH
+#ifdef DOOM_RENDER_AB
+                      / render_divisor
+#endif
+                      /(viewwidth<<detailshift)/DISTMAP;
 	    
 	    if (level < 0)
 		level = 0;
@@ -867,6 +898,9 @@ void R_SetupFrame (player_t* player)
 //
 void R_RenderPlayerView (player_t* player)
 {	
+#ifdef DOOM_RENDER_PROFILE
+    const unsigned int render_started = (unsigned int)esp_timer_get_time();
+#endif
     R_SetupFrame (player);
 
     // Clear buffers.
@@ -893,4 +927,7 @@ void R_RenderPlayerView (player_t* player)
 
     // Check for new console commands.
     NetUpdate ();				
+#ifdef DOOM_RENDER_PROFILE
+    R_LastRenderTimeUs = (unsigned int)esp_timer_get_time() - render_started;
+#endif
 }

@@ -514,10 +514,19 @@ public:
                         const uint16_t* yMap, uint16_t* previous, bool previousValid,
                         uint32_t& changedPixels);
   bool verifyIndexedFrame();
+#ifdef DOOM_RENDER_PROFILE
+  struct FrameTimings {
+    uint32_t paletteUs = 0, sampleUs = 0, reduceUs = 0, packUs = 0, dmaUs = 0;
+  } frameTimings;
+#endif
   bool drawSupersampledFrame(const uint8_t* source, int sourceWidth, int sourceHeight,
                              const uint32_t* palette, uint32_t* previous,
                              bool previousValid, uint32_t& changedPixels);
   bool verifySupersampledFrame();
+  bool drawStackedFrame(const uint8_t* source, int sourcePitch, int sourceHeight, int scale,
+                        const uint32_t* palette, uint32_t* previous,
+                        bool previousValid, uint32_t& changedPixels);
+  bool verifyStackedFrame();
   virtual void fillScreen(uint16_t color);                      // overwrite adafruit implementation
 
   /**
@@ -804,6 +813,12 @@ private:
   uint64_t pwmSpread_[256] = {};
   uint32_t supersamplePalette_[256] = {};
   bool supersamplePaletteValid_ = false;
+#endif
+#ifdef DOOM_STACKED_PANELS
+  uint64_t stackedLinear_[256] = {};
+  uint32_t stackedPwm_[256] = {};
+  uint32_t stackedPalette_[256] = {};
+  bool stackedPaletteValid_ = false;
 #endif
 
   /* Setup the DMA Link List chain and configure the ESP32 DMA + I2S or LCD peripheral */

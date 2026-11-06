@@ -4,6 +4,7 @@
 #include <LittleFS.h>
 #include <doomgeneric_fs.h>
 #include <esp_heap_caps.h>
+#include "portrait_panel_layout.h"
 
 extern "C" {
 #include <doomgeneric.h>
@@ -11,6 +12,9 @@ extern "C" {
 #include <g_game.h>
 #include <d_main.h>
 #include <r_interp.h>
+#include <r_main.h>
+#include <r_state.h>
+#include <palette_esp32.h>
 extern doom_boolean advancedemo;
 extern int demosequence;
 }
@@ -18,9 +22,53 @@ extern int demosequence;
 SET_LOOP_TASK_STACK_SIZE(24576);
 
 namespace {
-constexpr int kWidth = 128;
+constexpr int kPanelWidth = 128;
+#ifdef DOOM_STACKED_PANELS
+constexpr int kChainLength = DOOM_STACKED_PANELS;
+#elif defined(DOOM_PORTRAIT_PANELS)
+constexpr int kChainLength = DOOM_PORTRAIT_PANELS;
+inline int mapPortraitPixel(int x, int y, int scale = 1) {
+    return portraitPanelWireIndex(x, y, kChainLength, DOOM_CONNECTED_TILE, scale);
+}
+#else
+constexpr int kChainLength = 1;
+#endif
+constexpr int kWidth = kPanelWidth * kChainLength;
 constexpr int kHeight = 64;
 constexpr uint8_t kBrightness = 255;
+#ifdef DOOM_RENDER_AB
+bool supersampleEnabled = true;
+#endif
+#ifdef DOOM_RENDER_PROFILE
+struct ProfileSample {
+    uint32_t render = 0, rotate = 0, sample = 0, reduce = 0, pack = 0, dma = 0, palette = 0;
+} latestProfile;
+uint32_t presentedFrames = 0;
+struct ProfileTotals {
+    uint64_t render = 0, rotate = 0, sample = 0, reduce = 0, pack = 0, dma = 0, palette = 0, tick = 0;
+    uint64_t intervals = 0;
+    uint32_t frames = 0, intervalCount = 0, lastStart = 0;
+} profileTotals;
+
+void reportProfile() {
+    const auto& p = profileTotals;
+    if (p.frames) {
+        const double divisor = p.frames * 1000.0;
+        const uint64_t accounted = p.render + p.rotate + p.sample + p.reduce + p.pack + p.dma + p.palette;
+        const double cpuMs = p.tick / divisor;
+        const double frameMs = p.intervalCount ? p.intervals / (p.intervalCount * 1000.0) : cpuMs;
+        Serial.printf("PROFILE x%d: n=%u, render=%.3f, rotate=%.3f, sample=%.3f, reduce=%.3f, "
+                      "pack=%.3f, dma_write=%.3f, palette=%.3f, other=%.3f, "
+                      "cpu=%.3f, frame=%.3f, wait=%.3f ms\n",
+                      supersampleEnabled ? 2 : 1, p.frames,
+                      p.render / divisor, p.rotate / divisor, p.sample / divisor, p.reduce / divisor,
+                      p.pack / divisor, p.dma / divisor, p.palette / divisor,
+                      p.tick >= accounted ? (p.tick - accounted) / divisor : 0.0,
+                      cpuMs, frameMs, max(0.0, frameMs - cpuMs));
+    }
+    profileTotals = {};
+}
+#endif
 constexpr unsigned kMaxDemos = 16;
 char demoPaths[kMaxDemos][14];
 char demoNames[kMaxDemos][9];
@@ -72,12 +120,19 @@ int usbWrite(void*, const char* data, int length) {
 class Hub75Display final : public IDoomDisplay {
 public:
     bool begin() override {
-        HUB75_I2S_CFG config(kWidth, kHeight, 1);
+        HUB75_I2S_CFG config(kPanelWidth, kHeight, kChainLength);
         config.gpio = {4, 5, 6, 7, 15, 16, 18, 8, 3, 42, 9, 40, 2, 41};
         config.i2sspeed = HUB75_I2S_CFG::HZ_10M;
         config.clkphase = false;
         config.driver = HUB75_I2S_CFG::SHIFTREG;
         config.double_buff = false;
+#if defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3
+        config.setPixelColorDepthBits(6);
+#endif
+        Serial.printf("Before HUB75: internal free=%u, DMA free=%u, largest=%u\n",
+                      heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                      heap_caps_get_free_size(MALLOC_CAP_DMA),
+                      heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
         panel = new MatrixPanel_I2S_DMA(config);
         panel->setBrightness8(0);
         if (!panel->begin()) return false;
@@ -86,6 +141,21 @@ public:
             return false;
         }
         Serial.println("HUB75 bulk output verified: DMA words match drawPixel");
+        Serial.printf("HUB75: %d panels, wire=%dx%d, depth=%u, refresh=%d Hz\n",
+                      kChainLength, kWidth, kHeight, config.getPixelColorDepthBits(),
+                      panel->calculated_refresh_rate);
+#ifdef DOOM_PORTRAIT_PANELS
+        wireFrame_ = static_cast<uint8_t*>(heap_caps_malloc(
+#ifdef DOOM_RENDER_AB
+            kWidth * kHeight * 4,
+#else
+            kWidth * kHeight,
+#endif
+            MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+        if (!wireFrame_) return false;
+        for (int x = 0; x < kWidth; ++x) wireX_[x] = x;
+        for (int y = 0; y < kHeight; ++y) wireY_[y] = y;
+#endif
 #ifdef DOOM_SUPERSAMPLE2X
         if (!panel->verifySupersampledFrame()) {
             Serial.println("HUB75 supersampling verification failed");
@@ -93,8 +163,12 @@ public:
         }
         Serial.println("HUB75 supersampling verified: colors and linear-light averaging");
 #endif
+#ifdef DOOM_STACKED_PANELS
+        if (!panel->verifyStackedFrame()) return false;
+        Serial.println("HUB75 stacked output verified: native, 2x2, colors and DMA control bits");
+#endif
         panel->setBrightness8(kBrightness);
-#ifdef DOOM_SUPERSAMPLE2X
+#if defined(DOOM_SUPERSAMPLE2X) || defined(DOOM_STACKED_PANELS)
         previousLinear_ = static_cast<uint32_t*>(heap_caps_malloc(
             kWidth * kHeight * sizeof(uint32_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
 #else
@@ -116,14 +190,36 @@ public:
     }
 
     void writeRow(int x, int y, const uint16_t* rgb565, int count) override {
-        uint16_t* previous = previousFrame_ ? previousFrame_ + y * kWidth + x : nullptr;
         for (int i = 0; i < count; ++i) {
+#ifdef DOOM_PORTRAIT_PANELS
+            const int index = mapPortraitPixel(x + i, y);
+#elif defined(DOOM_STACKED_PANELS)
+            const int index = (y % 64) * kWidth + (y / 64) * 128 + x + i;
+#else
+            const int index = y * kWidth + x + i;
+#endif
+            const int wireX = index % kWidth, wireY = index / kWidth;
             const uint16_t color = rgb565[i];
             // Restore the overlay area even on unchanged game frames.
-            if (previous && frameValid_ && previous[i] == color &&
-                !(x + i >= kWidth - 7 && y < 5)) continue;
-            panel->drawPixel(x + i, y, color);
-            if (previous) previous[i] = color;
+#ifdef DOOM_PORTRAIT_PANELS
+            const bool overlay = wireX >= kWidth - 5 && wireY >=
+#ifdef DOOM_RENDER_AB
+                                 49;
+#else
+                                 57;
+#endif
+#else
+            const bool overlay = wireX >= kWidth -
+#ifdef DOOM_RENDER_AB
+                                 15
+#else
+                                 7
+#endif
+                                 && wireY < 5;
+#endif
+            if (previousFrame_ && frameValid_ && previousFrame_[index] == color && !overlay) continue;
+            panel->drawPixel(wireX, wireY, color);
+            if (previousFrame_) previousFrame_[index] = color;
             ++updatedPixels_;
             frameChanged_ = true;
         }
@@ -133,14 +229,43 @@ public:
                             const uint16_t* palette, const uint16_t* xMap,
                             const uint16_t* yMap) override {
         uint32_t changed = 0;
+#ifdef DOOM_STACKED_PANELS
+        uint32_t palette888[256];
+        for (int i = 0; i < 256; ++i) palette888[i] = DG_PaletteColor888(i);
+        if (!panel->drawStackedFrame(source, sourceWidth, sourceHeight, 1, palette888,
+                                     previousLinear_, frameValid_, changed)) return false;
+#else
+#ifdef DOOM_PORTRAIT_PANELS
+        if (sourceWidth != DOOM_PANEL_W || sourceHeight != DOOM_PANEL_H) return false;
+        for (int y = 0; y < DOOM_PANEL_H; ++y)
+            for (int x = 0; x < DOOM_PANEL_W; ++x)
+                wireFrame_[mapPortraitPixel(x, y)] = source[y * sourceWidth + x];
+        source = wireFrame_;
+        sourceWidth = kWidth;
+        sourceHeight = kHeight;
+        xMap = wireX_;
+        yMap = wireY_;
+#endif
         if (!panel->drawIndexedFrame(source, sourceWidth, sourceHeight, palette,
                                     xMap, yMap, previousFrame_, frameValid_, changed)) return false;
+#endif
         updatedPixels_ += changed;
         frameChanged_ = changed > 0;
         return true;
     }
 
     void endFrame() override {
+#ifdef DOOM_RENDER_PROFILE
+        latestProfile.render = R_LastRenderTimeUs;
+        ++presentedFrames;
+#endif
+#ifdef DOOM_RENDER_AB
+        if (gamestate == GS_LEVEL && lastRenderWidth_ != viewwidth) {
+            Serial.printf("Render active: %dx%d, buffer pitch=%d\n",
+                          viewwidth, viewheight, DOOMGENERIC_RESX);
+            lastRenderWidth_ = viewwidth;
+        }
+#endif
         drawFps();
         outputTimeUs_ += micros() - frameStartUs_;
         frameValid_ = true;
@@ -169,21 +294,50 @@ public:
         }
     }
 
-    int width() const override { return kWidth; }
-    int height() const override { return kHeight; }
+    int width() const override { return DOOM_PANEL_W; }
+    int height() const override { return DOOM_PANEL_H; }
 
     bool writeSupersampledFrame(const uint8_t* source, int width, int height,
                                  const uint32_t* palette) override {
         uint32_t changed = 0;
+#ifdef DOOM_STACKED_PANELS
+#ifdef DOOM_RENDER_AB
+        const int scale = supersampleEnabled || gamestate != GS_LEVEL ? 2 : 1;
+#else
+        const int scale = 2;
+#endif
+        if (!panel->drawStackedFrame(source, width, height, scale, palette,
+                                     previousLinear_, frameValid_, changed)) return false;
+#ifdef DOOM_RENDER_PROFILE
+        latestProfile.rotate = 0;
+        latestProfile.sample = panel->frameTimings.sampleUs;
+        latestProfile.reduce = panel->frameTimings.reduceUs;
+        latestProfile.pack = panel->frameTimings.packUs;
+        latestProfile.dma = panel->frameTimings.dmaUs;
+        latestProfile.palette = panel->frameTimings.paletteUs;
+#endif
+#else
         if (!panel->drawSupersampledFrame(source, width, height, palette,
                                          previousLinear_, frameValid_, changed)) return false;
+#endif
         updatedPixels_ += changed;
         frameChanged_ = changed > 0;
         return true;
     }
 
+#ifdef DOOM_RENDER_AB
+    void setSupersampling(bool enabled) {
+        supersampleEnabled = enabled;
+        frameValid_ = false;
+        R_SetRenderDivisor(enabled ? 1 : 2);
+        Serial.printf("Render: x%d, %dx%d -> 128x128, millis=%lu\n", enabled ? 2 : 1,
+                      enabled ? 256 : 128, enabled ? 256 : 128,
+                      static_cast<unsigned long>(millis()));
+    }
+#endif
+
     void promoteFrameCache() {
-#ifdef DOOM_SUPERSAMPLE2X
+#if defined(DOOM_SUPERSAMPLE2X) || defined(DOOM_STACKED_PANELS)
         constexpr size_t bytes = kWidth * kHeight * sizeof(uint32_t);
         constexpr size_t reserve = 32 * 1024;
         if (previousLinear_ && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) > bytes + reserve) {
@@ -237,18 +391,48 @@ private:
         for (int column = 0; column < 2; ++column) {
             if (column == 0 && fpsValue_ < 10) continue;
             const uint16_t glyph = digits[column == 0 ? fpsValue_ / 10 : fpsValue_ % 10];
-            for (int y = 0; y < 5; ++y)
-                for (int x = 0; x < 3; ++x)
-                    if (glyph & (1u << (14 - y * 3 - x)))
-                        panel->drawPixelRGB888(kWidth - 7 + column * 4 + x, y,
-                                               128, 128, 128);
+#ifdef DOOM_PORTRAIT_PANELS
+            drawOverlayGlyph(glyph, 57 + column * 4);
+#else
+            drawOverlayGlyph(glyph, kWidth - 7 + column * 4);
+#endif
         }
+#ifdef DOOM_RENDER_AB
+#ifdef DOOM_PORTRAIT_PANELS
+        constexpr int overlayWidth = 64;
+#else
+        constexpr int overlayWidth = kWidth;
+#endif
+        drawOverlayGlyph(0b000101010101000, overlayWidth - 15); // Multiplication sign.
+        drawOverlayGlyph(digits[supersampleEnabled ? 2 : 1], overlayWidth - 11);
+#endif
+    }
+
+    void drawOverlayGlyph(uint16_t glyph, int left) {
+        for (int y = 0; y < 5; ++y)
+            for (int x = 0; x < 3; ++x)
+                if (glyph & (1u << (14 - y * 3 - x))) {
+#ifdef DOOM_PORTRAIT_PANELS
+                    const int index = mapPortraitPixel(DOOM_CONNECTED_TILE * 64 + left + x, y);
+                    panel->drawPixelRGB888(index % kWidth, index / kWidth, 128, 128, 128);
+#else
+                    panel->drawPixelRGB888(left + x, y, 128, 128, 128);
+#endif
+                }
     }
 
     bool fpsStarted_ = false;
     uint32_t fpsSampleMs_ = 0;
     uint32_t fpsSampleFrames_ = 0;
     unsigned fpsValue_ = 0;
+#ifdef DOOM_RENDER_AB
+    int lastRenderWidth_ = 0;
+#endif
+#ifdef DOOM_PORTRAIT_PANELS
+    uint8_t* wireFrame_ = nullptr;
+    uint16_t wireX_[kWidth];
+    uint16_t wireY_[kHeight];
+#endif
     uint16_t* previousFrame_ = nullptr;
     uint32_t* previousLinear_ = nullptr;
     bool frameValid_ = false;
@@ -337,6 +521,9 @@ void setup() {
         Serial.println("Playing built-in DEMO1 attract sequence");
     }
     Serial.println("Interpolation on, target 60 FPS / 35 TPS");
+#ifdef DOOM_RENDER_AB
+    display.setSupersampling(true);
+#endif
 #ifdef DOOM_VERIFY_DEMO
     // Development-only deterministic replay check. Run the actual game logic
     // without rendering or real-time pacing, until the playlist loops once.
@@ -394,7 +581,38 @@ void loop() {
         delay(1);
         return;
     }
+#ifdef DOOM_RENDER_AB
+    static uint32_t lastSwitchMs = millis();
+    const uint32_t switchNow = millis();
+    if (switchNow - lastSwitchMs >= 10000) {
+#ifdef DOOM_RENDER_PROFILE
+        reportProfile();
+#endif
+        display.setSupersampling(!supersampleEnabled);
+        lastSwitchMs = switchNow;
+    }
+#endif
+#ifdef DOOM_RENDER_PROFILE
+    const uint32_t beforeFrames = presentedFrames;
+    const bool wasLevel = gamestate == GS_LEVEL;
+    const int beforeEpisode = gameepisode, beforeMap = gamemap;
+    const uint32_t tickStarted = micros();
+#endif
     doomgeneric_Tick();
+#ifdef DOOM_RENDER_PROFILE
+    const uint32_t tickElapsed = micros() - tickStarted;
+    if (wasLevel && gamestate == GS_LEVEL && gameepisode == beforeEpisode && gamemap == beforeMap &&
+        presentedFrames - beforeFrames == 1) {
+        auto& p = profileTotals;
+        p.render += latestProfile.render; p.rotate += latestProfile.rotate;
+        p.sample += latestProfile.sample;
+        p.reduce += latestProfile.reduce; p.pack += latestProfile.pack;
+        p.dma += latestProfile.dma; p.palette += latestProfile.palette;
+        p.tick += tickElapsed; ++p.frames;
+        if (p.lastStart) { p.intervals += tickStarted - p.lastStart; ++p.intervalCount; }
+        p.lastStart = tickStarted;
+    } else profileTotals.lastStart = 0;
+#endif
     nextFrameUs += frameIntervalUs;
     const uint32_t now = micros();
     if (static_cast<int32_t>(now - nextFrameUs) > static_cast<int32_t>(frameIntervalUs))

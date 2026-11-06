@@ -1007,6 +1007,10 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     const int width = PIXELS_PER_ROW;
     const int rows = ROWS_PER_FRAME;
     const int depth = m_cfg.getPixelColorDepthBits();
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings = {};
+    uint32_t profileStarted = micros();
+#endif
     if (!indexedPaletteValid_ || memcmp(indexedPalette565_, palette, sizeof(indexedPalette565_)))
     {
         for (int index = 0; index < 256; ++index)
@@ -1025,10 +1029,16 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
         indexedPaletteValid_ = true;
     }
 
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings.paletteUs = micros() - profileStarted;
+#endif
     uint8_t upperIndex[512], lowerIndex[512];
     changedPixels = 0;
     for (int y = 0; y < rows; ++y)
     {
+#ifdef DOOM_RENDER_PROFILE
+        profileStarted = micros();
+#endif
         const uint8_t* upper = source + yMap[y] * sourceWidth;
         const uint8_t* lower = source + yMap[y + rows] * sourceWidth;
         uint16_t* previousUpper = previous ? previous + y * width : nullptr;
@@ -1050,6 +1060,10 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                 if (previous) previousLower[x] = bottomColor;
             }
         }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.packUs += micros() - profileStarted;
+        profileStarted = micros();
+#endif
         uint16_t* row = fb->rowBits[y]->data;
         for (int bit = 0; bit < depth; ++bit)
         {
@@ -1078,6 +1092,9 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                     | colors[upperIndex[x]] | (colors[lowerIndex[x]] << 3);
             }
         }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.dmaUs += micros() - profileStarted;
+#endif
     }
     return true;
 #endif
@@ -1089,7 +1106,7 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
     return false;
 #else
     // Compare every DMA word, including OE/LAT/address bits, against drawPixel.
-    if (PIXELS_PER_ROW != 128 || m_cfg.mx_height != 64) return false;
+    if (PIXELS_PER_ROW > 512 || m_cfg.mx_height != 64) return false;
     constexpr int sourceWidth = 320, sourceHeight = 200;
     const int rowBytes = PIXELS_PER_ROW * m_cfg.getPixelColorDepthBits() * sizeof(uint16_t);
     uint8_t* source = static_cast<uint8_t*>(heap_caps_malloc(
@@ -1097,11 +1114,12 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
     uint8_t* reference = static_cast<uint8_t*>(heap_caps_malloc(
         rowBytes * ROWS_PER_FRAME, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     if (!source || !reference) { free(source); free(reference); return false; }
-    uint16_t palette[256], xMap[128], yMap[64];
+    uint16_t palette[256], xMap[512], yMap[64];
     for (int y = 0; y < sourceHeight; ++y)
         for (int x = 0; x < sourceWidth; ++x)
             source[y * sourceWidth + x] = (x * 13 + y * 17) & 255;
-    for (int x = 0; x < 128; ++x) xMap[x] = (x * sourceWidth + 64) / 128;
+    for (int x = 0; x < PIXELS_PER_ROW; ++x)
+        xMap[x] = min(sourceWidth - 1, (x * sourceWidth + PIXELS_PER_ROW / 2) / PIXELS_PER_ROW);
     for (int y = 0; y < 64; ++y) yMap[y] = (y * sourceHeight + 32) / 64;
     bool correct = true;
     for (int pass = 0; pass < 2 && correct; ++pass)
@@ -1113,7 +1131,7 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
         palette[0] = 0; palette[1] = 0xffff;
         palette[2] = 0xf800; palette[3] = 0x07e0; palette[4] = 0x001f;
         for (int y = 0; y < 64; ++y)
-            for (int x = 0; x < 128; ++x)
+            for (int x = 0; x < PIXELS_PER_ROW; ++x)
                 drawPixel(x, y, palette[source[yMap[y] * sourceWidth + xMap[x]]]);
         for (int y = 0; y < ROWS_PER_FRAME; ++y)
             memcpy(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes);
@@ -1133,6 +1151,157 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
 
 #include "hub75_supersample.h"
 
+bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedFrame(
+    const uint8_t* source, int sourcePitch, int sourceHeight, int scale,
+    const uint32_t* palette, uint32_t* previous, bool previousValid, uint32_t& changedPixels)
+{
+#if !defined(DOOM_STACKED_PANELS) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
+    return false;
+#else
+    const int width = PIXELS_PER_ROW, rows = ROWS_PER_FRAME;
+    if (!initialized || !source || !palette || (scale != 1 && scale != 2) ||
+        width != 256 || m_cfg.mx_height != 64 || m_cfg.getPixelColorDepthBits() != 8 ||
+        sourcePitch < 128 * scale || sourceHeight < 128 * scale || getRotation() != 0) return false;
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings = {};
+    uint32_t profileStarted = micros();
+#endif
+    if (!stackedPaletteValid_ || memcmp(stackedPalette_, palette, sizeof(stackedPalette_))) {
+        for (int i = 0; i < 256; ++i) {
+            const uint32_t rgb = palette[i];
+            const uint16_t r = lumConvTab[(rgb >> 16) & 255];
+            const uint16_t g = lumConvTab[(rgb >> 8) & 255];
+            const uint16_t b = lumConvTab[rgb & 255];
+            stackedLinear_[i] = hub75PackLinear(r, g, b);
+            stackedPwm_[i] = (uint32_t(r >> 8) << 16) | (uint32_t(g >> 8) << 8) | (b >> 8);
+        }
+        memcpy(stackedPalette_, palette, sizeof(stackedPalette_));
+        stackedPaletteValid_ = true;
+    }
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings.paletteUs = micros() - profileStarted;
+#endif
+    uint32_t upperColors[256], lowerColors[256];
+    uint32_t topLow[256], topHigh[256], bottomLow[256], bottomHigh[256];
+    changedPixels = 0;
+    for (int y = 0; y < rows; ++y) {
+#ifdef DOOM_RENDER_PROFILE
+        profileStarted = micros();
+#endif
+        for (int tile = 0; tile < 2; ++tile) {
+            const int logicalY = tile * 64 + y;
+            const uint8_t* top = source + logicalY * scale * sourcePitch;
+            const uint8_t* bottom = source + (logicalY + rows) * scale * sourcePitch;
+            for (int x = 0; x < 128; ++x) {
+                const int out = tile * 128 + x;
+                if (scale == 2) {
+                    const int sx = x * 2;
+                    upperColors[out] = hub75AverageLinear(stackedLinear_[top[sx]], stackedLinear_[top[sx + 1]],
+                        stackedLinear_[top[sourcePitch + sx]], stackedLinear_[top[sourcePitch + sx + 1]]);
+                    lowerColors[out] = hub75AverageLinear(stackedLinear_[bottom[sx]], stackedLinear_[bottom[sx + 1]],
+                        stackedLinear_[bottom[sourcePitch + sx]], stackedLinear_[bottom[sourcePitch + sx + 1]]);
+                } else {
+                    upperColors[out] = stackedPwm_[top[x]];
+                    lowerColors[out] = stackedPwm_[bottom[x]];
+                }
+            }
+        }
+#ifdef DOOM_RENDER_PROFILE
+        if (scale == 2) frameTimings.reduceUs += micros() - profileStarted;
+        else frameTimings.sampleUs += micros() - profileStarted;
+        profileStarted = micros();
+#endif
+        // Both input resolutions share exactly the same PWM packing and DMA stores.
+        for (int x = 0; x < width; ++x) {
+            const uint32_t upper = upperColors[x], lower = lowerColors[x];
+            hub75PackPwm(upper, topLow[x], topHigh[x]);
+            hub75PackPwm(lower, bottomLow[x], bottomHigh[x]);
+            const int up = y * width + x, down = (y + rows) * width + x;
+            if (!previous || !previousValid || previous[up] != upper) {
+                ++changedPixels;
+                if (previous) previous[up] = upper;
+            }
+            if (!previous || !previousValid || previous[down] != lower) {
+                ++changedPixels;
+                if (previous) previous[down] = lower;
+            }
+        }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.packUs += micros() - profileStarted;
+        profileStarted = micros();
+#endif
+        uint16_t* row = fb->rowBits[y]->data;
+        for (int bit = 0; bit < 8; ++bit) {
+            const int shift = (bit & 3) * 8;
+            const uint32_t* upper = bit < 4 ? topLow : topHigh;
+            const uint32_t* lower = bit < 4 ? bottomLow : bottomHigh;
+            typedef uint32_t AliasWord __attribute__((__may_alias__));
+            AliasWord* words = reinterpret_cast<AliasWord*>(row + bit * width);
+            constexpr uint32_t keep = uint32_t(BITMASK_RGB12_CLEAR) | (uint32_t(BITMASK_RGB12_CLEAR) << 16);
+            for (int x = 0; x < width; x += 2) {
+                const uint32_t first = ((upper[x] >> shift) & 7) | (((lower[x] >> shift) & 7) << 3);
+                const uint32_t second = ((upper[x + 1] >> shift) & 7) | (((lower[x + 1] >> shift) & 7) << 3);
+                words[x / 2] = (words[x / 2] & keep) | first | (second << 16);
+            }
+        }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.dmaUs += micros() - profileStarted;
+#endif
+    }
+    return true;
+#endif
+}
+
+bool MatrixPanel_I2S_DMA::verifyStackedFrame()
+{
+#if !defined(DOOM_STACKED_PANELS) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
+    return false;
+#else
+    constexpr int sw = 256, sh = 256;
+    const int rowBytes = PIXELS_PER_ROW * 8 * sizeof(uint16_t);
+    auto* source = static_cast<uint8_t*>(heap_caps_malloc(sw * sh, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    auto* reference = static_cast<uint8_t*>(heap_caps_malloc(rowBytes * ROWS_PER_FRAME, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!source || !reference) { free(source); free(reference); return false; }
+    uint32_t palette[256];
+    for (int i = 0; i < 256; ++i)
+        palette[i] = uint32_t((i * 37) & 255) << 16 | uint32_t((i * 71) & 255) << 8 | ((i * 19) & 255);
+    palette[0] = 0; palette[1] = 0xffffff;
+    bool correct = true;
+    uint32_t changed;
+    for (int scale = 1; scale <= 2 && correct; ++scale) {
+        for (int y = 0; y < 128; ++y)
+            for (int x = 0; x < 128; ++x) {
+                const uint8_t index = (x * 13 + y * 17) & 255;
+                for (int dy = 0; dy < scale; ++dy)
+                    for (int dx = 0; dx < scale; ++dx)
+                        source[(y * scale + dy) * sw + x * scale + dx] = index;
+                const uint32_t color = palette[index];
+                drawPixelRGB888(x + (y / 64) * 128, y % 64, color >> 16, color >> 8, color);
+            }
+        for (int y = 0; y < ROWS_PER_FRAME; ++y)
+            memcpy(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes);
+        clearScreen();
+        correct = drawStackedFrame(source, sw, sh, scale, palette, nullptr, false, changed);
+        for (int y = 0; y < ROWS_PER_FRAME && correct; ++y)
+            correct = memcmp(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes) == 0;
+    }
+    memset(source, 0, sw * sh);
+    for (int n = 0; n <= 4; ++n) {
+        const int offsets[] = {2*n, 2*n+1, sw+2*n, sw+2*n+1};
+        for (int i = 0; i < n; ++i) source[offsets[i]] = 1;
+    }
+    correct = correct && drawStackedFrame(source, sw, sh, 2, palette, nullptr, false, changed);
+    const uint8_t pwm[] = {0, 64, 128, 191, 255};
+    for (int bit = 0; bit < 8 && correct; ++bit)
+        for (int x = 0; x <= 4; ++x)
+            if ((fb->rowBits[0]->data[bit * PIXELS_PER_ROW + x] & 7) !=
+                ((pwm[x] & (1 << bit)) ? 7 : 0)) correct = false;
+    free(reference); free(source);
+    clearScreen();
+    return correct;
+#endif
+}
+
 bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersampledFrame(
     const uint8_t* source, int sourceWidth, int sourceHeight, const uint32_t* palette,
     uint32_t* previous, bool previousValid, uint32_t& changedPixels)
@@ -1142,7 +1311,11 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
 #else
     const int width = PIXELS_PER_ROW, rows = ROWS_PER_FRAME;
     if (!initialized || sourceWidth != width * 2 || sourceHeight != rows * 4
-        || width > 128 || m_cfg.getPixelColorDepthBits() != 8 || getRotation() != 0) return false;
+        || width > 256 || m_cfg.getPixelColorDepthBits() != 8 || getRotation() != 0) return false;
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings = {};
+    uint32_t profileStarted = micros();
+#endif
     if (!supersamplePaletteValid_ || memcmp(supersamplePalette_, palette, sizeof(supersamplePalette_)))
     {
         for (int i = 0; i < 256; ++i) {
@@ -1157,17 +1330,37 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
         memcpy(supersamplePalette_, palette, sizeof(supersamplePalette_));
         supersamplePaletteValid_ = true;
     }
-    uint32_t topLow[128], topHigh[128], bottomLow[128], bottomHigh[128];
+#ifdef DOOM_RENDER_PROFILE
+    frameTimings.paletteUs = micros() - profileStarted;
+    uint32_t averagedUpper[256], averagedLower[256];
+#endif
+    uint32_t topLow[256], topHigh[256], bottomLow[256], bottomHigh[256];
     changedPixels = 0;
     for (int y = 0; y < rows; ++y) {
         const uint8_t* top = source + y * 2 * sourceWidth;
         const uint8_t* bottom = source + (y + rows) * 2 * sourceWidth;
+#ifdef DOOM_RENDER_PROFILE
+        profileStarted = micros();
         for (int x = 0; x < width; ++x) {
+            const int sx = x * 2;
+            averagedUpper[x] = hub75AverageLinear(linearPalette_[top[sx]], linearPalette_[top[sx + 1]],
+                linearPalette_[top[sourceWidth + sx]], linearPalette_[top[sourceWidth + sx + 1]]);
+            averagedLower[x] = hub75AverageLinear(linearPalette_[bottom[sx]], linearPalette_[bottom[sx + 1]],
+                linearPalette_[bottom[sourceWidth + sx]], linearPalette_[bottom[sourceWidth + sx + 1]]);
+        }
+        frameTimings.reduceUs += micros() - profileStarted;
+        profileStarted = micros();
+#endif
+        for (int x = 0; x < width; ++x) {
+#ifdef DOOM_RENDER_PROFILE
+            const uint32_t upper = averagedUpper[x], lower = averagedLower[x];
+#else
             const int sx = x * 2;
             const uint32_t upper = hub75AverageLinear(linearPalette_[top[sx]], linearPalette_[top[sx + 1]],
                 linearPalette_[top[sourceWidth + sx]], linearPalette_[top[sourceWidth + sx + 1]]);
             const uint32_t lower = hub75AverageLinear(linearPalette_[bottom[sx]], linearPalette_[bottom[sx + 1]],
                 linearPalette_[bottom[sourceWidth + sx]], linearPalette_[bottom[sourceWidth + sx + 1]]);
+#endif
             const uint64_t top = pwmSpread_[upper >> 16] | (pwmSpread_[(upper >> 8) & 255] << 1) | (pwmSpread_[upper & 255] << 2);
             const uint64_t bottom = pwmSpread_[lower >> 16] | (pwmSpread_[(lower >> 8) & 255] << 1) | (pwmSpread_[lower & 255] << 2);
             topLow[x] = uint32_t(top); topHigh[x] = uint32_t(top >> 32);
@@ -1182,6 +1375,10 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
                 if (previous) previous[down] = lower;
             }
         }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.packUs += micros() - profileStarted;
+        profileStarted = micros();
+#endif
         uint16_t* row = fb->rowBits[y]->data;
         for (int bit = 0; bit < 8; ++bit) {
             const int shift = (bit & 3) * 8;
@@ -1203,6 +1400,9 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
                 destination[x] = (destination[x] & BITMASK_RGB12_CLEAR)
                     | ((upper[x] >> shift) & 7) | (((lower[x] >> shift) & 7) << 3);
         }
+#ifdef DOOM_RENDER_PROFILE
+        frameTimings.dmaUs += micros() - profileStarted;
+#endif
     }
     return true;
 #endif
@@ -1213,8 +1413,8 @@ bool MatrixPanel_I2S_DMA::verifySupersampledFrame()
 #if !defined(DOOM_SUPERSAMPLE2X) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
     return false;
 #else
-    if (PIXELS_PER_ROW != 128 || m_cfg.mx_height != 64) return false;
-    constexpr int sw = 256, sh = 128;
+    if (PIXELS_PER_ROW > 256 || m_cfg.mx_height != 64) return false;
+    const int sw = PIXELS_PER_ROW * 2, sh = 128;
     const int rowBytes = PIXELS_PER_ROW * 8 * sizeof(uint16_t);
     auto* source = static_cast<uint8_t*>(heap_caps_malloc(sw * sh, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     auto* reference = static_cast<uint8_t*>(heap_caps_malloc(rowBytes * ROWS_PER_FRAME, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
@@ -1224,7 +1424,7 @@ bool MatrixPanel_I2S_DMA::verifySupersampledFrame()
         palette[i] = uint32_t((i * 37) & 255) << 16 | uint32_t((i * 71) & 255) << 8 | ((i * 19) & 255);
     palette[0] = 0; palette[1] = 0xffffff;
     for (int y = 0; y < 64; ++y) {
-        for (int x = 0; x < 128; ++x) {
+        for (int x = 0; x < PIXELS_PER_ROW; ++x) {
             const uint8_t index = (x * 13 + y * 17) & 255;
             source[y * 2 * sw + x * 2] = source[y * 2 * sw + x * 2 + 1] = index;
             source[(y * 2 + 1) * sw + x * 2] = source[(y * 2 + 1) * sw + x * 2 + 1] = index;
@@ -1250,7 +1450,7 @@ bool MatrixPanel_I2S_DMA::verifySupersampledFrame()
     correct = correct && drawSupersampledFrame(source, sw, sh, palette, nullptr, false, changed);
     for (int bit = 0; bit < 8 && correct; ++bit)
         for (int x = 0; x <= 4; ++x) {
-            const uint16_t value = fb->rowBits[0]->data[bit * 128 + x] & 7;
+            const uint16_t value = fb->rowBits[0]->data[bit * PIXELS_PER_ROW + x] & 7;
             if (value != ((pwm[x] & (1 << bit)) ? 7 : 0)) correct = false;
         }
     free(reference); free(source);

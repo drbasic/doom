@@ -256,6 +256,7 @@ void D_Display (void)
     
     DG_PaletteLoad(W_CacheLumpName(DEH_String("PLAYPAL"), PU_STATIC));
     // see if the border needs to be initially drawn
+#ifndef DOOM_RENDER_AB
     if (gamestate == GS_LEVEL && oldgamestate != GS_LEVEL)
     {
 		viewactivestate = false;        // view was not active
@@ -272,6 +273,7 @@ void D_Display (void)
 			borderdrawcount--;
 		}
     }
+#endif
     if (testcontrols)
     {
         // Box showing current mouse speed

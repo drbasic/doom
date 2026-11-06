@@ -35,6 +35,14 @@ extern fixed_t		viewsin;
 extern int		viewwindowx;
 extern int		viewwindowy;
 
+#ifdef DOOM_RENDER_AB
+void R_SetRenderDivisor(int divisor);
+int R_RenderDivisor(void);
+#endif
+#ifdef DOOM_RENDER_PROFILE
+extern unsigned int R_LastRenderTimeUs;
+#endif
+
 
 
 extern int		centerx;

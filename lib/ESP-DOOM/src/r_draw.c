@@ -806,6 +806,13 @@ R_InitBuffer
     else 
 	viewwindowy = (SCREENHEIGHT-SBARHEIGHT-height) >> 1; 
 
+#ifdef DOOM_RENDER_AB
+    // Runtime resolution comparison uses a smaller view in the same maximum
+    // framebuffer. Keep the active image at the origin; retain its full pitch.
+    viewwindowx = viewwindowy = 0;
+    for (i = 0; i < width; ++i) columnofs[i] = i;
+#endif
+
     // Preclaculate all row offsets.
     for (i=0 ; i<height ; i++) 
 	ylookup[i] = I_VideoBuffer + (i+viewwindowy)*SCREENWIDTH; 
