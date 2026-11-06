@@ -34,6 +34,7 @@
 #include "r_local.h"
 #include "r_interp.h"
 #include "r_smooth_imp.h"
+#include "r_smooth_sprites.h"
 
 #include "doomstat.h"
 
@@ -333,6 +334,7 @@ void R_InitSprites (char** namelist)
 void R_ClearSprites (void)
 {
     vissprite_p = vissprites;
+    SP_BeginFrame(&smooth_sprite_pack);
 }
 
 
@@ -421,7 +423,12 @@ R_DrawVisSprite
     const patch_t*       patch;
 	
 	
-    if (vis->patch < 0)
+    if (vis->smooth_patch)
+    {
+        patch = vis->smooth_patch;
+        ++smooth_imp_draw_count;
+    }
+    else if (vis->patch < 0)
     {
         patch = R_SmoothImpPatch(-vis->patch - 1);
         ++smooth_imp_draw_count;
@@ -572,9 +579,15 @@ void R_ProjectSprite (mobj_t* thing)
     int smooth_frame = -1;
     // Original sprite tables keep eight rotations. Extra imp views have their
     // own sixteen-direction selection, centered on each 22.5-degree interval.
-    unsigned int smooth_rotation = sprframe->rotate
-        ? R_SmoothImpRotation(ang, render_angle) : 0;
-    if (thing->type == MT_TROOP && thing->sprite == SPR_TROO && thing->state)
+    ang = R_PointToAngle(render_x, render_y);
+    unsigned int smooth_rotation = R_SmoothImpRotation(ang, render_angle);
+    state_t *render_state;
+    int render_tics;
+    fixed_t sub_tic;
+    R_InterpolatedSpriteState(thing, &render_state, &render_tics, &sub_tic);
+    const patch_t *extra = render_state ? R_SmoothSpritePatch(
+        (statenum_t)(render_state - states), render_tics, smooth_rotation, sub_tic, &flip) : NULL;
+    if (!extra && thing->type == MT_TROOP && thing->sprite == SPR_TROO && thing->state)
     {
         state_t *render_state;
         int render_tics;
@@ -589,6 +602,13 @@ void R_ProjectSprite (mobj_t* thing)
         patch_offset = SHORT(smooth->leftoffset) * FRACUNIT;
         patch_top = SHORT(smooth->topoffset) * FRACUNIT;
         flip = smooth_rotation > 8;
+        if (flip) patch_offset = patch_width - FRACUNIT - patch_offset;
+    }
+    if (extra)
+    {
+        patch_width = SHORT(extra->width) * FRACUNIT;
+        patch_offset = SHORT(extra->leftoffset) * FRACUNIT;
+        patch_top = SHORT(extra->topoffset) * FRACUNIT;
         if (flip) patch_offset = patch_width - FRACUNIT - patch_offset;
     }
 
@@ -639,6 +659,7 @@ void R_ProjectSprite (mobj_t* thing)
 	vis->startfrac += vis->xiscale*(vis->x1-x1);
     // Negative IDs address immutable extra patches embedded in flash.
     vis->patch = smooth_frame >= 0 ? -smooth_frame - 1 : lump;
+    vis->smooth_patch = extra;
     
     // get light level
     if (thing->flags & MF_SHADOW)
@@ -738,20 +759,29 @@ void R_DrawPSprite (pspdef_t* psp)
 
     lump = sprframe->lump[0];
     flip = (doom_boolean)sprframe->flip[0];
+
+    state_t *render_state;
+    int render_tics;
+    fixed_t sub_tic;
+    R_InterpolatedWeaponState(viewplayer, psp, &render_state, &render_tics, &sub_tic);
+    const patch_t *extra = R_SmoothSpritePatch((statenum_t)(render_state - states), render_tics, 0, sub_tic, &flip);
+    fixed_t patch_width = extra ? SHORT(extra->width) * FRACUNIT : spritewidth[lump];
+    fixed_t patch_offset = extra ? SHORT(extra->leftoffset) * FRACUNIT : spriteoffset[lump];
+    fixed_t patch_top = extra ? SHORT(extra->topoffset) * FRACUNIT : spritetopoffset[lump];
     
     fixed_t weapon_x, weapon_y;
     R_InterpolatedWeapon(viewplayer, psp, &weapon_x, &weapon_y);
     // calculate edges of the shape
     tx = weapon_x-160*FRACUNIT;
 	
-    tx -= spriteoffset[lump];	
+    tx -= patch_offset;	
     x1 = (centerxfrac + FixedMul (tx,pspritescale) ) >>FRACBITS;
 
     // off the right side
     if (x1 > viewwidth)
 	return;		
 
-    tx +=  spritewidth[lump];
+    tx += patch_width;
     x2 = ((centerxfrac + FixedMul (tx, pspritescale) ) >>FRACBITS) - 1;
 
     // off the left side
@@ -761,7 +791,7 @@ void R_DrawPSprite (pspdef_t* psp)
     // store information in a vissprite
     vis = &avis;
     vis->mobjflags = 0;
-    vis->texturemid = (BASEYCENTER<<FRACBITS)+FRACUNIT/2-(weapon_y-spritetopoffset[lump]);
+    vis->texturemid = (BASEYCENTER<<FRACBITS)+FRACUNIT/2-(weapon_y-patch_top);
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth-1 : x2;	
     vis->scale = pspritescale<<detailshift;
@@ -774,7 +804,7 @@ void R_DrawPSprite (pspdef_t* psp)
     if (flip)
     {
 	vis->xiscale = -pspriteiscale;
-	vis->startfrac = spritewidth[lump]-1;
+	vis->startfrac = patch_width-1;
     }
     else
     {
@@ -786,6 +816,7 @@ void R_DrawPSprite (pspdef_t* psp)
 	vis->startfrac += vis->xiscale*(vis->x1-x1);
 
     vis->patch = lump;
+    vis->smooth_patch = extra;
 
     if (viewplayer->powers[pw_invisibility] > 4*32
 	|| viewplayer->powers[pw_invisibility] & 8)

@@ -45,7 +45,7 @@ def inbetweens(first, last):
     ga, gb = cv2.cvtColor(a[:, :, :3], cv2.COLOR_RGB2GRAY), cv2.cvtColor(b[:, :, :3], cv2.COLOR_RGB2GRAY)
     forward = cv2.calcOpticalFlowFarneback(ga, gb, None, .5, 4, 17, 5, 7, 1.5, 0)
     backward = cv2.calcOpticalFlowFarneback(gb, ga, None, .5, 4, 17, 5, 7, 1.5, 0)
-    yy, xx = np.mgrid[0:80, 0:80].astype(np.float32)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
     a, b = a.astype(np.float32) / 255, b.astype(np.float32) / 255
     a[:, :, :3] *= a[:, :, 3:4]
     b[:, :, :3] *= b[:, :, 3:4]
@@ -66,7 +66,14 @@ def inbetweens(first, last):
                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-80)
         sdb = cv2.remap(db, xx - (1 - t) * backward[:, :, 0], yy - (1 - t) * backward[:, :, 1],
                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-80)
-        mixed[:, :, 3] = np.clip(.5 + .5 * ((1 - t) * sda + t * sdb), 0, 1)
+        contour = (1 - t) * sda + t * sdb
+        # Strong occlusion (especially a standing actor collapsing into a
+        # corpse) can make both warped contours miss one another. Preserve a
+        # conservative silhouette area instead of producing an empty patch.
+        minimum_area = max(1, round(min(np.count_nonzero(da >= 0), np.count_nonzero(db >= 0)) * .35))
+        if np.count_nonzero(contour >= 0) < minimum_area:
+            contour -= np.partition(contour.ravel(), -minimum_area)[-minimum_area]
+        mixed[:, :, 3] = np.clip(.5 + .5 * contour, 0, 1)
         yield Image.fromarray(np.clip(np.rint(mixed * 255), 0, 255).astype(np.uint8))
 
 

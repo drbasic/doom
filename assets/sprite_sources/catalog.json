@@ -1,0 +1,6767 @@
+{
+  "CHGG": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      122,
+      91
+    ],
+    "origin": [
+      -100,
+      -113
+    ],
+    "states": [
+      {
+        "sprite": "CHGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_CHAIN",
+        "name": "S_CHAIN",
+        "id": 49
+      },
+      {
+        "sprite": "CHGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_CHAINDOWN",
+        "name": "S_CHAINDOWN",
+        "id": 50
+      },
+      {
+        "sprite": "CHGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_CHAINUP",
+        "name": "S_CHAINUP",
+        "id": 51
+      },
+      {
+        "sprite": "CHGG",
+        "frame": 0,
+        "tics": 4,
+        "action": "A_FireCGun",
+        "next": "S_CHAIN2",
+        "name": "S_CHAIN1",
+        "id": 52
+      },
+      {
+        "sprite": "CHGG",
+        "frame": 1,
+        "tics": 4,
+        "action": "A_FireCGun",
+        "next": "S_CHAIN3",
+        "name": "S_CHAIN2",
+        "id": 53
+      },
+      {
+        "sprite": "CHGG",
+        "frame": 1,
+        "tics": 0,
+        "action": "A_ReFire",
+        "next": "S_CHAIN",
+        "name": "S_CHAIN3",
+        "id": 54
+      }
+    ]
+  },
+  "CHGF": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      95,
+      55
+    ],
+    "origin": [
+      -114,
+      -93
+    ],
+    "states": [
+      {
+        "sprite": "CHGF",
+        "frame": 32768,
+        "tics": 5,
+        "action": "A_Light1",
+        "next": "S_LIGHTDONE",
+        "name": "S_CHAINFLASH1",
+        "id": 55
+      },
+      {
+        "sprite": "CHGF",
+        "frame": 32769,
+        "tics": 5,
+        "action": "A_Light2",
+        "next": "S_LIGHTDONE",
+        "name": "S_CHAINFLASH2",
+        "id": 56
+      }
+    ]
+  },
+  "SAWG": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      162,
+      97
+    ],
+    "origin": [
+      -63,
+      -75
+    ],
+    "states": [
+      {
+        "sprite": "SAWG",
+        "frame": 2,
+        "tics": 4,
+        "action": "A_WeaponReady",
+        "next": "S_SAWB",
+        "name": "S_SAW",
+        "id": 67
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 3,
+        "tics": 4,
+        "action": "A_WeaponReady",
+        "next": "S_SAW",
+        "name": "S_SAWB",
+        "id": 68
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 2,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_SAWDOWN",
+        "name": "S_SAWDOWN",
+        "id": 69
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 2,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_SAWUP",
+        "name": "S_SAWUP",
+        "id": 70
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 0,
+        "tics": 4,
+        "action": "A_Saw",
+        "next": "S_SAW2",
+        "name": "S_SAW1",
+        "id": 71
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 1,
+        "tics": 4,
+        "action": "A_Saw",
+        "next": "S_SAW3",
+        "name": "S_SAW2",
+        "id": 72
+      },
+      {
+        "sprite": "SAWG",
+        "frame": 1,
+        "tics": 0,
+        "action": "A_ReFire",
+        "next": "S_SAW",
+        "name": "S_SAW3",
+        "id": 73
+      }
+    ]
+  },
+  "PISG": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      90,
+      111
+    ],
+    "origin": [
+      -100,
+      -61
+    ],
+    "states": [
+      {
+        "sprite": "PISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_PISTOL",
+        "name": "S_PISTOL",
+        "id": 10
+      },
+      {
+        "sprite": "PISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_PISTOLDOWN",
+        "name": "S_PISTOLDOWN",
+        "id": 11
+      },
+      {
+        "sprite": "PISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_PISTOLUP",
+        "name": "S_PISTOLUP",
+        "id": 12
+      },
+      {
+        "sprite": "PISG",
+        "frame": 0,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PISTOL2",
+        "name": "S_PISTOL1",
+        "id": 13
+      },
+      {
+        "sprite": "PISG",
+        "frame": 1,
+        "tics": 6,
+        "action": "A_FirePistol",
+        "next": "S_PISTOL3",
+        "name": "S_PISTOL2",
+        "id": 14
+      },
+      {
+        "sprite": "PISG",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PISTOL4",
+        "name": "S_PISTOL3",
+        "id": 15
+      },
+      {
+        "sprite": "PISG",
+        "frame": 1,
+        "tics": 5,
+        "action": "A_ReFire",
+        "next": "S_PISTOL",
+        "name": "S_PISTOL4",
+        "id": 16
+      }
+    ]
+  },
+  "PISF": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      49,
+      46
+    ],
+    "origin": [
+      -136,
+      -62
+    ],
+    "states": [
+      {
+        "sprite": "PISF",
+        "frame": 32768,
+        "tics": 7,
+        "action": "A_Light1",
+        "next": "S_LIGHTDONE",
+        "name": "S_PISTOLFLASH",
+        "id": 17
+      }
+    ]
+  },
+  "BAL1": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      58,
+      52
+    ],
+    "origin": [
+      29,
+      28
+    ],
+    "states": [
+      {
+        "sprite": "BAL1",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_TBALL2",
+        "name": "S_TBALL1",
+        "id": 97
+      },
+      {
+        "sprite": "BAL1",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_TBALL1",
+        "name": "S_TBALL2",
+        "id": 98
+      },
+      {
+        "sprite": "BAL1",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TBALLX2",
+        "name": "S_TBALLX1",
+        "id": 99
+      },
+      {
+        "sprite": "BAL1",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TBALLX3",
+        "name": "S_TBALLX2",
+        "id": 100
+      },
+      {
+        "sprite": "BAL1",
+        "frame": 32772,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TBALLX3",
+        "id": 101
+      }
+    ]
+  },
+  "PUFF": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      23,
+      23
+    ],
+    "origin": [
+      12,
+      11
+    ],
+    "states": [
+      {
+        "sprite": "PUFF",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PUFF2",
+        "name": "S_PUFF1",
+        "id": 93
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 1,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PUFF3",
+        "name": "S_PUFF2",
+        "id": 94
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PUFF4",
+        "name": "S_PUFF3",
+        "id": 95
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 3,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PUFF4",
+        "id": 96
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 1,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SMOKE2",
+        "name": "S_SMOKE1",
+        "id": 311
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SMOKE3",
+        "name": "S_SMOKE2",
+        "id": 312
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 1,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SMOKE4",
+        "name": "S_SMOKE3",
+        "id": 313
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SMOKE5",
+        "name": "S_SMOKE4",
+        "id": 314
+      },
+      {
+        "sprite": "PUFF",
+        "frame": 3,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SMOKE5",
+        "id": 315
+      }
+    ]
+  },
+  "BLUD": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      20,
+      19
+    ],
+    "origin": [
+      11,
+      10
+    ],
+    "states": [
+      {
+        "sprite": "BLUD",
+        "frame": 2,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BLOOD2",
+        "name": "S_BLOOD1",
+        "id": 90
+      },
+      {
+        "sprite": "BLUD",
+        "frame": 1,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BLOOD3",
+        "name": "S_BLOOD2",
+        "id": 91
+      },
+      {
+        "sprite": "BLUD",
+        "frame": 0,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BLOOD3",
+        "id": 92
+      }
+    ]
+  },
+  "BAL2": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      61,
+      56
+    ],
+    "origin": [
+      30,
+      28
+    ],
+    "states": [
+      {
+        "sprite": "BAL2",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RBALL2",
+        "name": "S_RBALL1",
+        "id": 102
+      },
+      {
+        "sprite": "BAL2",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RBALL1",
+        "name": "S_RBALL2",
+        "id": 103
+      },
+      {
+        "sprite": "BAL2",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_RBALLX2",
+        "name": "S_RBALLX1",
+        "id": 104
+      },
+      {
+        "sprite": "BAL2",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_RBALLX3",
+        "name": "S_RBALLX2",
+        "id": 105
+      },
+      {
+        "sprite": "BAL2",
+        "frame": 32772,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_RBALLX3",
+        "id": 106
+      }
+    ]
+  },
+  "MISL": {
+    "poses": "ABCD",
+    "directional_poses": "A",
+    "canvas": [
+      111,
+      94
+    ],
+    "origin": [
+      54,
+      47
+    ],
+    "states": [
+      {
+        "sprite": "MISL",
+        "frame": 32768,
+        "tics": 1,
+        "action": "NULL",
+        "next": "S_ROCKET",
+        "name": "S_ROCKET",
+        "id": 114
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32769,
+        "tics": 8,
+        "action": "A_Explode",
+        "next": "S_EXPLODE2",
+        "name": "S_EXPLODE1",
+        "id": 127
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_EXPLODE3",
+        "name": "S_EXPLODE2",
+        "id": 128
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_EXPLODE3",
+        "id": 129
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32769,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_FATSHOTX2",
+        "name": "S_FATSHOTX1",
+        "id": 359
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_FATSHOTX3",
+        "name": "S_FATSHOTX2",
+        "id": 360
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_FATSHOTX3",
+        "id": 361
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BRAINEXPLODE2",
+        "name": "S_BRAINEXPLODE1",
+        "id": 799
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32770,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BRAINEXPLODE3",
+        "name": "S_BRAINEXPLODE2",
+        "id": 800
+      },
+      {
+        "sprite": "MISL",
+        "frame": 32771,
+        "tics": 10,
+        "action": "A_BrainExplode",
+        "next": "S_NULL",
+        "name": "S_BRAINEXPLODE3",
+        "id": 801
+      }
+    ]
+  },
+  "TFOG": {
+    "poses": "ABCDEFGHIJ",
+    "directional_poses": "",
+    "canvas": [
+      51,
+      64
+    ],
+    "origin": [
+      24,
+      62
+    ],
+    "states": [
+      {
+        "sprite": "TFOG",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG01",
+        "name": "S_TFOG",
+        "id": 130
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG02",
+        "name": "S_TFOG01",
+        "id": 131
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG2",
+        "name": "S_TFOG02",
+        "id": 132
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG3",
+        "name": "S_TFOG2",
+        "id": 133
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG4",
+        "name": "S_TFOG3",
+        "id": 134
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG5",
+        "name": "S_TFOG4",
+        "id": 135
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32772,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG6",
+        "name": "S_TFOG5",
+        "id": 136
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32773,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG7",
+        "name": "S_TFOG6",
+        "id": 137
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32774,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG8",
+        "name": "S_TFOG7",
+        "id": 138
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32775,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG9",
+        "name": "S_TFOG8",
+        "id": 139
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32776,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TFOG10",
+        "name": "S_TFOG9",
+        "id": 140
+      },
+      {
+        "sprite": "TFOG",
+        "frame": 32777,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TFOG10",
+        "id": 141
+      }
+    ]
+  },
+  "IFOG": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      48,
+      45
+    ],
+    "origin": [
+      22,
+      37
+    ],
+    "states": [
+      {
+        "sprite": "IFOG",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG01",
+        "name": "S_IFOG",
+        "id": 142
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG02",
+        "name": "S_IFOG01",
+        "id": 143
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG2",
+        "name": "S_IFOG02",
+        "id": 144
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG3",
+        "name": "S_IFOG2",
+        "id": 145
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG4",
+        "name": "S_IFOG3",
+        "id": 146
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_IFOG5",
+        "name": "S_IFOG4",
+        "id": 147
+      },
+      {
+        "sprite": "IFOG",
+        "frame": 32772,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_IFOG5",
+        "id": 148
+      }
+    ]
+  },
+  "APLS": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      23,
+      23
+    ],
+    "origin": [
+      11,
+      14
+    ],
+    "states": [
+      {
+        "sprite": "APLS",
+        "frame": 32768,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLAZ2",
+        "name": "S_ARACH_PLAZ",
+        "id": 667
+      },
+      {
+        "sprite": "APLS",
+        "frame": 32769,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLAZ",
+        "name": "S_ARACH_PLAZ2",
+        "id": 668
+      }
+    ]
+  },
+  "APBX": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      45,
+      41
+    ],
+    "origin": [
+      23,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "APBX",
+        "frame": 32768,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLEX2",
+        "name": "S_ARACH_PLEX",
+        "id": 669
+      },
+      {
+        "sprite": "APBX",
+        "frame": 32769,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLEX3",
+        "name": "S_ARACH_PLEX2",
+        "id": 670
+      },
+      {
+        "sprite": "APBX",
+        "frame": 32770,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLEX4",
+        "name": "S_ARACH_PLEX3",
+        "id": 671
+      },
+      {
+        "sprite": "APBX",
+        "frame": 32771,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_ARACH_PLEX5",
+        "name": "S_ARACH_PLEX4",
+        "id": 672
+      },
+      {
+        "sprite": "APBX",
+        "frame": 32772,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_ARACH_PLEX5",
+        "id": 673
+      }
+    ]
+  },
+  "MANF": {
+    "poses": "AB",
+    "directional_poses": "AB",
+    "canvas": [
+      77,
+      44
+    ],
+    "origin": [
+      38,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "MANF",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_FATSHOT2",
+        "name": "S_FATSHOT1",
+        "id": 357
+      },
+      {
+        "sprite": "MANF",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_FATSHOT1",
+        "name": "S_FATSHOT2",
+        "id": 358
+      }
+    ]
+  },
+  "BOSF": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      46,
+      45
+    ],
+    "origin": [
+      21,
+      41
+    ],
+    "states": [
+      {
+        "sprite": "BOSF",
+        "frame": 32768,
+        "tics": 3,
+        "action": "A_SpawnSound",
+        "next": "S_SPAWN2",
+        "name": "S_SPAWN1",
+        "id": 787
+      },
+      {
+        "sprite": "BOSF",
+        "frame": 32769,
+        "tics": 3,
+        "action": "A_SpawnFly",
+        "next": "S_SPAWN3",
+        "name": "S_SPAWN2",
+        "id": 788
+      },
+      {
+        "sprite": "BOSF",
+        "frame": 32770,
+        "tics": 3,
+        "action": "A_SpawnFly",
+        "next": "S_SPAWN4",
+        "name": "S_SPAWN3",
+        "id": 789
+      },
+      {
+        "sprite": "BOSF",
+        "frame": 32771,
+        "tics": 3,
+        "action": "A_SpawnFly",
+        "next": "S_SPAWN1",
+        "name": "S_SPAWN4",
+        "id": 790
+      }
+    ]
+  },
+  "PUNG": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      236,
+      84
+    ],
+    "origin": [
+      -32,
+      -88
+    ],
+    "states": [
+      {
+        "sprite": "PUNG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_PUNCH",
+        "name": "S_PUNCH",
+        "id": 2
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_PUNCHDOWN",
+        "name": "S_PUNCHDOWN",
+        "id": 3
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_PUNCHUP",
+        "name": "S_PUNCHUP",
+        "id": 4
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 1,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PUNCH2",
+        "name": "S_PUNCH1",
+        "id": 5
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 2,
+        "tics": 4,
+        "action": "A_Punch",
+        "next": "S_PUNCH3",
+        "name": "S_PUNCH2",
+        "id": 6
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 3,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PUNCH4",
+        "name": "S_PUNCH3",
+        "id": 7
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PUNCH5",
+        "name": "S_PUNCH4",
+        "id": 8
+      },
+      {
+        "sprite": "PUNG",
+        "frame": 1,
+        "tics": 5,
+        "action": "A_ReFire",
+        "next": "S_PUNCH",
+        "name": "S_PUNCH5",
+        "id": 9
+      }
+    ]
+  },
+  "MISG": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      110,
+      87
+    ],
+    "origin": [
+      -108,
+      -117
+    ],
+    "states": [
+      {
+        "sprite": "MISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_MISSILE",
+        "name": "S_MISSILE",
+        "id": 57
+      },
+      {
+        "sprite": "MISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_MISSILEDOWN",
+        "name": "S_MISSILEDOWN",
+        "id": 58
+      },
+      {
+        "sprite": "MISG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_MISSILEUP",
+        "name": "S_MISSILEUP",
+        "id": 59
+      },
+      {
+        "sprite": "MISG",
+        "frame": 1,
+        "tics": 8,
+        "action": "A_GunFlash",
+        "next": "S_MISSILE2",
+        "name": "S_MISSILE1",
+        "id": 60
+      },
+      {
+        "sprite": "MISG",
+        "frame": 1,
+        "tics": 12,
+        "action": "A_FireMissile",
+        "next": "S_MISSILE3",
+        "name": "S_MISSILE2",
+        "id": 61
+      },
+      {
+        "sprite": "MISG",
+        "frame": 1,
+        "tics": 0,
+        "action": "A_ReFire",
+        "next": "S_MISSILE",
+        "name": "S_MISSILE3",
+        "id": 62
+      }
+    ]
+  },
+  "MISF": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      113,
+      87
+    ],
+    "origin": [
+      -108,
+      -77
+    ],
+    "states": [
+      {
+        "sprite": "MISF",
+        "frame": 32768,
+        "tics": 3,
+        "action": "A_Light1",
+        "next": "S_MISSILEFLASH2",
+        "name": "S_MISSILEFLASH1",
+        "id": 63
+      },
+      {
+        "sprite": "MISF",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_MISSILEFLASH3",
+        "name": "S_MISSILEFLASH2",
+        "id": 64
+      },
+      {
+        "sprite": "MISF",
+        "frame": 32770,
+        "tics": 4,
+        "action": "A_Light2",
+        "next": "S_MISSILEFLASH4",
+        "name": "S_MISSILEFLASH3",
+        "id": 65
+      },
+      {
+        "sprite": "MISF",
+        "frame": 32771,
+        "tics": 4,
+        "action": "A_Light2",
+        "next": "S_LIGHTDONE",
+        "name": "S_MISSILEFLASH4",
+        "id": 66
+      }
+    ]
+  },
+  "SHTG": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      179,
+      159
+    ],
+    "origin": [
+      -25,
+      -13
+    ],
+    "states": [
+      {
+        "sprite": "SHTG",
+        "frame": 4,
+        "tics": 0,
+        "action": "A_Light0",
+        "next": "S_NULL",
+        "name": "S_LIGHTDONE",
+        "id": 1
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_SGUN",
+        "name": "S_SGUN",
+        "id": 18
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_SGUNDOWN",
+        "name": "S_SGUNDOWN",
+        "id": 19
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_SGUNUP",
+        "name": "S_SGUNUP",
+        "id": 20
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_SGUN2",
+        "name": "S_SGUN1",
+        "id": 21
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 7,
+        "action": "A_FireShotgun",
+        "next": "S_SGUN3",
+        "name": "S_SGUN2",
+        "id": 22
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 1,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SGUN4",
+        "name": "S_SGUN3",
+        "id": 23
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 2,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SGUN5",
+        "name": "S_SGUN4",
+        "id": 24
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 3,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SGUN6",
+        "name": "S_SGUN5",
+        "id": 25
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 2,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SGUN7",
+        "name": "S_SGUN6",
+        "id": 26
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 1,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SGUN8",
+        "name": "S_SGUN7",
+        "id": 27
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_SGUN9",
+        "name": "S_SGUN8",
+        "id": 28
+      },
+      {
+        "sprite": "SHTG",
+        "frame": 0,
+        "tics": 7,
+        "action": "A_ReFire",
+        "next": "S_SGUN",
+        "name": "S_SGUN9",
+        "id": 29
+      }
+    ]
+  },
+  "SHTF": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      62,
+      52
+    ],
+    "origin": [
+      -132,
+      -82
+    ],
+    "states": [
+      {
+        "sprite": "SHTF",
+        "frame": 32768,
+        "tics": 4,
+        "action": "A_Light1",
+        "next": "S_SGUNFLASH2",
+        "name": "S_SGUNFLASH1",
+        "id": 30
+      },
+      {
+        "sprite": "SHTF",
+        "frame": 32769,
+        "tics": 3,
+        "action": "A_Light2",
+        "next": "S_LIGHTDONE",
+        "name": "S_SGUNFLASH2",
+        "id": 31
+      }
+    ]
+  },
+  "PLSG": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      150,
+      119
+    ],
+    "origin": [
+      -60,
+      -53
+    ],
+    "states": [
+      {
+        "sprite": "PLSG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_PLASMA",
+        "name": "S_PLASMA",
+        "id": 74
+      },
+      {
+        "sprite": "PLSG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_PLASMADOWN",
+        "name": "S_PLASMADOWN",
+        "id": 75
+      },
+      {
+        "sprite": "PLSG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_PLASMAUP",
+        "name": "S_PLASMAUP",
+        "id": 76
+      },
+      {
+        "sprite": "PLSG",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_FirePlasma",
+        "next": "S_PLASMA2",
+        "name": "S_PLASMA1",
+        "id": 77
+      },
+      {
+        "sprite": "PLSG",
+        "frame": 1,
+        "tics": 20,
+        "action": "A_ReFire",
+        "next": "S_PLASMA",
+        "name": "S_PLASMA2",
+        "id": 78
+      }
+    ]
+  },
+  "PLSF": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      93,
+      83
+    ],
+    "origin": [
+      -118,
+      -89
+    ],
+    "states": [
+      {
+        "sprite": "PLSF",
+        "frame": 32768,
+        "tics": 4,
+        "action": "A_Light1",
+        "next": "S_LIGHTDONE",
+        "name": "S_PLASMAFLASH1",
+        "id": 79
+      },
+      {
+        "sprite": "PLSF",
+        "frame": 32769,
+        "tics": 4,
+        "action": "A_Light1",
+        "next": "S_LIGHTDONE",
+        "name": "S_PLASMAFLASH2",
+        "id": 80
+      }
+    ]
+  },
+  "PLSS": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      23,
+      22
+    ],
+    "origin": [
+      11,
+      13
+    ],
+    "states": [
+      {
+        "sprite": "PLSS",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PLASBALL2",
+        "name": "S_PLASBALL",
+        "id": 107
+      },
+      {
+        "sprite": "PLSS",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PLASBALL",
+        "name": "S_PLASBALL2",
+        "id": 108
+      }
+    ]
+  },
+  "PLSE": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      47,
+      49
+    ],
+    "origin": [
+      23,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "PLSE",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLASEXP2",
+        "name": "S_PLASEXP",
+        "id": 109
+      },
+      {
+        "sprite": "PLSE",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLASEXP3",
+        "name": "S_PLASEXP2",
+        "id": 110
+      },
+      {
+        "sprite": "PLSE",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLASEXP4",
+        "name": "S_PLASEXP3",
+        "id": 111
+      },
+      {
+        "sprite": "PLSE",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLASEXP5",
+        "name": "S_PLASEXP4",
+        "id": 112
+      },
+      {
+        "sprite": "PLSE",
+        "frame": 32772,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PLASEXP5",
+        "id": 113
+      }
+    ]
+  },
+  "BFGG": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      178,
+      92
+    ],
+    "origin": [
+      -77,
+      -112
+    ],
+    "states": [
+      {
+        "sprite": "BFGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_WeaponReady",
+        "next": "S_BFG",
+        "name": "S_BFG",
+        "id": 81
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Lower",
+        "next": "S_BFGDOWN",
+        "name": "S_BFGDOWN",
+        "id": 82
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 0,
+        "tics": 1,
+        "action": "A_Raise",
+        "next": "S_BFGUP",
+        "name": "S_BFGUP",
+        "id": 83
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 0,
+        "tics": 20,
+        "action": "A_BFGsound",
+        "next": "S_BFG2",
+        "name": "S_BFG1",
+        "id": 84
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_GunFlash",
+        "next": "S_BFG3",
+        "name": "S_BFG2",
+        "id": 85
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_FireBFG",
+        "next": "S_BFG4",
+        "name": "S_BFG3",
+        "id": 86
+      },
+      {
+        "sprite": "BFGG",
+        "frame": 1,
+        "tics": 20,
+        "action": "A_ReFire",
+        "next": "S_BFG",
+        "name": "S_BFG4",
+        "id": 87
+      }
+    ]
+  },
+  "BFGF": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      147,
+      75
+    ],
+    "origin": [
+      -93,
+      -73
+    ],
+    "states": [
+      {
+        "sprite": "BFGF",
+        "frame": 32768,
+        "tics": 11,
+        "action": "A_Light1",
+        "next": "S_BFGFLASH2",
+        "name": "S_BFGFLASH1",
+        "id": 88
+      },
+      {
+        "sprite": "BFGF",
+        "frame": 32769,
+        "tics": 6,
+        "action": "A_Light2",
+        "next": "S_LIGHTDONE",
+        "name": "S_BFGFLASH2",
+        "id": 89
+      }
+    ]
+  },
+  "BFS1": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      53,
+      53
+    ],
+    "origin": [
+      28,
+      41
+    ],
+    "states": [
+      {
+        "sprite": "BFS1",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BFGSHOT2",
+        "name": "S_BFGSHOT",
+        "id": 115
+      },
+      {
+        "sprite": "BFS1",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BFGSHOT",
+        "name": "S_BFGSHOT2",
+        "id": 116
+      }
+    ]
+  },
+  "BFE1": {
+    "poses": "ABCDEF",
+    "directional_poses": "",
+    "canvas": [
+      151,
+      122
+    ],
+    "origin": [
+      76,
+      63
+    ],
+    "states": [
+      {
+        "sprite": "BFE1",
+        "frame": 32768,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGLAND2",
+        "name": "S_BFGLAND",
+        "id": 117
+      },
+      {
+        "sprite": "BFE1",
+        "frame": 32769,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGLAND3",
+        "name": "S_BFGLAND2",
+        "id": 118
+      },
+      {
+        "sprite": "BFE1",
+        "frame": 32770,
+        "tics": 8,
+        "action": "A_BFGSpray",
+        "next": "S_BFGLAND4",
+        "name": "S_BFGLAND3",
+        "id": 119
+      },
+      {
+        "sprite": "BFE1",
+        "frame": 32771,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGLAND5",
+        "name": "S_BFGLAND4",
+        "id": 120
+      },
+      {
+        "sprite": "BFE1",
+        "frame": 32772,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGLAND6",
+        "name": "S_BFGLAND5",
+        "id": 121
+      },
+      {
+        "sprite": "BFE1",
+        "frame": 32773,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BFGLAND6",
+        "id": 122
+      }
+    ]
+  },
+  "BFE2": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      72,
+      58
+    ],
+    "origin": [
+      36,
+      28
+    ],
+    "states": [
+      {
+        "sprite": "BFE2",
+        "frame": 32768,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGEXP2",
+        "name": "S_BFGEXP",
+        "id": 123
+      },
+      {
+        "sprite": "BFE2",
+        "frame": 32769,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGEXP3",
+        "name": "S_BFGEXP2",
+        "id": 124
+      },
+      {
+        "sprite": "BFE2",
+        "frame": 32770,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BFGEXP4",
+        "name": "S_BFGEXP3",
+        "id": 125
+      },
+      {
+        "sprite": "BFE2",
+        "frame": 32771,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BFGEXP4",
+        "id": 126
+      }
+    ]
+  },
+  "SARG": {
+    "poses": "ABCDEFGHIJKLMN",
+    "directional_poses": "ABCDEFGH",
+    "canvas": [
+      79,
+      72
+    ],
+    "origin": [
+      38,
+      63
+    ],
+    "states": [
+      {
+        "sprite": "SARG",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SARG_STND2",
+        "name": "S_SARG_STND",
+        "id": 475
+      },
+      {
+        "sprite": "SARG",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SARG_STND",
+        "name": "S_SARG_STND2",
+        "id": 476
+      },
+      {
+        "sprite": "SARG",
+        "frame": 0,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN2",
+        "name": "S_SARG_RUN1",
+        "id": 477
+      },
+      {
+        "sprite": "SARG",
+        "frame": 0,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN3",
+        "name": "S_SARG_RUN2",
+        "id": 478
+      },
+      {
+        "sprite": "SARG",
+        "frame": 1,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN4",
+        "name": "S_SARG_RUN3",
+        "id": 479
+      },
+      {
+        "sprite": "SARG",
+        "frame": 1,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN5",
+        "name": "S_SARG_RUN4",
+        "id": 480
+      },
+      {
+        "sprite": "SARG",
+        "frame": 2,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN6",
+        "name": "S_SARG_RUN5",
+        "id": 481
+      },
+      {
+        "sprite": "SARG",
+        "frame": 2,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN7",
+        "name": "S_SARG_RUN6",
+        "id": 482
+      },
+      {
+        "sprite": "SARG",
+        "frame": 3,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN8",
+        "name": "S_SARG_RUN7",
+        "id": 483
+      },
+      {
+        "sprite": "SARG",
+        "frame": 3,
+        "tics": 2,
+        "action": "A_Chase",
+        "next": "S_SARG_RUN1",
+        "name": "S_SARG_RUN8",
+        "id": 484
+      },
+      {
+        "sprite": "SARG",
+        "frame": 4,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_SARG_ATK2",
+        "name": "S_SARG_ATK1",
+        "id": 485
+      },
+      {
+        "sprite": "SARG",
+        "frame": 5,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_SARG_ATK3",
+        "name": "S_SARG_ATK2",
+        "id": 486
+      },
+      {
+        "sprite": "SARG",
+        "frame": 6,
+        "tics": 8,
+        "action": "A_SargAttack",
+        "next": "S_SARG_RUN1",
+        "name": "S_SARG_ATK3",
+        "id": 487
+      },
+      {
+        "sprite": "SARG",
+        "frame": 7,
+        "tics": 2,
+        "action": "NULL",
+        "next": "S_SARG_PAIN2",
+        "name": "S_SARG_PAIN",
+        "id": 488
+      },
+      {
+        "sprite": "SARG",
+        "frame": 7,
+        "tics": 2,
+        "action": "A_Pain",
+        "next": "S_SARG_RUN1",
+        "name": "S_SARG_PAIN2",
+        "id": 489
+      },
+      {
+        "sprite": "SARG",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_SARG_DIE2",
+        "name": "S_SARG_DIE1",
+        "id": 490
+      },
+      {
+        "sprite": "SARG",
+        "frame": 9,
+        "tics": 8,
+        "action": "A_Scream",
+        "next": "S_SARG_DIE3",
+        "name": "S_SARG_DIE2",
+        "id": 491
+      },
+      {
+        "sprite": "SARG",
+        "frame": 10,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SARG_DIE4",
+        "name": "S_SARG_DIE3",
+        "id": 492
+      },
+      {
+        "sprite": "SARG",
+        "frame": 11,
+        "tics": 4,
+        "action": "A_Fall",
+        "next": "S_SARG_DIE5",
+        "name": "S_SARG_DIE4",
+        "id": 493
+      },
+      {
+        "sprite": "SARG",
+        "frame": 12,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SARG_DIE6",
+        "name": "S_SARG_DIE5",
+        "id": 494
+      },
+      {
+        "sprite": "SARG",
+        "frame": 13,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SARG_DIE6",
+        "id": 495
+      },
+      {
+        "sprite": "SARG",
+        "frame": 13,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RAISE2",
+        "name": "S_SARG_RAISE1",
+        "id": 496
+      },
+      {
+        "sprite": "SARG",
+        "frame": 12,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RAISE3",
+        "name": "S_SARG_RAISE2",
+        "id": 497
+      },
+      {
+        "sprite": "SARG",
+        "frame": 11,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RAISE4",
+        "name": "S_SARG_RAISE3",
+        "id": 498
+      },
+      {
+        "sprite": "SARG",
+        "frame": 10,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RAISE5",
+        "name": "S_SARG_RAISE4",
+        "id": 499
+      },
+      {
+        "sprite": "SARG",
+        "frame": 9,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RAISE6",
+        "name": "S_SARG_RAISE5",
+        "id": 500
+      },
+      {
+        "sprite": "SARG",
+        "frame": 8,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SARG_RUN1",
+        "name": "S_SARG_RAISE6",
+        "id": 501
+      }
+    ]
+  },
+  "TROO": {
+    "poses": "ABCDEFGHIJKLMNOPQRSTU",
+    "directional_poses": "ABCDEFGH",
+    "canvas": [
+      72,
+      70
+    ],
+    "origin": [
+      35,
+      61
+    ],
+    "states": [
+      {
+        "sprite": "TROO",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_NULL",
+        "id": 0
+      },
+      {
+        "sprite": "TROO",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_TROO_STND2",
+        "name": "S_TROO_STND",
+        "id": 442
+      },
+      {
+        "sprite": "TROO",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_TROO_STND",
+        "name": "S_TROO_STND2",
+        "id": 443
+      },
+      {
+        "sprite": "TROO",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN2",
+        "name": "S_TROO_RUN1",
+        "id": 444
+      },
+      {
+        "sprite": "TROO",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN3",
+        "name": "S_TROO_RUN2",
+        "id": 445
+      },
+      {
+        "sprite": "TROO",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN4",
+        "name": "S_TROO_RUN3",
+        "id": 446
+      },
+      {
+        "sprite": "TROO",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN5",
+        "name": "S_TROO_RUN4",
+        "id": 447
+      },
+      {
+        "sprite": "TROO",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN6",
+        "name": "S_TROO_RUN5",
+        "id": 448
+      },
+      {
+        "sprite": "TROO",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN7",
+        "name": "S_TROO_RUN6",
+        "id": 449
+      },
+      {
+        "sprite": "TROO",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN8",
+        "name": "S_TROO_RUN7",
+        "id": 450
+      },
+      {
+        "sprite": "TROO",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_TROO_RUN1",
+        "name": "S_TROO_RUN8",
+        "id": 451
+      },
+      {
+        "sprite": "TROO",
+        "frame": 4,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_TROO_ATK2",
+        "name": "S_TROO_ATK1",
+        "id": 452
+      },
+      {
+        "sprite": "TROO",
+        "frame": 5,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_TROO_ATK3",
+        "name": "S_TROO_ATK2",
+        "id": 453
+      },
+      {
+        "sprite": "TROO",
+        "frame": 6,
+        "tics": 6,
+        "action": "A_TroopAttack",
+        "next": "S_TROO_RUN1",
+        "name": "S_TROO_ATK3",
+        "id": 454
+      },
+      {
+        "sprite": "TROO",
+        "frame": 7,
+        "tics": 2,
+        "action": "NULL",
+        "next": "S_TROO_PAIN2",
+        "name": "S_TROO_PAIN",
+        "id": 455
+      },
+      {
+        "sprite": "TROO",
+        "frame": 7,
+        "tics": 2,
+        "action": "A_Pain",
+        "next": "S_TROO_RUN1",
+        "name": "S_TROO_PAIN2",
+        "id": 456
+      },
+      {
+        "sprite": "TROO",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_TROO_DIE2",
+        "name": "S_TROO_DIE1",
+        "id": 457
+      },
+      {
+        "sprite": "TROO",
+        "frame": 9,
+        "tics": 8,
+        "action": "A_Scream",
+        "next": "S_TROO_DIE3",
+        "name": "S_TROO_DIE2",
+        "id": 458
+      },
+      {
+        "sprite": "TROO",
+        "frame": 10,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TROO_DIE4",
+        "name": "S_TROO_DIE3",
+        "id": 459
+      },
+      {
+        "sprite": "TROO",
+        "frame": 11,
+        "tics": 6,
+        "action": "A_Fall",
+        "next": "S_TROO_DIE5",
+        "name": "S_TROO_DIE4",
+        "id": 460
+      },
+      {
+        "sprite": "TROO",
+        "frame": 12,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TROO_DIE5",
+        "id": 461
+      },
+      {
+        "sprite": "TROO",
+        "frame": 13,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_TROO_XDIE2",
+        "name": "S_TROO_XDIE1",
+        "id": 462
+      },
+      {
+        "sprite": "TROO",
+        "frame": 14,
+        "tics": 5,
+        "action": "A_XScream",
+        "next": "S_TROO_XDIE3",
+        "name": "S_TROO_XDIE2",
+        "id": 463
+      },
+      {
+        "sprite": "TROO",
+        "frame": 15,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_TROO_XDIE4",
+        "name": "S_TROO_XDIE3",
+        "id": 464
+      },
+      {
+        "sprite": "TROO",
+        "frame": 16,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_TROO_XDIE5",
+        "name": "S_TROO_XDIE4",
+        "id": 465
+      },
+      {
+        "sprite": "TROO",
+        "frame": 17,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_TROO_XDIE6",
+        "name": "S_TROO_XDIE5",
+        "id": 466
+      },
+      {
+        "sprite": "TROO",
+        "frame": 18,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_TROO_XDIE7",
+        "name": "S_TROO_XDIE6",
+        "id": 467
+      },
+      {
+        "sprite": "TROO",
+        "frame": 19,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_TROO_XDIE8",
+        "name": "S_TROO_XDIE7",
+        "id": 468
+      },
+      {
+        "sprite": "TROO",
+        "frame": 20,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TROO_XDIE8",
+        "id": 469
+      },
+      {
+        "sprite": "TROO",
+        "frame": 12,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_TROO_RAISE2",
+        "name": "S_TROO_RAISE1",
+        "id": 470
+      },
+      {
+        "sprite": "TROO",
+        "frame": 11,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_TROO_RAISE3",
+        "name": "S_TROO_RAISE2",
+        "id": 471
+      },
+      {
+        "sprite": "TROO",
+        "frame": 10,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TROO_RAISE4",
+        "name": "S_TROO_RAISE3",
+        "id": 472
+      },
+      {
+        "sprite": "TROO",
+        "frame": 9,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TROO_RAISE5",
+        "name": "S_TROO_RAISE4",
+        "id": 473
+      },
+      {
+        "sprite": "TROO",
+        "frame": 8,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_TROO_RUN1",
+        "name": "S_TROO_RAISE5",
+        "id": 474
+      }
+    ]
+  },
+  "BOSS": {
+    "poses": "ABCDEFGHIJKLMNO",
+    "directional_poses": "ABCDEFGH",
+    "canvas": [
+      81,
+      87
+    ],
+    "origin": [
+      38,
+      78
+    ],
+    "states": [
+      {
+        "sprite": "BOSS",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_BOSS_STND2",
+        "name": "S_BOSS_STND",
+        "id": 527
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_BOSS_STND",
+        "name": "S_BOSS_STND2",
+        "id": 528
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN2",
+        "name": "S_BOSS_RUN1",
+        "id": 529
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN3",
+        "name": "S_BOSS_RUN2",
+        "id": 530
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN4",
+        "name": "S_BOSS_RUN3",
+        "id": 531
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN5",
+        "name": "S_BOSS_RUN4",
+        "id": 532
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN6",
+        "name": "S_BOSS_RUN5",
+        "id": 533
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN7",
+        "name": "S_BOSS_RUN6",
+        "id": 534
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN8",
+        "name": "S_BOSS_RUN7",
+        "id": 535
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_BOSS_RUN1",
+        "name": "S_BOSS_RUN8",
+        "id": 536
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 4,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_BOSS_ATK2",
+        "name": "S_BOSS_ATK1",
+        "id": 537
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 5,
+        "tics": 8,
+        "action": "A_FaceTarget",
+        "next": "S_BOSS_ATK3",
+        "name": "S_BOSS_ATK2",
+        "id": 538
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 6,
+        "tics": 8,
+        "action": "A_BruisAttack",
+        "next": "S_BOSS_RUN1",
+        "name": "S_BOSS_ATK3",
+        "id": 539
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 7,
+        "tics": 2,
+        "action": "NULL",
+        "next": "S_BOSS_PAIN2",
+        "name": "S_BOSS_PAIN",
+        "id": 540
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 7,
+        "tics": 2,
+        "action": "A_Pain",
+        "next": "S_BOSS_RUN1",
+        "name": "S_BOSS_PAIN2",
+        "id": 541
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_DIE2",
+        "name": "S_BOSS_DIE1",
+        "id": 542
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 9,
+        "tics": 8,
+        "action": "A_Scream",
+        "next": "S_BOSS_DIE3",
+        "name": "S_BOSS_DIE2",
+        "id": 543
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 10,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_DIE4",
+        "name": "S_BOSS_DIE3",
+        "id": 544
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 11,
+        "tics": 8,
+        "action": "A_Fall",
+        "next": "S_BOSS_DIE5",
+        "name": "S_BOSS_DIE4",
+        "id": 545
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 12,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_DIE6",
+        "name": "S_BOSS_DIE5",
+        "id": 546
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 13,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_DIE7",
+        "name": "S_BOSS_DIE6",
+        "id": 547
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 14,
+        "tics": -1,
+        "action": "A_BossDeath",
+        "next": "S_NULL",
+        "name": "S_BOSS_DIE7",
+        "id": 548
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 14,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE2",
+        "name": "S_BOSS_RAISE1",
+        "id": 549
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 13,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE3",
+        "name": "S_BOSS_RAISE2",
+        "id": 550
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 12,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE4",
+        "name": "S_BOSS_RAISE3",
+        "id": 551
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 11,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE5",
+        "name": "S_BOSS_RAISE4",
+        "id": 552
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 10,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE6",
+        "name": "S_BOSS_RAISE5",
+        "id": 553
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 9,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RAISE7",
+        "name": "S_BOSS_RAISE6",
+        "id": 554
+      },
+      {
+        "sprite": "BOSS",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BOSS_RUN1",
+        "name": "S_BOSS_RAISE7",
+        "id": 555
+      }
+    ]
+  },
+  "BAL7": {
+    "poses": "ABCDE",
+    "directional_poses": "AB",
+    "canvas": [
+      61,
+      48
+    ],
+    "origin": [
+      30,
+      12
+    ],
+    "states": [
+      {
+        "sprite": "BAL7",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BRBALL2",
+        "name": "S_BRBALL1",
+        "id": 522
+      },
+      {
+        "sprite": "BAL7",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BRBALL1",
+        "name": "S_BRBALL2",
+        "id": 523
+      },
+      {
+        "sprite": "BAL7",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BRBALLX2",
+        "name": "S_BRBALLX1",
+        "id": 524
+      },
+      {
+        "sprite": "BAL7",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BRBALLX3",
+        "name": "S_BRBALLX2",
+        "id": 525
+      },
+      {
+        "sprite": "BAL7",
+        "frame": 32772,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BRBALLX3",
+        "id": 526
+      }
+    ]
+  },
+  "PLAY": {
+    "poses": "ABCDEFGHIJKLMNOPQRSTUVW",
+    "directional_poses": "ABCDEFG",
+    "canvas": [
+      68,
+      69
+    ],
+    "origin": [
+      31,
+      60
+    ],
+    "states": [
+      {
+        "sprite": "PLAY",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PLAY",
+        "id": 149
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 0,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLAY_RUN2",
+        "name": "S_PLAY_RUN1",
+        "id": 150
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 1,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLAY_RUN3",
+        "name": "S_PLAY_RUN2",
+        "id": 151
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 2,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLAY_RUN4",
+        "name": "S_PLAY_RUN3",
+        "id": 152
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 3,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLAY_RUN1",
+        "name": "S_PLAY_RUN4",
+        "id": 153
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 4,
+        "tics": 12,
+        "action": "NULL",
+        "next": "S_PLAY",
+        "name": "S_PLAY_ATK1",
+        "id": 154
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 32773,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PLAY_ATK1",
+        "name": "S_PLAY_ATK2",
+        "id": 155
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 6,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_PLAY_PAIN2",
+        "name": "S_PLAY_PAIN",
+        "id": 156
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 6,
+        "tics": 4,
+        "action": "A_Pain",
+        "next": "S_PLAY",
+        "name": "S_PLAY_PAIN2",
+        "id": 157
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 7,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_PLAY_DIE2",
+        "name": "S_PLAY_DIE1",
+        "id": 158
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 8,
+        "tics": 10,
+        "action": "A_PlayerScream",
+        "next": "S_PLAY_DIE3",
+        "name": "S_PLAY_DIE2",
+        "id": 159
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 9,
+        "tics": 10,
+        "action": "A_Fall",
+        "next": "S_PLAY_DIE4",
+        "name": "S_PLAY_DIE3",
+        "id": 160
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 10,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_PLAY_DIE5",
+        "name": "S_PLAY_DIE4",
+        "id": 161
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 11,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_PLAY_DIE6",
+        "name": "S_PLAY_DIE5",
+        "id": 162
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 12,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_PLAY_DIE7",
+        "name": "S_PLAY_DIE6",
+        "id": 163
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 13,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PLAY_DIE7",
+        "id": 164
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 14,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE2",
+        "name": "S_PLAY_XDIE1",
+        "id": 165
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 15,
+        "tics": 5,
+        "action": "A_XScream",
+        "next": "S_PLAY_XDIE3",
+        "name": "S_PLAY_XDIE2",
+        "id": 166
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 16,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_PLAY_XDIE4",
+        "name": "S_PLAY_XDIE3",
+        "id": 167
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 17,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE5",
+        "name": "S_PLAY_XDIE4",
+        "id": 168
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 18,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE6",
+        "name": "S_PLAY_XDIE5",
+        "id": 169
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 19,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE7",
+        "name": "S_PLAY_XDIE6",
+        "id": 170
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 20,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE8",
+        "name": "S_PLAY_XDIE7",
+        "id": 171
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 21,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_PLAY_XDIE9",
+        "name": "S_PLAY_XDIE8",
+        "id": 172
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 22,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PLAY_XDIE9",
+        "id": 173
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 13,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_DEADTORSO",
+        "id": 892
+      },
+      {
+        "sprite": "PLAY",
+        "frame": 18,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_DEADBOTTOM",
+        "id": 893
+      }
+    ]
+  },
+  "POSS": {
+    "poses": "ABCDEFGHIJKLMNOPQRSTU",
+    "directional_poses": "ABCDEFG",
+    "canvas": [
+      68,
+      72
+    ],
+    "origin": [
+      31,
+      63
+    ],
+    "states": [
+      {
+        "sprite": "POSS",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_POSS_STND2",
+        "name": "S_POSS_STND",
+        "id": 174
+      },
+      {
+        "sprite": "POSS",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_POSS_STND",
+        "name": "S_POSS_STND2",
+        "id": 175
+      },
+      {
+        "sprite": "POSS",
+        "frame": 0,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN2",
+        "name": "S_POSS_RUN1",
+        "id": 176
+      },
+      {
+        "sprite": "POSS",
+        "frame": 0,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN3",
+        "name": "S_POSS_RUN2",
+        "id": 177
+      },
+      {
+        "sprite": "POSS",
+        "frame": 1,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN4",
+        "name": "S_POSS_RUN3",
+        "id": 178
+      },
+      {
+        "sprite": "POSS",
+        "frame": 1,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN5",
+        "name": "S_POSS_RUN4",
+        "id": 179
+      },
+      {
+        "sprite": "POSS",
+        "frame": 2,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN6",
+        "name": "S_POSS_RUN5",
+        "id": 180
+      },
+      {
+        "sprite": "POSS",
+        "frame": 2,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN7",
+        "name": "S_POSS_RUN6",
+        "id": 181
+      },
+      {
+        "sprite": "POSS",
+        "frame": 3,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN8",
+        "name": "S_POSS_RUN7",
+        "id": 182
+      },
+      {
+        "sprite": "POSS",
+        "frame": 3,
+        "tics": 4,
+        "action": "A_Chase",
+        "next": "S_POSS_RUN1",
+        "name": "S_POSS_RUN8",
+        "id": 183
+      },
+      {
+        "sprite": "POSS",
+        "frame": 4,
+        "tics": 10,
+        "action": "A_FaceTarget",
+        "next": "S_POSS_ATK2",
+        "name": "S_POSS_ATK1",
+        "id": 184
+      },
+      {
+        "sprite": "POSS",
+        "frame": 5,
+        "tics": 8,
+        "action": "A_PosAttack",
+        "next": "S_POSS_ATK3",
+        "name": "S_POSS_ATK2",
+        "id": 185
+      },
+      {
+        "sprite": "POSS",
+        "frame": 4,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_POSS_RUN1",
+        "name": "S_POSS_ATK3",
+        "id": 186
+      },
+      {
+        "sprite": "POSS",
+        "frame": 6,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_POSS_PAIN2",
+        "name": "S_POSS_PAIN",
+        "id": 187
+      },
+      {
+        "sprite": "POSS",
+        "frame": 6,
+        "tics": 3,
+        "action": "A_Pain",
+        "next": "S_POSS_RUN1",
+        "name": "S_POSS_PAIN2",
+        "id": 188
+      },
+      {
+        "sprite": "POSS",
+        "frame": 7,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_DIE2",
+        "name": "S_POSS_DIE1",
+        "id": 189
+      },
+      {
+        "sprite": "POSS",
+        "frame": 8,
+        "tics": 5,
+        "action": "A_Scream",
+        "next": "S_POSS_DIE3",
+        "name": "S_POSS_DIE2",
+        "id": 190
+      },
+      {
+        "sprite": "POSS",
+        "frame": 9,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_POSS_DIE4",
+        "name": "S_POSS_DIE3",
+        "id": 191
+      },
+      {
+        "sprite": "POSS",
+        "frame": 10,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_DIE5",
+        "name": "S_POSS_DIE4",
+        "id": 192
+      },
+      {
+        "sprite": "POSS",
+        "frame": 11,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_POSS_DIE5",
+        "id": 193
+      },
+      {
+        "sprite": "POSS",
+        "frame": 12,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE2",
+        "name": "S_POSS_XDIE1",
+        "id": 194
+      },
+      {
+        "sprite": "POSS",
+        "frame": 13,
+        "tics": 5,
+        "action": "A_XScream",
+        "next": "S_POSS_XDIE3",
+        "name": "S_POSS_XDIE2",
+        "id": 195
+      },
+      {
+        "sprite": "POSS",
+        "frame": 14,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_POSS_XDIE4",
+        "name": "S_POSS_XDIE3",
+        "id": 196
+      },
+      {
+        "sprite": "POSS",
+        "frame": 15,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE5",
+        "name": "S_POSS_XDIE4",
+        "id": 197
+      },
+      {
+        "sprite": "POSS",
+        "frame": 16,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE6",
+        "name": "S_POSS_XDIE5",
+        "id": 198
+      },
+      {
+        "sprite": "POSS",
+        "frame": 17,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE7",
+        "name": "S_POSS_XDIE6",
+        "id": 199
+      },
+      {
+        "sprite": "POSS",
+        "frame": 18,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE8",
+        "name": "S_POSS_XDIE7",
+        "id": 200
+      },
+      {
+        "sprite": "POSS",
+        "frame": 19,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_XDIE9",
+        "name": "S_POSS_XDIE8",
+        "id": 201
+      },
+      {
+        "sprite": "POSS",
+        "frame": 20,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_POSS_XDIE9",
+        "id": 202
+      },
+      {
+        "sprite": "POSS",
+        "frame": 10,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_RAISE2",
+        "name": "S_POSS_RAISE1",
+        "id": 203
+      },
+      {
+        "sprite": "POSS",
+        "frame": 9,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_RAISE3",
+        "name": "S_POSS_RAISE2",
+        "id": 204
+      },
+      {
+        "sprite": "POSS",
+        "frame": 8,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_RAISE4",
+        "name": "S_POSS_RAISE3",
+        "id": 205
+      },
+      {
+        "sprite": "POSS",
+        "frame": 7,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_POSS_RUN1",
+        "name": "S_POSS_RAISE4",
+        "id": 206
+      }
+    ]
+  },
+  "SPOS": {
+    "poses": "ABCDEFGHIJKLMNOPQRSTU",
+    "directional_poses": "ABCDEFG",
+    "canvas": [
+      68,
+      72
+    ],
+    "origin": [
+      31,
+      63
+    ],
+    "states": [
+      {
+        "sprite": "SPOS",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SPOS_STND2",
+        "name": "S_SPOS_STND",
+        "id": 207
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SPOS_STND",
+        "name": "S_SPOS_STND2",
+        "id": 208
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN2",
+        "name": "S_SPOS_RUN1",
+        "id": 209
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN3",
+        "name": "S_SPOS_RUN2",
+        "id": 210
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN4",
+        "name": "S_SPOS_RUN3",
+        "id": 211
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN5",
+        "name": "S_SPOS_RUN4",
+        "id": 212
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN6",
+        "name": "S_SPOS_RUN5",
+        "id": 213
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN7",
+        "name": "S_SPOS_RUN6",
+        "id": 214
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN8",
+        "name": "S_SPOS_RUN7",
+        "id": 215
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPOS_RUN1",
+        "name": "S_SPOS_RUN8",
+        "id": 216
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 4,
+        "tics": 10,
+        "action": "A_FaceTarget",
+        "next": "S_SPOS_ATK2",
+        "name": "S_SPOS_ATK1",
+        "id": 217
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 32773,
+        "tics": 10,
+        "action": "A_SPosAttack",
+        "next": "S_SPOS_ATK3",
+        "name": "S_SPOS_ATK2",
+        "id": 218
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 4,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPOS_RUN1",
+        "name": "S_SPOS_ATK3",
+        "id": 219
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 6,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_SPOS_PAIN2",
+        "name": "S_SPOS_PAIN",
+        "id": 220
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 6,
+        "tics": 3,
+        "action": "A_Pain",
+        "next": "S_SPOS_RUN1",
+        "name": "S_SPOS_PAIN2",
+        "id": 221
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 7,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_DIE2",
+        "name": "S_SPOS_DIE1",
+        "id": 222
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 8,
+        "tics": 5,
+        "action": "A_Scream",
+        "next": "S_SPOS_DIE3",
+        "name": "S_SPOS_DIE2",
+        "id": 223
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 9,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_SPOS_DIE4",
+        "name": "S_SPOS_DIE3",
+        "id": 224
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 10,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_DIE5",
+        "name": "S_SPOS_DIE4",
+        "id": 225
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 11,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SPOS_DIE5",
+        "id": 226
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 12,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE2",
+        "name": "S_SPOS_XDIE1",
+        "id": 227
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 13,
+        "tics": 5,
+        "action": "A_XScream",
+        "next": "S_SPOS_XDIE3",
+        "name": "S_SPOS_XDIE2",
+        "id": 228
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 14,
+        "tics": 5,
+        "action": "A_Fall",
+        "next": "S_SPOS_XDIE4",
+        "name": "S_SPOS_XDIE3",
+        "id": 229
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 15,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE5",
+        "name": "S_SPOS_XDIE4",
+        "id": 230
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 16,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE6",
+        "name": "S_SPOS_XDIE5",
+        "id": 231
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 17,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE7",
+        "name": "S_SPOS_XDIE6",
+        "id": 232
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 18,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE8",
+        "name": "S_SPOS_XDIE7",
+        "id": 233
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 19,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_XDIE9",
+        "name": "S_SPOS_XDIE8",
+        "id": 234
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 20,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SPOS_XDIE9",
+        "id": 235
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 11,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_RAISE2",
+        "name": "S_SPOS_RAISE1",
+        "id": 236
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 10,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_RAISE3",
+        "name": "S_SPOS_RAISE2",
+        "id": 237
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 9,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_RAISE4",
+        "name": "S_SPOS_RAISE3",
+        "id": 238
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 8,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_RAISE5",
+        "name": "S_SPOS_RAISE4",
+        "id": 239
+      },
+      {
+        "sprite": "SPOS",
+        "frame": 7,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_SPOS_RUN1",
+        "name": "S_SPOS_RAISE5",
+        "id": 240
+      }
+    ]
+  },
+  "SKUL": {
+    "poses": "ABCDEFGHIJK",
+    "directional_poses": "ABCDE",
+    "canvas": [
+      111,
+      98
+    ],
+    "origin": [
+      53,
+      89
+    ],
+    "states": [
+      {
+        "sprite": "SKUL",
+        "frame": 32768,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SKULL_STND2",
+        "name": "S_SKULL_STND",
+        "id": 585
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32769,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SKULL_STND",
+        "name": "S_SKULL_STND2",
+        "id": 586
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32768,
+        "tics": 6,
+        "action": "A_Chase",
+        "next": "S_SKULL_RUN2",
+        "name": "S_SKULL_RUN1",
+        "id": 587
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32769,
+        "tics": 6,
+        "action": "A_Chase",
+        "next": "S_SKULL_RUN1",
+        "name": "S_SKULL_RUN2",
+        "id": 588
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32770,
+        "tics": 10,
+        "action": "A_FaceTarget",
+        "next": "S_SKULL_ATK2",
+        "name": "S_SKULL_ATK1",
+        "id": 589
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32771,
+        "tics": 4,
+        "action": "A_SkullAttack",
+        "next": "S_SKULL_ATK3",
+        "name": "S_SKULL_ATK2",
+        "id": 590
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SKULL_ATK4",
+        "name": "S_SKULL_ATK3",
+        "id": 591
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_SKULL_ATK3",
+        "name": "S_SKULL_ATK4",
+        "id": 592
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32772,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_SKULL_PAIN2",
+        "name": "S_SKULL_PAIN",
+        "id": 593
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32772,
+        "tics": 3,
+        "action": "A_Pain",
+        "next": "S_SKULL_RUN1",
+        "name": "S_SKULL_PAIN2",
+        "id": 594
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32773,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SKULL_DIE2",
+        "name": "S_SKULL_DIE1",
+        "id": 595
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32774,
+        "tics": 6,
+        "action": "A_Scream",
+        "next": "S_SKULL_DIE3",
+        "name": "S_SKULL_DIE2",
+        "id": 596
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32775,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SKULL_DIE4",
+        "name": "S_SKULL_DIE3",
+        "id": 597
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 32776,
+        "tics": 6,
+        "action": "A_Fall",
+        "next": "S_SKULL_DIE5",
+        "name": "S_SKULL_DIE4",
+        "id": 598
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 9,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SKULL_DIE6",
+        "name": "S_SKULL_DIE5",
+        "id": 599
+      },
+      {
+        "sprite": "SKUL",
+        "frame": 10,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SKULL_DIE6",
+        "id": 600
+      }
+    ]
+  },
+  "HEAD": {
+    "poses": "ABCDEFGHIJKL",
+    "directional_poses": "ABCDEF",
+    "canvas": [
+      83,
+      85
+    ],
+    "origin": [
+      41,
+      76
+    ],
+    "states": [
+      {
+        "sprite": "HEAD",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_HEAD_STND",
+        "name": "S_HEAD_STND",
+        "id": 502
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_HEAD_RUN1",
+        "name": "S_HEAD_RUN1",
+        "id": 503
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 1,
+        "tics": 5,
+        "action": "A_FaceTarget",
+        "next": "S_HEAD_ATK2",
+        "name": "S_HEAD_ATK1",
+        "id": 504
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 2,
+        "tics": 5,
+        "action": "A_FaceTarget",
+        "next": "S_HEAD_ATK3",
+        "name": "S_HEAD_ATK2",
+        "id": 505
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 32771,
+        "tics": 5,
+        "action": "A_HeadAttack",
+        "next": "S_HEAD_RUN1",
+        "name": "S_HEAD_ATK3",
+        "id": 506
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 4,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_HEAD_PAIN2",
+        "name": "S_HEAD_PAIN",
+        "id": 507
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 4,
+        "tics": 3,
+        "action": "A_Pain",
+        "next": "S_HEAD_PAIN3",
+        "name": "S_HEAD_PAIN2",
+        "id": 508
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 5,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_HEAD_RUN1",
+        "name": "S_HEAD_PAIN3",
+        "id": 509
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 6,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_DIE2",
+        "name": "S_HEAD_DIE1",
+        "id": 510
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 7,
+        "tics": 8,
+        "action": "A_Scream",
+        "next": "S_HEAD_DIE3",
+        "name": "S_HEAD_DIE2",
+        "id": 511
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_DIE4",
+        "name": "S_HEAD_DIE3",
+        "id": 512
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 9,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_DIE5",
+        "name": "S_HEAD_DIE4",
+        "id": 513
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 10,
+        "tics": 8,
+        "action": "A_Fall",
+        "next": "S_HEAD_DIE6",
+        "name": "S_HEAD_DIE5",
+        "id": 514
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 11,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_HEAD_DIE6",
+        "id": 515
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 11,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RAISE2",
+        "name": "S_HEAD_RAISE1",
+        "id": 516
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 10,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RAISE3",
+        "name": "S_HEAD_RAISE2",
+        "id": 517
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 9,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RAISE4",
+        "name": "S_HEAD_RAISE3",
+        "id": 518
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 8,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RAISE5",
+        "name": "S_HEAD_RAISE4",
+        "id": 519
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 7,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RAISE6",
+        "name": "S_HEAD_RAISE5",
+        "id": 520
+      },
+      {
+        "sprite": "HEAD",
+        "frame": 6,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_HEAD_RUN1",
+        "name": "S_HEAD_RAISE6",
+        "id": 521
+      }
+    ]
+  },
+  "CYBR": {
+    "poses": "ABCDEFGHIJKLMNOP",
+    "directional_poses": "ABCDEFG",
+    "canvas": [
+      149,
+      142
+    ],
+    "origin": [
+      74,
+      133
+    ],
+    "states": [
+      {
+        "sprite": "CYBR",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_CYBER_STND2",
+        "name": "S_CYBER_STND",
+        "id": 674
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_CYBER_STND",
+        "name": "S_CYBER_STND2",
+        "id": 675
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Hoof",
+        "next": "S_CYBER_RUN2",
+        "name": "S_CYBER_RUN1",
+        "id": 676
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN3",
+        "name": "S_CYBER_RUN2",
+        "id": 677
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN4",
+        "name": "S_CYBER_RUN3",
+        "id": 678
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN5",
+        "name": "S_CYBER_RUN4",
+        "id": 679
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN6",
+        "name": "S_CYBER_RUN5",
+        "id": 680
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN7",
+        "name": "S_CYBER_RUN6",
+        "id": 681
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Metal",
+        "next": "S_CYBER_RUN8",
+        "name": "S_CYBER_RUN7",
+        "id": 682
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_CYBER_RUN1",
+        "name": "S_CYBER_RUN8",
+        "id": 683
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 4,
+        "tics": 6,
+        "action": "A_FaceTarget",
+        "next": "S_CYBER_ATK2",
+        "name": "S_CYBER_ATK1",
+        "id": 684
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 5,
+        "tics": 12,
+        "action": "A_CyberAttack",
+        "next": "S_CYBER_ATK3",
+        "name": "S_CYBER_ATK2",
+        "id": 685
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 4,
+        "tics": 12,
+        "action": "A_FaceTarget",
+        "next": "S_CYBER_ATK4",
+        "name": "S_CYBER_ATK3",
+        "id": 686
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 5,
+        "tics": 12,
+        "action": "A_CyberAttack",
+        "next": "S_CYBER_ATK5",
+        "name": "S_CYBER_ATK4",
+        "id": 687
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 4,
+        "tics": 12,
+        "action": "A_FaceTarget",
+        "next": "S_CYBER_ATK6",
+        "name": "S_CYBER_ATK5",
+        "id": 688
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 5,
+        "tics": 12,
+        "action": "A_CyberAttack",
+        "next": "S_CYBER_RUN1",
+        "name": "S_CYBER_ATK6",
+        "id": 689
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 6,
+        "tics": 10,
+        "action": "A_Pain",
+        "next": "S_CYBER_RUN1",
+        "name": "S_CYBER_PAIN",
+        "id": 690
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 7,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE2",
+        "name": "S_CYBER_DIE1",
+        "id": 691
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 8,
+        "tics": 10,
+        "action": "A_Scream",
+        "next": "S_CYBER_DIE3",
+        "name": "S_CYBER_DIE2",
+        "id": 692
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 9,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE4",
+        "name": "S_CYBER_DIE3",
+        "id": 693
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 10,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE5",
+        "name": "S_CYBER_DIE4",
+        "id": 694
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 11,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE6",
+        "name": "S_CYBER_DIE5",
+        "id": 695
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 12,
+        "tics": 10,
+        "action": "A_Fall",
+        "next": "S_CYBER_DIE7",
+        "name": "S_CYBER_DIE6",
+        "id": 696
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 13,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE8",
+        "name": "S_CYBER_DIE7",
+        "id": 697
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 14,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_CYBER_DIE9",
+        "name": "S_CYBER_DIE8",
+        "id": 698
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 15,
+        "tics": 30,
+        "action": "NULL",
+        "next": "S_CYBER_DIE10",
+        "name": "S_CYBER_DIE9",
+        "id": 699
+      },
+      {
+        "sprite": "CYBR",
+        "frame": 15,
+        "tics": -1,
+        "action": "A_BossDeath",
+        "next": "S_NULL",
+        "name": "S_CYBER_DIE10",
+        "id": 700
+      }
+    ]
+  },
+  "SPID": {
+    "poses": "ABCDEFGHIJKLMNOPQRS",
+    "directional_poses": "ABCDEFGHI",
+    "canvas": [
+      269,
+      127
+    ],
+    "origin": [
+      134,
+      116
+    ],
+    "states": [
+      {
+        "sprite": "SPID",
+        "frame": 0,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SPID_STND2",
+        "name": "S_SPID_STND",
+        "id": 601
+      },
+      {
+        "sprite": "SPID",
+        "frame": 1,
+        "tics": 10,
+        "action": "A_Look",
+        "next": "S_SPID_STND",
+        "name": "S_SPID_STND2",
+        "id": 602
+      },
+      {
+        "sprite": "SPID",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Metal",
+        "next": "S_SPID_RUN2",
+        "name": "S_SPID_RUN1",
+        "id": 603
+      },
+      {
+        "sprite": "SPID",
+        "frame": 0,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN3",
+        "name": "S_SPID_RUN2",
+        "id": 604
+      },
+      {
+        "sprite": "SPID",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN4",
+        "name": "S_SPID_RUN3",
+        "id": 605
+      },
+      {
+        "sprite": "SPID",
+        "frame": 1,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN5",
+        "name": "S_SPID_RUN4",
+        "id": 606
+      },
+      {
+        "sprite": "SPID",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Metal",
+        "next": "S_SPID_RUN6",
+        "name": "S_SPID_RUN5",
+        "id": 607
+      },
+      {
+        "sprite": "SPID",
+        "frame": 2,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN7",
+        "name": "S_SPID_RUN6",
+        "id": 608
+      },
+      {
+        "sprite": "SPID",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN8",
+        "name": "S_SPID_RUN7",
+        "id": 609
+      },
+      {
+        "sprite": "SPID",
+        "frame": 3,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN9",
+        "name": "S_SPID_RUN8",
+        "id": 610
+      },
+      {
+        "sprite": "SPID",
+        "frame": 4,
+        "tics": 3,
+        "action": "A_Metal",
+        "next": "S_SPID_RUN10",
+        "name": "S_SPID_RUN9",
+        "id": 611
+      },
+      {
+        "sprite": "SPID",
+        "frame": 4,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN11",
+        "name": "S_SPID_RUN10",
+        "id": 612
+      },
+      {
+        "sprite": "SPID",
+        "frame": 5,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN12",
+        "name": "S_SPID_RUN11",
+        "id": 613
+      },
+      {
+        "sprite": "SPID",
+        "frame": 5,
+        "tics": 3,
+        "action": "A_Chase",
+        "next": "S_SPID_RUN1",
+        "name": "S_SPID_RUN12",
+        "id": 614
+      },
+      {
+        "sprite": "SPID",
+        "frame": 32768,
+        "tics": 20,
+        "action": "A_FaceTarget",
+        "next": "S_SPID_ATK2",
+        "name": "S_SPID_ATK1",
+        "id": 615
+      },
+      {
+        "sprite": "SPID",
+        "frame": 32774,
+        "tics": 4,
+        "action": "A_SPosAttack",
+        "next": "S_SPID_ATK3",
+        "name": "S_SPID_ATK2",
+        "id": 616
+      },
+      {
+        "sprite": "SPID",
+        "frame": 32775,
+        "tics": 4,
+        "action": "A_SPosAttack",
+        "next": "S_SPID_ATK4",
+        "name": "S_SPID_ATK3",
+        "id": 617
+      },
+      {
+        "sprite": "SPID",
+        "frame": 32775,
+        "tics": 1,
+        "action": "A_SpidRefire",
+        "next": "S_SPID_ATK2",
+        "name": "S_SPID_ATK4",
+        "id": 618
+      },
+      {
+        "sprite": "SPID",
+        "frame": 8,
+        "tics": 3,
+        "action": "NULL",
+        "next": "S_SPID_PAIN2",
+        "name": "S_SPID_PAIN",
+        "id": 619
+      },
+      {
+        "sprite": "SPID",
+        "frame": 8,
+        "tics": 3,
+        "action": "A_Pain",
+        "next": "S_SPID_RUN1",
+        "name": "S_SPID_PAIN2",
+        "id": 620
+      },
+      {
+        "sprite": "SPID",
+        "frame": 9,
+        "tics": 20,
+        "action": "A_Scream",
+        "next": "S_SPID_DIE2",
+        "name": "S_SPID_DIE1",
+        "id": 621
+      },
+      {
+        "sprite": "SPID",
+        "frame": 10,
+        "tics": 10,
+        "action": "A_Fall",
+        "next": "S_SPID_DIE3",
+        "name": "S_SPID_DIE2",
+        "id": 622
+      },
+      {
+        "sprite": "SPID",
+        "frame": 11,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE4",
+        "name": "S_SPID_DIE3",
+        "id": 623
+      },
+      {
+        "sprite": "SPID",
+        "frame": 12,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE5",
+        "name": "S_SPID_DIE4",
+        "id": 624
+      },
+      {
+        "sprite": "SPID",
+        "frame": 13,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE6",
+        "name": "S_SPID_DIE5",
+        "id": 625
+      },
+      {
+        "sprite": "SPID",
+        "frame": 14,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE7",
+        "name": "S_SPID_DIE6",
+        "id": 626
+      },
+      {
+        "sprite": "SPID",
+        "frame": 15,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE8",
+        "name": "S_SPID_DIE7",
+        "id": 627
+      },
+      {
+        "sprite": "SPID",
+        "frame": 16,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE9",
+        "name": "S_SPID_DIE8",
+        "id": 628
+      },
+      {
+        "sprite": "SPID",
+        "frame": 17,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_SPID_DIE10",
+        "name": "S_SPID_DIE9",
+        "id": 629
+      },
+      {
+        "sprite": "SPID",
+        "frame": 18,
+        "tics": 30,
+        "action": "NULL",
+        "next": "S_SPID_DIE11",
+        "name": "S_SPID_DIE10",
+        "id": 630
+      },
+      {
+        "sprite": "SPID",
+        "frame": 18,
+        "tics": -1,
+        "action": "A_BossDeath",
+        "next": "S_NULL",
+        "name": "S_SPID_DIE11",
+        "id": 631
+      }
+    ]
+  },
+  "POL5": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      63,
+      18
+    ],
+    "origin": [
+      31,
+      9
+    ],
+    "states": [
+      {
+        "sprite": "POL5",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_GIBS",
+        "id": 895
+      }
+    ]
+  },
+  "CAND": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      24,
+      23
+    ],
+    "origin": [
+      12,
+      19
+    ],
+    "states": [
+      {
+        "sprite": "CAND",
+        "frame": 32768,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CANDLESTIK",
+        "id": 911
+      }
+    ]
+  },
+  "CBRA": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      37,
+      69
+    ],
+    "origin": [
+      19,
+      61
+    ],
+    "states": [
+      {
+        "sprite": "CBRA",
+        "frame": 32768,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CANDELABRA",
+        "id": 912
+      }
+    ]
+  },
+  "SHOT": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      71,
+      20
+    ],
+    "origin": [
+      35,
+      21
+    ],
+    "states": [
+      {
+        "sprite": "SHOT",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SHOT",
+        "id": 884
+      }
+    ]
+  },
+  "MGUN": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      62,
+      24
+    ],
+    "origin": [
+      29,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "MGUN",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MGUN",
+        "id": 880
+      }
+    ]
+  },
+  "LAUN": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      70,
+      24
+    ],
+    "origin": [
+      35,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "LAUN",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_LAUN",
+        "id": 882
+      }
+    ]
+  },
+  "CSAW": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      70,
+      32
+    ],
+    "origin": [
+      35,
+      27
+    ],
+    "states": [
+      {
+        "sprite": "CSAW",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CSAW",
+        "id": 881
+      }
+    ]
+  },
+  "CLIP": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      17,
+      19
+    ],
+    "origin": [
+      6,
+      15
+    ],
+    "states": [
+      {
+        "sprite": "CLIP",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CLIP",
+        "id": 870
+      }
+    ]
+  },
+  "SHEL": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      23,
+      15
+    ],
+    "origin": [
+      9,
+      11
+    ],
+    "states": [
+      {
+        "sprite": "SHEL",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SHEL",
+        "id": 876
+      }
+    ]
+  },
+  "ROCK": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      20,
+      35
+    ],
+    "origin": [
+      10,
+      31
+    ],
+    "states": [
+      {
+        "sprite": "ROCK",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_ROCK",
+        "id": 872
+      }
+    ]
+  },
+  "STIM": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      23
+    ],
+    "origin": [
+      11,
+      19
+    ],
+    "states": [
+      {
+        "sprite": "STIM",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_STIM",
+        "id": 840
+      }
+    ]
+  },
+  "MEDI": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      36,
+      27
+    ],
+    "origin": [
+      17,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "MEDI",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MEDI",
+        "id": 841
+      }
+    ]
+  },
+  "ARM1": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      39,
+      25
+    ],
+    "origin": [
+      19,
+      21
+    ],
+    "states": [
+      {
+        "sprite": "ARM1",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_ARM1A",
+        "name": "S_ARM1",
+        "id": 802
+      },
+      {
+        "sprite": "ARM1",
+        "frame": 32769,
+        "tics": 7,
+        "action": "NULL",
+        "next": "S_ARM1",
+        "name": "S_ARM1A",
+        "id": 803
+      }
+    ]
+  },
+  "ARM2": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      39,
+      25
+    ],
+    "origin": [
+      19,
+      21
+    ],
+    "states": [
+      {
+        "sprite": "ARM2",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_ARM2A",
+        "name": "S_ARM2",
+        "id": 804
+      },
+      {
+        "sprite": "ARM2",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_ARM2",
+        "name": "S_ARM2A",
+        "id": 805
+      }
+    ]
+  },
+  "BAR1": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      31,
+      40
+    ],
+    "origin": [
+      14,
+      32
+    ],
+    "states": [
+      {
+        "sprite": "BAR1",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BAR2",
+        "name": "S_BAR1",
+        "id": 806
+      },
+      {
+        "sprite": "BAR1",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BAR1",
+        "name": "S_BAR2",
+        "id": 807
+      }
+    ]
+  },
+  "COLU": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      31,
+      56
+    ],
+    "origin": [
+      13,
+      47
+    ],
+    "states": [
+      {
+        "sprite": "COLU",
+        "frame": 32768,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_COLU",
+        "id": 886
+      }
+    ]
+  },
+  "BPAK": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      30,
+      37
+    ],
+    "origin": [
+      12,
+      29
+    ],
+    "states": [
+      {
+        "sprite": "BPAK",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BPAK",
+        "id": 878
+      }
+    ]
+  },
+  "BROK": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      62,
+      29
+    ],
+    "origin": [
+      31,
+      24
+    ],
+    "states": [
+      {
+        "sprite": "BROK",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BROK",
+        "id": 873
+      }
+    ]
+  },
+  "AMMO": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      36,
+      24
+    ],
+    "origin": [
+      16,
+      20
+    ],
+    "states": [
+      {
+        "sprite": "AMMO",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_AMMO",
+        "id": 871
+      }
+    ]
+  },
+  "SBOX": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      40,
+      20
+    ],
+    "origin": [
+      20,
+      16
+    ],
+    "states": [
+      {
+        "sprite": "SBOX",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SBOX",
+        "id": 877
+      }
+    ]
+  },
+  "ELEC": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      46,
+      136
+    ],
+    "origin": [
+      23,
+      127
+    ],
+    "states": [
+      {
+        "sprite": "ELEC",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TECHPILLAR",
+        "id": 916
+      }
+    ]
+  },
+  "BKEY": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      24
+    ],
+    "origin": [
+      11,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "BKEY",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BKEY2",
+        "name": "S_BKEY",
+        "id": 828
+      },
+      {
+        "sprite": "BKEY",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BKEY",
+        "name": "S_BKEY2",
+        "id": 829
+      }
+    ]
+  },
+  "YKEY": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      24
+    ],
+    "origin": [
+      12,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "YKEY",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_YKEY2",
+        "name": "S_YKEY",
+        "id": 832
+      },
+      {
+        "sprite": "YKEY",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_YKEY",
+        "name": "S_YKEY2",
+        "id": 833
+      }
+    ]
+  },
+  "RKEY": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      24
+    ],
+    "origin": [
+      12,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "RKEY",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_RKEY2",
+        "name": "S_RKEY",
+        "id": 830
+      },
+      {
+        "sprite": "RKEY",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_RKEY",
+        "name": "S_RKEY2",
+        "id": 831
+      }
+    ]
+  },
+  "SUIT": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      32,
+      55
+    ],
+    "origin": [
+      15,
+      55
+    ],
+    "states": [
+      {
+        "sprite": "SUIT",
+        "frame": 32768,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SUIT",
+        "id": 861
+      }
+    ]
+  },
+  "PVIS": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      36,
+      21
+    ],
+    "origin": [
+      17,
+      13
+    ],
+    "states": [
+      {
+        "sprite": "PVIS",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PVIS2",
+        "name": "S_PVIS",
+        "id": 868
+      },
+      {
+        "sprite": "PVIS",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PVIS",
+        "name": "S_PVIS2",
+        "id": 869
+      }
+    ]
+  },
+  "BEXP": {
+    "poses": "ABCDE",
+    "directional_poses": "",
+    "canvas": [
+      68,
+      61
+    ],
+    "origin": [
+      33,
+      53
+    ],
+    "states": [
+      {
+        "sprite": "BEXP",
+        "frame": 32768,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_BEXP2",
+        "name": "S_BEXP",
+        "id": 808
+      },
+      {
+        "sprite": "BEXP",
+        "frame": 32769,
+        "tics": 5,
+        "action": "A_Scream",
+        "next": "S_BEXP3",
+        "name": "S_BEXP2",
+        "id": 809
+      },
+      {
+        "sprite": "BEXP",
+        "frame": 32770,
+        "tics": 5,
+        "action": "NULL",
+        "next": "S_BEXP4",
+        "name": "S_BEXP3",
+        "id": 810
+      },
+      {
+        "sprite": "BEXP",
+        "frame": 32771,
+        "tics": 10,
+        "action": "A_Explode",
+        "next": "S_BEXP5",
+        "name": "S_BEXP4",
+        "id": 811
+      },
+      {
+        "sprite": "BEXP",
+        "frame": 32772,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BEXP5",
+        "id": 812
+      }
+    ]
+  },
+  "PMAP": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      36,
+      35
+    ],
+    "origin": [
+      17,
+      27
+    ],
+    "states": [
+      {
+        "sprite": "PMAP",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP2",
+        "name": "S_PMAP",
+        "id": 862
+      },
+      {
+        "sprite": "PMAP",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP3",
+        "name": "S_PMAP2",
+        "id": 863
+      },
+      {
+        "sprite": "PMAP",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP4",
+        "name": "S_PMAP3",
+        "id": 864
+      },
+      {
+        "sprite": "PMAP",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP5",
+        "name": "S_PMAP4",
+        "id": 865
+      },
+      {
+        "sprite": "PMAP",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP6",
+        "name": "S_PMAP5",
+        "id": 866
+      },
+      {
+        "sprite": "PMAP",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PMAP",
+        "name": "S_PMAP6",
+        "id": 867
+      }
+    ]
+  },
+  "PINS": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      33,
+      33
+    ],
+    "origin": [
+      15,
+      43
+    ],
+    "states": [
+      {
+        "sprite": "PINS",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINS2",
+        "name": "S_PINS",
+        "id": 853
+      },
+      {
+        "sprite": "PINS",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINS3",
+        "name": "S_PINS2",
+        "id": 854
+      },
+      {
+        "sprite": "PINS",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINS4",
+        "name": "S_PINS3",
+        "id": 855
+      },
+      {
+        "sprite": "PINS",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINS",
+        "name": "S_PINS4",
+        "id": 856
+      }
+    ]
+  },
+  "BON1": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      26
+    ],
+    "origin": [
+      11,
+      18
+    ],
+    "states": [
+      {
+        "sprite": "BON1",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1A",
+        "name": "S_BON1",
+        "id": 816
+      },
+      {
+        "sprite": "BON1",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1B",
+        "name": "S_BON1A",
+        "id": 817
+      },
+      {
+        "sprite": "BON1",
+        "frame": 2,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1C",
+        "name": "S_BON1B",
+        "id": 818
+      },
+      {
+        "sprite": "BON1",
+        "frame": 3,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1D",
+        "name": "S_BON1C",
+        "id": 819
+      },
+      {
+        "sprite": "BON1",
+        "frame": 2,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1E",
+        "name": "S_BON1D",
+        "id": 820
+      },
+      {
+        "sprite": "BON1",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON1",
+        "name": "S_BON1E",
+        "id": 821
+      }
+    ]
+  },
+  "SOUL": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      33,
+      33
+    ],
+    "origin": [
+      18,
+      43
+    ],
+    "states": [
+      {
+        "sprite": "SOUL",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL2",
+        "name": "S_SOUL",
+        "id": 842
+      },
+      {
+        "sprite": "SOUL",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL3",
+        "name": "S_SOUL2",
+        "id": 843
+      },
+      {
+        "sprite": "SOUL",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL4",
+        "name": "S_SOUL3",
+        "id": 844
+      },
+      {
+        "sprite": "SOUL",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL5",
+        "name": "S_SOUL4",
+        "id": 845
+      },
+      {
+        "sprite": "SOUL",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL6",
+        "name": "S_SOUL5",
+        "id": 846
+      },
+      {
+        "sprite": "SOUL",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_SOUL",
+        "name": "S_SOUL6",
+        "id": 847
+      }
+    ]
+  },
+  "BON2": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      24,
+      23
+    ],
+    "origin": [
+      11,
+      17
+    ],
+    "states": [
+      {
+        "sprite": "BON2",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2A",
+        "name": "S_BON2",
+        "id": 822
+      },
+      {
+        "sprite": "BON2",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2B",
+        "name": "S_BON2A",
+        "id": 823
+      },
+      {
+        "sprite": "BON2",
+        "frame": 2,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2C",
+        "name": "S_BON2B",
+        "id": 824
+      },
+      {
+        "sprite": "BON2",
+        "frame": 3,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2D",
+        "name": "S_BON2C",
+        "id": 825
+      },
+      {
+        "sprite": "BON2",
+        "frame": 2,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2E",
+        "name": "S_BON2D",
+        "id": 826
+      },
+      {
+        "sprite": "BON2",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BON2",
+        "name": "S_BON2E",
+        "id": 827
+      }
+    ]
+  },
+  "TRED": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      34,
+      105
+    ],
+    "origin": [
+      18,
+      97
+    ],
+    "states": [
+      {
+        "sprite": "TRED",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_REDTORCH2",
+        "name": "S_REDTORCH",
+        "id": 934
+      },
+      {
+        "sprite": "TRED",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_REDTORCH3",
+        "name": "S_REDTORCH2",
+        "id": 935
+      },
+      {
+        "sprite": "TRED",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_REDTORCH4",
+        "name": "S_REDTORCH3",
+        "id": 936
+      },
+      {
+        "sprite": "TRED",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_REDTORCH",
+        "name": "S_REDTORCH4",
+        "id": 937
+      }
+    ]
+  },
+  "POL1": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      48,
+      74
+    ],
+    "origin": [
+      26,
+      66
+    ],
+    "states": [
+      {
+        "sprite": "POL1",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_DEADSTICK",
+        "id": 899
+      }
+    ]
+  },
+  "POL2": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      49,
+      75
+    ],
+    "origin": [
+      23,
+      66
+    ],
+    "states": [
+      {
+        "sprite": "POL2",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_HEADSONSTICK",
+        "id": 894
+      }
+    ]
+  },
+  "POL3": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      49,
+      51
+    ],
+    "origin": [
+      23,
+      42
+    ],
+    "states": [
+      {
+        "sprite": "POL3",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_HEADCANDLES2",
+        "name": "S_HEADCANDLES",
+        "id": 897
+      },
+      {
+        "sprite": "POL3",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_HEADCANDLES",
+        "name": "S_HEADCANDLES2",
+        "id": 898
+      }
+    ]
+  },
+  "POL4": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      49,
+      64
+    ],
+    "origin": [
+      23,
+      55
+    ],
+    "states": [
+      {
+        "sprite": "POL4",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_HEADONASTICK",
+        "id": 896
+      }
+    ]
+  },
+  "POL6": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      46,
+      74
+    ],
+    "origin": [
+      23,
+      66
+    ],
+    "states": [
+      {
+        "sprite": "POL6",
+        "frame": 0,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_LIVESTICK2",
+        "name": "S_LIVESTICK",
+        "id": 900
+      },
+      {
+        "sprite": "POL6",
+        "frame": 1,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_LIVESTICK",
+        "name": "S_LIVESTICK2",
+        "id": 901
+      }
+    ]
+  },
+  "COL1": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      61
+    ],
+    "origin": [
+      20,
+      52
+    ],
+    "states": [
+      {
+        "sprite": "COL1",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TALLGRNCOL",
+        "id": 907
+      }
+    ]
+  },
+  "COL2": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      48
+    ],
+    "origin": [
+      20,
+      39
+    ],
+    "states": [
+      {
+        "sprite": "COL2",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SHRTGRNCOL",
+        "id": 908
+      }
+    ]
+  },
+  "COL3": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      61
+    ],
+    "origin": [
+      20,
+      52
+    ],
+    "states": [
+      {
+        "sprite": "COL3",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TALLREDCOL",
+        "id": 909
+      }
+    ]
+  },
+  "COL4": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      48
+    ],
+    "origin": [
+      21,
+      39
+    ],
+    "states": [
+      {
+        "sprite": "COL4",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SHRTREDCOL",
+        "id": 910
+      }
+    ]
+  },
+  "COL5": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      54
+    ],
+    "origin": [
+      20,
+      45
+    ],
+    "states": [
+      {
+        "sprite": "COL5",
+        "frame": 0,
+        "tics": 14,
+        "action": "NULL",
+        "next": "S_HEARTCOL2",
+        "name": "S_HEARTCOL",
+        "id": 924
+      },
+      {
+        "sprite": "COL5",
+        "frame": 1,
+        "tics": 14,
+        "action": "NULL",
+        "next": "S_HEARTCOL",
+        "name": "S_HEARTCOL2",
+        "id": 925
+      }
+    ]
+  },
+  "FSKU": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      40,
+      43
+    ],
+    "origin": [
+      20,
+      53
+    ],
+    "states": [
+      {
+        "sprite": "FSKU",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_FLOATSKULL2",
+        "name": "S_FLOATSKULL",
+        "id": 921
+      },
+      {
+        "sprite": "FSKU",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_FLOATSKULL3",
+        "name": "S_FLOATSKULL2",
+        "id": 922
+      },
+      {
+        "sprite": "FSKU",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_FLOATSKULL",
+        "name": "S_FLOATSKULL3",
+        "id": 923
+      }
+    ]
+  },
+  "COL6": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      43,
+      57
+    ],
+    "origin": [
+      21,
+      48
+    ],
+    "states": [
+      {
+        "sprite": "COL6",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_SKULLCOL",
+        "id": 913
+      }
+    ]
+  },
+  "CEYE": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      56,
+      68
+    ],
+    "origin": [
+      25,
+      60
+    ],
+    "states": [
+      {
+        "sprite": "CEYE",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_EVILEYE2",
+        "name": "S_EVILEYE",
+        "id": 917
+      },
+      {
+        "sprite": "CEYE",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_EVILEYE3",
+        "name": "S_EVILEYE2",
+        "id": 918
+      },
+      {
+        "sprite": "CEYE",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_EVILEYE4",
+        "name": "S_EVILEYE3",
+        "id": 919
+      },
+      {
+        "sprite": "CEYE",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_EVILEYE",
+        "name": "S_EVILEYE4",
+        "id": 920
+      }
+    ]
+  },
+  "TRE1": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      59,
+      78
+    ],
+    "origin": [
+      29,
+      69
+    ],
+    "states": [
+      {
+        "sprite": "TRE1",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_TORCHTREE",
+        "id": 914
+      }
+    ]
+  },
+  "SMIT": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      55,
+      55
+    ],
+    "origin": [
+      26,
+      47
+    ],
+    "states": [
+      {
+        "sprite": "SMIT",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_STALAGTITE",
+        "id": 906
+      }
+    ]
+  },
+  "SMT2": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      37,
+      55
+    ],
+    "origin": [
+      19,
+      47
+    ],
+    "states": [
+      {
+        "sprite": "SMT2",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_STALAG",
+        "id": 887
+      }
+    ]
+  },
+  "BSKU": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      21,
+      24
+    ],
+    "origin": [
+      11,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "BSKU",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BSKULL2",
+        "name": "S_BSKULL",
+        "id": 834
+      },
+      {
+        "sprite": "BSKU",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BSKULL",
+        "name": "S_BSKULL2",
+        "id": 835
+      }
+    ]
+  },
+  "RSKU": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      21,
+      24
+    ],
+    "origin": [
+      11,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "RSKU",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_RSKULL2",
+        "name": "S_RSKULL",
+        "id": 836
+      },
+      {
+        "sprite": "RSKU",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_RSKULL",
+        "name": "S_RSKULL2",
+        "id": 837
+      }
+    ]
+  },
+  "YSKU": {
+    "poses": "AB",
+    "directional_poses": "",
+    "canvas": [
+      21,
+      24
+    ],
+    "origin": [
+      11,
+      22
+    ],
+    "states": [
+      {
+        "sprite": "YSKU",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_YSKULL2",
+        "name": "S_YSKULL",
+        "id": 838
+      },
+      {
+        "sprite": "YSKU",
+        "frame": 32769,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_YSKULL",
+        "name": "S_YSKULL2",
+        "id": 839
+      }
+    ]
+  },
+  "TRE2": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      132,
+      132
+    ],
+    "origin": [
+      67,
+      124
+    ],
+    "states": [
+      {
+        "sprite": "TRE2",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BIGTREE",
+        "id": 915
+      }
+    ]
+  },
+  "PLAS": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      62,
+      24
+    ],
+    "origin": [
+      31,
+      23
+    ],
+    "states": [
+      {
+        "sprite": "PLAS",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PLAS",
+        "id": 883
+      }
+    ]
+  },
+  "BFUG": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      69,
+      44
+    ],
+    "origin": [
+      35,
+      42
+    ],
+    "states": [
+      {
+        "sprite": "BFUG",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_BFUG",
+        "id": 879
+      }
+    ]
+  },
+  "CELL": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      25,
+      20
+    ],
+    "origin": [
+      12,
+      16
+    ],
+    "states": [
+      {
+        "sprite": "CELL",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CELL",
+        "id": 874
+      }
+    ]
+  },
+  "PSTR": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      36,
+      27
+    ],
+    "origin": [
+      16,
+      19
+    ],
+    "states": [
+      {
+        "sprite": "PSTR",
+        "frame": 32768,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_PSTR",
+        "id": 852
+      }
+    ]
+  },
+  "CELP": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      40,
+      29
+    ],
+    "origin": [
+      19,
+      24
+    ],
+    "states": [
+      {
+        "sprite": "CELP",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_CELP",
+        "id": 875
+      }
+    ]
+  },
+  "GOR1": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      39,
+      76
+    ],
+    "origin": [
+      22,
+      71
+    ],
+    "states": [
+      {
+        "sprite": "GOR1",
+        "frame": 0,
+        "tics": 10,
+        "action": "NULL",
+        "next": "S_BLOODYTWITCH2",
+        "name": "S_BLOODYTWITCH",
+        "id": 888
+      },
+      {
+        "sprite": "GOR1",
+        "frame": 1,
+        "tics": 15,
+        "action": "NULL",
+        "next": "S_BLOODYTWITCH3",
+        "name": "S_BLOODYTWITCH2",
+        "id": 889
+      },
+      {
+        "sprite": "GOR1",
+        "frame": 2,
+        "tics": 8,
+        "action": "NULL",
+        "next": "S_BLOODYTWITCH4",
+        "name": "S_BLOODYTWITCH3",
+        "id": 890
+      },
+      {
+        "sprite": "GOR1",
+        "frame": 1,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_BLOODYTWITCH",
+        "name": "S_BLOODYTWITCH4",
+        "id": 891
+      }
+    ]
+  },
+  "GOR2": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      49,
+      92
+    ],
+    "origin": [
+      26,
+      87
+    ],
+    "states": [
+      {
+        "sprite": "GOR2",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MEAT2",
+        "id": 902
+      }
+    ]
+  },
+  "GOR3": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      47,
+      87
+    ],
+    "origin": [
+      23,
+      87
+    ],
+    "states": [
+      {
+        "sprite": "GOR3",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MEAT3",
+        "id": 903
+      }
+    ]
+  },
+  "GOR4": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      26,
+      75
+    ],
+    "origin": [
+      10,
+      71
+    ],
+    "states": [
+      {
+        "sprite": "GOR4",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MEAT4",
+        "id": 904
+      }
+    ]
+  },
+  "GOR5": {
+    "poses": "A",
+    "directional_poses": "",
+    "canvas": [
+      22,
+      61
+    ],
+    "origin": [
+      10,
+      55
+    ],
+    "states": [
+      {
+        "sprite": "GOR5",
+        "frame": 0,
+        "tics": -1,
+        "action": "NULL",
+        "next": "S_NULL",
+        "name": "S_MEAT5",
+        "id": 905
+      }
+    ]
+  },
+  "TGRN": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      34,
+      105
+    ],
+    "origin": [
+      18,
+      97
+    ],
+    "states": [
+      {
+        "sprite": "TGRN",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GREENTORCH2",
+        "name": "S_GREENTORCH",
+        "id": 930
+      },
+      {
+        "sprite": "TGRN",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GREENTORCH3",
+        "name": "S_GREENTORCH2",
+        "id": 931
+      },
+      {
+        "sprite": "TGRN",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GREENTORCH4",
+        "name": "S_GREENTORCH3",
+        "id": 932
+      },
+      {
+        "sprite": "TGRN",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GREENTORCH",
+        "name": "S_GREENTORCH4",
+        "id": 933
+      }
+    ]
+  },
+  "TBLU": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      34,
+      105
+    ],
+    "origin": [
+      18,
+      97
+    ],
+    "states": [
+      {
+        "sprite": "TBLU",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BLUETORCH2",
+        "name": "S_BLUETORCH",
+        "id": 926
+      },
+      {
+        "sprite": "TBLU",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BLUETORCH3",
+        "name": "S_BLUETORCH2",
+        "id": 927
+      },
+      {
+        "sprite": "TBLU",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BLUETORCH4",
+        "name": "S_BLUETORCH3",
+        "id": 928
+      },
+      {
+        "sprite": "TBLU",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BLUETORCH",
+        "name": "S_BLUETORCH4",
+        "id": 929
+      }
+    ]
+  },
+  "SMRT": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      25,
+      82
+    ],
+    "origin": [
+      14,
+      77
+    ],
+    "states": [
+      {
+        "sprite": "SMRT",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RTORCHSHRT2",
+        "name": "S_RTORCHSHRT",
+        "id": 946
+      },
+      {
+        "sprite": "SMRT",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RTORCHSHRT3",
+        "name": "S_RTORCHSHRT2",
+        "id": 947
+      },
+      {
+        "sprite": "SMRT",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RTORCHSHRT4",
+        "name": "S_RTORCHSHRT3",
+        "id": 948
+      },
+      {
+        "sprite": "SMRT",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_RTORCHSHRT",
+        "name": "S_RTORCHSHRT4",
+        "id": 949
+      }
+    ]
+  },
+  "SMBT": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      25,
+      82
+    ],
+    "origin": [
+      14,
+      77
+    ],
+    "states": [
+      {
+        "sprite": "SMBT",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BTORCHSHRT2",
+        "name": "S_BTORCHSHRT",
+        "id": 938
+      },
+      {
+        "sprite": "SMBT",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BTORCHSHRT3",
+        "name": "S_BTORCHSHRT2",
+        "id": 939
+      },
+      {
+        "sprite": "SMBT",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BTORCHSHRT4",
+        "name": "S_BTORCHSHRT3",
+        "id": 940
+      },
+      {
+        "sprite": "SMBT",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BTORCHSHRT",
+        "name": "S_BTORCHSHRT4",
+        "id": 941
+      }
+    ]
+  },
+  "SMGT": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      25,
+      82
+    ],
+    "origin": [
+      14,
+      77
+    ],
+    "states": [
+      {
+        "sprite": "SMGT",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GTORCHSHRT2",
+        "name": "S_GTORCHSHRT",
+        "id": 942
+      },
+      {
+        "sprite": "SMGT",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GTORCHSHRT3",
+        "name": "S_GTORCHSHRT2",
+        "id": 943
+      },
+      {
+        "sprite": "SMGT",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GTORCHSHRT4",
+        "name": "S_GTORCHSHRT3",
+        "id": 944
+      },
+      {
+        "sprite": "SMGT",
+        "frame": 32771,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_GTORCHSHRT",
+        "name": "S_GTORCHSHRT4",
+        "id": 945
+      }
+    ]
+  },
+  "PINV": {
+    "poses": "ABCD",
+    "directional_poses": "",
+    "canvas": [
+      33,
+      33
+    ],
+    "origin": [
+      15,
+      27
+    ],
+    "states": [
+      {
+        "sprite": "PINV",
+        "frame": 32768,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINV2",
+        "name": "S_PINV",
+        "id": 848
+      },
+      {
+        "sprite": "PINV",
+        "frame": 32769,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINV3",
+        "name": "S_PINV2",
+        "id": 849
+      },
+      {
+        "sprite": "PINV",
+        "frame": 32770,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINV4",
+        "name": "S_PINV3",
+        "id": 850
+      },
+      {
+        "sprite": "PINV",
+        "frame": 32771,
+        "tics": 6,
+        "action": "NULL",
+        "next": "S_PINV",
+        "name": "S_PINV4",
+        "id": 851
+      }
+    ]
+  },
+  "FCAN": {
+    "poses": "ABC",
+    "directional_poses": "",
+    "canvas": [
+      48,
+      62
+    ],
+    "origin": [
+      23,
+      54
+    ],
+    "states": [
+      {
+        "sprite": "FCAN",
+        "frame": 32768,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BBAR2",
+        "name": "S_BBAR1",
+        "id": 813
+      },
+      {
+        "sprite": "FCAN",
+        "frame": 32769,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BBAR3",
+        "name": "S_BBAR2",
+        "id": 814
+      },
+      {
+        "sprite": "FCAN",
+        "frame": 32770,
+        "tics": 4,
+        "action": "NULL",
+        "next": "S_BBAR1",
+        "name": "S_BBAR3",
+        "id": 815
+      }
+    ]
+  }
+}

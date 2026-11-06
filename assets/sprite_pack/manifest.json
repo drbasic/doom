@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "steps": 16,
+  "iwad_sha256": "6fdf361847b46228cfebd9f3af09cd844282ac75f3edbb61ca4cb27103ce2e7f",
+  "pack_sha256": "629b0ebef65eeefe126fc398d3ddf817ff345966d6b7804212e4c62d48d3a241",
+  "pack_bytes": 1074280,
+  "index_crc32": 2486869030,
+  "groups": [
+    {
+      "sprite": "POSS",
+      "blocks": 99,
+      "patches": 1584,
+      "raw_bytes": 1937562,
+      "compressed_bytes": 1072244,
+      "missing_neural": [],
+      "canvas": [
+        68,
+        72
+      ],
+      "origin": [
+        31,
+        63
+      ],
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            14,
+            14,
+            52,
+            68
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            12,
+            48,
+            66
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            14,
+            52,
+            68
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            14,
+            12,
+            52,
+            66
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            14,
+            14,
+            48,
+            68
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            13,
+            14,
+            49,
+            68
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            13,
+            11,
+            51,
+            66
+          ],
+          "source_sha256": "9cae1ca8f827571f06b2f865438ca51d2316088858ee23bfacbb03bf5258e7e0"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            12,
+            52,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            13,
+            12,
+            49,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            12,
+            51,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            12,
+            12,
+            46,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            8,
+            12,
+            55,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            6,
+            12,
+            54,
+            66
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            10,
+            52,
+            64
+          ],
+          "source_sha256": "3c7c8a7f4b92899d467cb2ae742dc996391f7aa2536c92bc300b4d0311ff9eac"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            14,
+            54,
+            66
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            12,
+            50,
+            66
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            11,
+            51,
+            66
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            10,
+            11,
+            48,
+            65
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            9,
+            14,
+            54,
+            66
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            8,
+            14,
+            55,
+            66
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            10,
+            10,
+            53,
+            64
+          ],
+          "source_sha256": "2f2f39a6e54d936ab366cbaab5233f329ef2e5a605608a028194fc57b136bdd5"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            16,
+            50,
+            66
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            12,
+            50,
+            66
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            12,
+            50,
+            67
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            10,
+            12,
+            48,
+            66
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            16,
+            48,
+            68
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            16,
+            49,
+            68
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            13,
+            50,
+            66
+          ],
+          "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
+        }
+      ]
+    }
+  ],
+  "states": 33,
+  "method": "neural intermediate directions; bidirectional Farneback temporal interpolation; zlib blocks"
+}

@@ -5,6 +5,7 @@
 #include <doomgeneric_fs.h>
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
+#include "smooth_sprite_storage.h"
 
 extern "C" {
 #include <doomgeneric.h>
@@ -490,6 +491,7 @@ void setup() {
     DG_FS = &LittleFS;
     DG_Display = &display;
     DG_Input = nullptr;
+    SmoothSpriteStorage::begin();
 
 #ifdef DOOM_IMP_SHOWCASE
     if (!ImpShowcase::begin()) fail("Preview init failed");

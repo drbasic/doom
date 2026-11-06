@@ -26,7 +26,7 @@ def wad_lumps(path):
     return result
 
 
-def encode_patch(image, palette):
+def encode_patch(image, palette, origin=(40, 64)):
     alpha = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
     bounds = alpha.getbbox()
     if bounds is None:
@@ -34,7 +34,9 @@ def encode_patch(image, palette):
     indexed = image.convert("RGB").quantize(palette=palette, dither=Image.NONE)
     left, top, right, bottom = bounds
     width, height = right - left, bottom - top
-    result = bytearray(struct.pack("<hhhh", width, height, 40 - left, 64 - top))
+    if width > 1024 or height > 254:
+        raise ValueError("Frame exceeds classic Doom patch limits")
+    result = bytearray(struct.pack("<hhhh", width, height, origin[0] - left, origin[1] - top))
     result.extend(b"\0" * (width * 4))
     for x in range(width):
         struct.pack_into("<I", result, 8 + x * 4, len(result))

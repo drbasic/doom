@@ -2,6 +2,7 @@
 .tools/
 data/*.wad
 data/*.lmp
+data/*.pak
 __pycache__/
 assets/**/*.gif
 assets/**/preview-source.png

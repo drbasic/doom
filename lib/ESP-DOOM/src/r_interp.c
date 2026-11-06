@@ -127,3 +127,18 @@ void R_InterpolatedWeapon(player_t *player, pspdef_t *sprite,
     *x = R_LerpPosition(old_weapon[index][slot].sx, sprite->sx, fraction);
     *y = R_LerpPosition(old_weapon[index][slot].sy, sprite->sy, fraction);
 }
+
+void R_InterpolatedWeaponState(player_t *player, pspdef_t *sprite,
+                               state_t **state, int *tics, fixed_t *subtic)
+{
+    const int index = player - players;
+    const int slot = sprite - player->psprites;
+    *state = sprite->state; *tics = sprite->tics; *subtic = 0;
+    if (old_player_mo[index] == player->mo && CanInterpolate(player->mo)
+        && old_readyweapon[index] == player->readyweapon && old_weapon[index][slot].state)
+    {
+        *state = old_weapon[index][slot].state;
+        *tics = old_weapon[index][slot].tics;
+        *subtic = fraction;
+    }
+}
