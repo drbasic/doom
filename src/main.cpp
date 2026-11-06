@@ -287,7 +287,7 @@ public:
         const uint32_t now = millis();
         if (now - lastReport_ >= 5000) {
             Serial.printf("DOOM: %.1f FPS, unique=%.1f FPS, logic=%.1f TPS, demo=%d, gametic=%d, output=%.2f ms, "
-                          "pixels=%.0f%%, smooth=%u, PSRAM free=%u\n",
+                          "pixels=%.0f%%, smooth=%u, PSRAM free=%u, sprite_cache=%u KiB, cache_miss=%u, cache_fail=%u\n",
                           frames_ * 1000.0f / (now - lastReport_),
                           uniqueFrames_ * 1000.0f / (now - lastReport_),
                           logicTics_ * 1000.0f / (now - lastReport_),
@@ -295,7 +295,8 @@ public:
                           outputTimeUs_ / (frames_ * 1000.0f),
                           updatedPixels_ * 100.0f / (frames_ * kWidth * kHeight),
                           smooth_imp_draw_count,
-                          heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+                          heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+                          smooth_sprite_pack.used / 1024, smooth_sprite_pack.misses, smooth_sprite_pack.failures);
             frames_ = 0;
             uniqueFrames_ = 0;
             logicTics_ = 0;

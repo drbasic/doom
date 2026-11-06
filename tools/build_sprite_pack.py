@@ -7,6 +7,7 @@ import re
 import struct
 import zlib
 from pathlib import Path
+from importlib.metadata import version
 
 from PIL import Image
 from build_smooth_imp import ROOT, encode_patch, wad_lumps
@@ -42,7 +43,7 @@ def recipes(lumps):
             elapsed += head["tics"]
         duration, current, visited = 0, head, set()
         target = s
-        while current["tics"] > 0 and current["name"] not in visited:
+        while current["tics"] >= 0 and current["name"] not in visited:
             visited.add(current["name"])
             duration += current["tics"]
             nxt = by_name[current["next"]]
@@ -53,10 +54,17 @@ def recipes(lumps):
         # Do not morph a weapon muzzle flash before its actual attack action,
         # nor mix fullbright fire into an unlit pose before the state boundary.
         attack = re.search(r"Attack|Fire|Punch|Saw|BFGSpray", target["action"])
+        already_attacking = re.search(r"Attack|Fire|Punch|Saw|BFGSpray", s["action"])
+        early_flash = s["sprite"] == "PLAY" and to == 5 and frame != 5
         if (s["tics"] <= 0 or target["sprite"] != s["sprite"]
                 or not any(p == chr(65 + to) for p, _ in group)
-                or (target["frame"] ^ s["frame"]) & 0x8000 or attack):
+                or (attack and not already_attacking) or early_flash):
             to = frame
+        # These flashes select A/B directly in weapon code and then disappear;
+        # their state table has no A->B link. Keep the actual flash lifetime,
+        # but animate its flame shape inside that interval.
+        if s["sprite"] in ("CHGF", "PLSF") and s["tics"] > 0:
+            to = frame ^ 1
         directional = (letter, 0) not in group
         # Death/corpse frames that originally face the camera keep that design.
         if directional != ((chr(65 + to), 0) not in group): to = frame
@@ -68,7 +76,7 @@ def recipes(lumps):
 
 def neural_keys(name, group, pal):
     letters = sorted({p for p, r in group if r})
-    if not letters: return {}
+    if not letters: return {}, []
     folder = ROOT / "assets/sprite_sources" / name / "full-v1"
     result, registrations = {}, []
     size, origin = canvas(group)
@@ -105,6 +113,20 @@ def neural_keys(name, group, pal):
                     image = Image.new("RGBA", size)
                     image.alpha_composite(Image.open(path).convert("RGBA"), (origin[0]-40, origin[1]-64))
                     result[letter, i * 2 + 1] = image
+        pain_path = ROOT / "assets/sprite_sources/TROO/pain-v1.png"
+        if pain_path.exists():
+            sheet = Image.open(pain_path).convert("RGBA")
+            for i, angle in enumerate(ANGLES):
+                cell = sheet.crop((round(i*sheet.width/4), 0, round((i+1)*sheet.width/4), sheet.height))
+                bounds = cell.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+                if not bounds: raise ValueError(f"Empty imp pain view {angle}")
+                a,b = [pose(group, "H", view, pal).getchannel("A").getbbox() for view in (i+1,i+2)]
+                w,h = round((a[2]-a[0]+b[2]-b[0])/2), round((a[3]-a[1]+b[3]-b[1])/2)
+                left,bottom = round((a[0]+b[0])/2), round((a[3]+b[3])/2)
+                image = Image.new("RGBA", size)
+                image.alpha_composite(cell.crop(bounds).resize((w,h), Image.Resampling.NEAREST),(left,bottom-h))
+                result["H",i*2+1] = image
+                registrations.append(dict(angle=angle,letter="H",source_sha256=hashlib.sha256(pain_path.read_bytes()).hexdigest()))
     return result, registrations
 
 
@@ -125,6 +147,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", help="Comma-separated prefixes for a staged build")
     parser.add_argument("--require-neural", action="store_true")
+    parser.add_argument("--full-resolution", action="store_true", help="Keep large monster textures at original size")
     args = parser.parse_args()
     wad = ROOT / "data/doom.wad"
     lumps = wad_lumps(wad)
@@ -138,6 +161,11 @@ def main():
     entries, blobs, report = [], [], []
     output = ROOT / "assets/sprite_pack"
     output.mkdir(parents=True, exist_ok=True)
+    cache = ROOT / ".pio/sprite-pack-cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    algorithm = hashlib.sha256(Path(__file__).read_bytes() +
+                               (ROOT / "tools/build_interpolated_imp.py").read_bytes() +
+                               (ROOT / "tools/build_smooth_imp.py").read_bytes()).digest()
     for name in sorted(selected):
         group = groups[name]
         transitions = sorted({(r["source"], r["target"], r["directional"]) for r in all_recipes if r["sprite"] == name})
@@ -146,6 +174,8 @@ def main():
         if not directional and not any(a != b for a,b,_ in transitions): continue
         keys, registrations = neural_keys(name, group, pal) if directional else ({}, [])
         size, origin = canvas(group)
+        scale = 1 if args.full_resolution or name not in ("CYBR", "SPID") else 2
+        packed_origin = tuple(v // scale for v in origin)
         missing, count, raw_bytes, compressed_bytes = [], 0, 0, 0
         def key(letter, view):
             if (letter, 0) in group: return pose(group, letter, 0, pal)
@@ -157,17 +187,28 @@ def main():
         for start, end, rotate in transitions:
             for view in (range(9) if rotate else (0,)):
                 first, last = key(chr(65 + start), view), key(chr(65 + end), view)
-                images = inbetweens(first, last) if start != end else [first] * STEPS
-                patches = [encode_patch(image, palette, origin)[0] for image in images]
-                raw = block(patches)
-                packed = zlib.compress(raw, 9)
+                cache_key = hashlib.sha256(algorithm + first.tobytes() + last.tobytes() + pal +
+                                           struct.pack("<5i", *size, *origin, scale)).hexdigest()
+                cached = cache / cache_key
+                if cached.exists():
+                    packed = cached.read_bytes()
+                    raw = zlib.decompress(packed)
+                else:
+                    images = inbetweens(first, last) if start != end else [first] * STEPS
+                    if scale > 1:
+                        images = (image.resize(((size[0]+scale-1)//scale, (size[1]+scale-1)//scale),
+                                               Image.Resampling.BOX) for image in images)
+                    patches = [encode_patch(image, palette, packed_origin)[0] for image in images]
+                    raw = block(patches)
+                    packed = zlib.compress(raw, 9)
+                    cached.write_bytes(packed)
                 ident = sprite_ids[name] << 24 | start << 16 | end << 8 | view
                 entries.append((ident, len(blobs), len(packed), len(raw), zlib.crc32(raw)))
                 blobs.append(packed)
                 count += 1; raw_bytes += len(raw); compressed_bytes += len(packed)
         report.append(dict(sprite=name, blocks=count, patches=count * STEPS, raw_bytes=raw_bytes,
                            compressed_bytes=compressed_bytes, missing_neural=sorted(set(missing)),
-                           canvas=size, origin=origin, registrations=registrations))
+                           canvas=size, origin=origin, texture_scale=scale, registrations=registrations))
         print(f"{name}: {count} blocks, {raw_bytes:,} -> {compressed_bytes:,} bytes, missing={len(set(missing))}", flush=True)
     # Sort for binary search, then place compressed payloads after the index.
     entries.sort()
@@ -187,13 +228,15 @@ def main():
     for r in all_recipes:
         if r["sprite"] not in active: continue
         base = sprite_ids[r["sprite"]] << 24 | r["source"] << 16 | r["target"] << 8
-        lines.append(f'    [{r["name"]}] = {{UINT32_C(0x{base:08x}), {r["duration"]}, {r["elapsed"]}, {int(r["directional"])}, 1}},')
+        scale = next(g["texture_scale"] for g in report if g["sprite"] == r["sprite"])
+        lines.append(f'    [{r["name"]}] = {{UINT32_C(0x{base:08x}), {r["duration"]}, {r["elapsed"]}, {int(r["directional"])}, {scale}}},')
     lines.append("};")
     (ROOT / "lib/ESP-DOOM/src/smooth_sprite_recipes.inc").write_text("\n".join(lines) + "\n")
     manifest = dict(version=1, steps=STEPS, iwad_sha256=digest.hex(), pack_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),
                     pack_bytes=destination.stat().st_size, index_crc32=zlib.crc32(index), groups=report,
                     states=len([r for r in all_recipes if r["sprite"] in active]),
-                    method="neural intermediate directions; bidirectional Farneback temporal interpolation; zlib blocks")
+                    method="neural intermediate directions; bidirectional Farneback temporal interpolation; zlib blocks",
+                    tools={name:version(name) for name in ("numpy","opencv-python-headless","Pillow")})
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Total: {len(report)} sprite groups, {len(entries)} blocks, {destination.stat().st_size:,} bytes")
 

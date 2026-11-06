@@ -5,18 +5,21 @@
 typedef struct {
     uint32_t key;
     uint16_t duration, elapsed;
-    uint8_t directional, available;
+    uint8_t directional, scale;
 } smooth_recipe_t;
 #include "smooth_sprite_recipes.inc"
 
 sp_pack_t smooth_sprite_pack;
 uint32_t R_SmoothSpriteIndexCRC(void) { return SMOOTH_PACK_INDEX_CRC; }
+unsigned R_SmoothSpriteScale(statenum_t state) {
+    return (unsigned)state < NUMSTATES && smooth_recipes[state].scale ? smooth_recipes[state].scale : 1;
+}
 
 const patch_t *R_SmoothSpritePatch(statenum_t state, int tics, unsigned rotation,
                                   int32_t subtic, doom_boolean *flip) {
     if ((unsigned)state >= NUMSTATES || rotation >= 16 || !flip) return NULL;
     const smooth_recipe_t *r = smooth_recipes + state;
-    if (!r->available || !r->duration) return NULL;
+    if (!r->scale || !r->duration) return NULL;
     if (subtic < 0) subtic = 0;
     if (subtic > 65535) subtic = 65535;
     uint32_t elapsed = 0;

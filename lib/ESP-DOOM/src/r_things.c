@@ -453,7 +453,7 @@ R_DrawVisSprite
     dc_iscale = vis->yiscale ? vis->yiscale : abs(vis->xiscale)>>detailshift;
     dc_texturemid = vis->texturemid;
     frac = vis->startfrac;
-    spryscale = vis->scale;
+    spryscale = vis->scale * vis->patch_scale;
     sprtopscreen = centeryfrac - FixedMul(dc_texturemid,spryscale);
 	
     for (dc_x=vis->x1 ; dc_x<=vis->x2 ; dc_x++, frac += vis->xiscale)
@@ -587,6 +587,8 @@ void R_ProjectSprite (mobj_t* thing)
     R_InterpolatedSpriteState(thing, &render_state, &render_tics, &sub_tic);
     const patch_t *extra = render_state ? R_SmoothSpritePatch(
         (statenum_t)(render_state - states), render_tics, smooth_rotation, sub_tic, &flip) : NULL;
+    const unsigned extra_scale = extra ? R_SmoothSpriteScale((statenum_t)(render_state-states)) : 1;
+#ifdef DOOM_IMP_SHOWCASE
     if (!extra && thing->type == MT_TROOP && thing->sprite == SPR_TROO && thing->state)
     {
         state_t *render_state;
@@ -595,6 +597,7 @@ void R_ProjectSprite (mobj_t* thing)
         R_InterpolatedSpriteState(thing, &render_state, &render_tics, &sub_tic);
         smooth_frame = R_SmoothImpFrame((statenum_t)(render_state - states), render_tics, smooth_rotation, sub_tic);
     }
+#endif
     if (smooth_frame >= 0)
     {
         const patch_t *smooth = R_SmoothImpPatch(smooth_frame);
@@ -606,10 +609,10 @@ void R_ProjectSprite (mobj_t* thing)
     }
     if (extra)
     {
-        patch_width = SHORT(extra->width) * FRACUNIT;
-        patch_offset = SHORT(extra->leftoffset) * FRACUNIT;
-        patch_top = SHORT(extra->topoffset) * FRACUNIT;
-        if (flip) patch_offset = patch_width - FRACUNIT - patch_offset;
+        patch_width = SHORT(extra->width) * extra_scale * FRACUNIT;
+        patch_offset = SHORT(extra->leftoffset) * (int)extra_scale * FRACUNIT;
+        patch_top = SHORT(extra->topoffset) * (int)extra_scale * FRACUNIT;
+        if (flip) patch_offset = patch_width - extra_scale * FRACUNIT - patch_offset;
     }
 
     // calculate edges of the shape
@@ -639,20 +642,20 @@ void R_ProjectSprite (mobj_t* thing)
     vis->gy = render_y;
     vis->gz = render_z;
     vis->gzt = render_z + patch_top;
-    vis->texturemid = vis->gzt - viewz;
+    vis->texturemid = (vis->gzt - viewz) / (int)extra_scale;
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth-1 : x2;	
     iscale = FixedDiv (FRACUNIT, xscale);
 
     if (flip)
     {
-	vis->startfrac = patch_width-1;
-	vis->xiscale = -iscale;
+	vis->startfrac = patch_width / extra_scale - 1;
+	vis->xiscale = -iscale / (int)extra_scale;
     }
     else
     {
 	vis->startfrac = 0;
-	vis->xiscale = iscale;
+	vis->xiscale = iscale / (int)extra_scale;
     }
 
     if (vis->x1 > x1)
@@ -660,6 +663,7 @@ void R_ProjectSprite (mobj_t* thing)
     // Negative IDs address immutable extra patches embedded in flash.
     vis->patch = smooth_frame >= 0 ? -smooth_frame - 1 : lump;
     vis->smooth_patch = extra;
+    vis->patch_scale = extra_scale;
     
     // get light level
     if (thing->flags & MF_SHADOW)
@@ -765,9 +769,10 @@ void R_DrawPSprite (pspdef_t* psp)
     fixed_t sub_tic;
     R_InterpolatedWeaponState(viewplayer, psp, &render_state, &render_tics, &sub_tic);
     const patch_t *extra = R_SmoothSpritePatch((statenum_t)(render_state - states), render_tics, 0, sub_tic, &flip);
-    fixed_t patch_width = extra ? SHORT(extra->width) * FRACUNIT : spritewidth[lump];
-    fixed_t patch_offset = extra ? SHORT(extra->leftoffset) * FRACUNIT : spriteoffset[lump];
-    fixed_t patch_top = extra ? SHORT(extra->topoffset) * FRACUNIT : spritetopoffset[lump];
+    const unsigned extra_scale = extra ? R_SmoothSpriteScale((statenum_t)(render_state-states)) : 1;
+    fixed_t patch_width = extra ? SHORT(extra->width) * extra_scale * FRACUNIT : spritewidth[lump];
+    fixed_t patch_offset = extra ? SHORT(extra->leftoffset) * (int)extra_scale * FRACUNIT : spriteoffset[lump];
+    fixed_t patch_top = extra ? SHORT(extra->topoffset) * (int)extra_scale * FRACUNIT : spritetopoffset[lump];
     
     fixed_t weapon_x, weapon_y;
     R_InterpolatedWeapon(viewplayer, psp, &weapon_x, &weapon_y);
@@ -815,8 +820,13 @@ void R_DrawPSprite (pspdef_t* psp)
     if (vis->x1 > x1)
 	vis->startfrac += vis->xiscale*(vis->x1-x1);
 
+    vis->xiscale /= (int)extra_scale;
+    vis->yiscale /= (int)extra_scale;
+    vis->startfrac /= (int)extra_scale;
+    vis->texturemid /= (int)extra_scale;
     vis->patch = lump;
     vis->smooth_patch = extra;
+    vis->patch_scale = extra_scale;
 
     if (viewplayer->powers[pw_invisibility] > 4*32
 	|| viewplayer->powers[pw_invisibility] & 8)

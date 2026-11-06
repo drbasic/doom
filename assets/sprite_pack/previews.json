@@ -1,0 +1,282 @@
+{
+  "APBX": {
+    "path": "apbx.gif",
+    "frames": 40
+  },
+  "APLS": {
+    "path": "apls.gif",
+    "frames": 16
+  },
+  "ARM1": {
+    "path": "arm1.gif",
+    "frames": 19
+  },
+  "ARM2": {
+    "path": "arm2.gif",
+    "frames": 18
+  },
+  "BAL1": {
+    "path": "bal1.gif",
+    "frames": 39
+  },
+  "BAL2": {
+    "path": "bal2.gif",
+    "frames": 39
+  },
+  "BAL7": {
+    "path": "bal7.gif",
+    "frames": 39
+  },
+  "BAR1": {
+    "path": "bar1.gif",
+    "frames": 18
+  },
+  "BEXP": {
+    "path": "bexp.gif",
+    "frames": 54
+  },
+  "BFE1": {
+    "path": "bfe1.gif",
+    "frames": 72
+  },
+  "BFE2": {
+    "path": "bfe2.gif",
+    "frames": 48
+  },
+  "BFGF": {
+    "path": "bfgf.gif",
+    "frames": 25
+  },
+  "BFGG": {
+    "path": "bfgg.gif",
+    "frames": 89
+  },
+  "BFS1": {
+    "path": "bfs1.gif",
+    "frames": 12
+  },
+  "BKEY": {
+    "path": "bkey.gif",
+    "frames": 30
+  },
+  "BLUD": {
+    "path": "blud.gif",
+    "frames": 36
+  },
+  "BON1": {
+    "path": "bon1.gif",
+    "frames": 54
+  },
+  "BON2": {
+    "path": "bon2.gif",
+    "frames": 54
+  },
+  "BOSF": {
+    "path": "bosf.gif",
+    "frames": 20
+  },
+  "BOSS": {
+    "path": "boss.gif",
+    "frames": 264
+  },
+  "BSKU": {
+    "path": "bsku.gif",
+    "frames": 30
+  },
+  "CEYE": {
+    "path": "ceye.gif",
+    "frames": 36
+  },
+  "CHGF": {
+    "path": "chgf.gif",
+    "frames": 16
+  },
+  "CHGG": {
+    "path": "chgg.gif",
+    "frames": 14
+  },
+  "COL5": {
+    "path": "col5.gif",
+    "frames": 40
+  },
+  "CYBR": {
+    "path": "cybr.gif",
+    "frames": 307
+  },
+  "FCAN": {
+    "path": "fcan.gif",
+    "frames": 18
+  },
+  "FSKU": {
+    "path": "fsku.gif",
+    "frames": 27
+  },
+  "GOR1": {
+    "path": "gor1.gif",
+    "frames": 58
+  },
+  "HEAD": {
+    "path": "head.gif",
+    "frames": 194
+  },
+  "IFOG": {
+    "path": "ifog.gif",
+    "frames": 54
+  },
+  "MANF": {
+    "path": "manf.gif",
+    "frames": 12
+  },
+  "MISF": {
+    "path": "misf.gif",
+    "frames": 23
+  },
+  "MISG": {
+    "path": "misg.gif",
+    "frames": 31
+  },
+  "MISL": {
+    "path": "misl.gif",
+    "frames": 74
+  },
+  "PINS": {
+    "path": "pins.gif",
+    "frames": 36
+  },
+  "PINV": {
+    "path": "pinv.gif",
+    "frames": 36
+  },
+  "PISG": {
+    "path": "pisg.gif",
+    "frames": 31
+  },
+  "PLAY": {
+    "path": "play.gif",
+    "frames": 217
+  },
+  "PLSE": {
+    "path": "plse.gif",
+    "frames": 30
+  },
+  "PLSF": {
+    "path": "plsf.gif",
+    "frames": 12
+  },
+  "PLSG": {
+    "path": "plsg.gif",
+    "frames": 36
+  },
+  "PLSS": {
+    "path": "plss.gif",
+    "frames": 18
+  },
+  "PMAP": {
+    "path": "pmap.gif",
+    "frames": 54
+  },
+  "POL3": {
+    "path": "pol3.gif",
+    "frames": 18
+  },
+  "POL6": {
+    "path": "pol6.gif",
+    "frames": 21
+  },
+  "POSS": {
+    "path": "poss.gif",
+    "frames": 254
+  },
+  "PUFF": {
+    "path": "puff.gif",
+    "frames": 30
+  },
+  "PUNG": {
+    "path": "pung.gif",
+    "frames": 36
+  },
+  "PVIS": {
+    "path": "pvis.gif",
+    "frames": 18
+  },
+  "RKEY": {
+    "path": "rkey.gif",
+    "frames": 30
+  },
+  "RSKU": {
+    "path": "rsku.gif",
+    "frames": 30
+  },
+  "SARG": {
+    "path": "sarg.gif",
+    "frames": 186
+  },
+  "SAWG": {
+    "path": "sawg.gif",
+    "frames": 24
+  },
+  "SHTF": {
+    "path": "shtf.gif",
+    "frames": 11
+  },
+  "SHTG": {
+    "path": "shtg.gif",
+    "frames": 71
+  },
+  "SKUL": {
+    "path": "skul.gif",
+    "frames": 138
+  },
+  "SMBT": {
+    "path": "smbt.gif",
+    "frames": 24
+  },
+  "SMGT": {
+    "path": "smgt.gif",
+    "frames": 24
+  },
+  "SMRT": {
+    "path": "smrt.gif",
+    "frames": 24
+  },
+  "SOUL": {
+    "path": "soul.gif",
+    "frames": 54
+  },
+  "SPID": {
+    "path": "spid.gif",
+    "frames": 336
+  },
+  "SPOS": {
+    "path": "spos.gif",
+    "frames": 256
+  },
+  "TBLU": {
+    "path": "tblu.gif",
+    "frames": 24
+  },
+  "TFOG": {
+    "path": "tfog.gif",
+    "frames": 99
+  },
+  "TGRN": {
+    "path": "tgrn.gif",
+    "frames": 24
+  },
+  "TRED": {
+    "path": "tred.gif",
+    "frames": 24
+  },
+  "TROO": {
+    "path": "troo.gif",
+    "frames": 254
+  },
+  "YKEY": {
+    "path": "ykey.gif",
+    "frames": 30
+  },
+  "YSKU": {
+    "path": "ysku.gif",
+    "frames": 30
+  }
+}

@@ -7,7 +7,9 @@
 #include <zlib.h>
 #include "r_smooth_sprites.h"
 
+#ifndef SPRITE_ALL_STATES_FIXTURE
 state_t states[NUMSTATES];
+#endif
 static unsigned char *source;
 static size_t source_size;
 static uint32_t u32(const unsigned char *p) {
@@ -25,7 +27,7 @@ static size_t inflate_data(void *out, size_t cap, const void *in, size_t size) {
 static uint32_t crc(const void *data, size_t size) {return crc32(0, data, size);}
 
 int main(int argc, char **argv) {
-    assert(argc == 2);
+    assert(argc == 2 || argc == 3);
     FILE *f = fopen(argv[1], "rb"); assert(f);
     fseek(f, 0, SEEK_END); source_size = ftell(f); rewind(f);
     source = malloc(source_size); assert(source);
@@ -52,6 +54,12 @@ int main(int argc, char **argv) {
     }
     assert(!SP_Get(&pack, UINT32_MAX, 0));
     assert(!SP_Get(&pack, u32(source + 56), 16));
+    unsigned char invalid_patch[17] = {1,0,1,0,0,0,0,0,12,0,0,0,0,1,0,42,0};
+    assert(!SP_ValidatePatch(invalid_patch, sizeof(invalid_patch))); // Missing terminator.
+    invalid_patch[12] = 255;
+    assert(SP_ValidatePatch(invalid_patch, sizeof(invalid_patch)));
+    invalid_patch[8] = 250;
+    assert(!SP_ValidatePatch(invalid_patch, sizeof(invalid_patch))); // Column beyond payload.
     SP_Close(&pack);
     assert(SP_Open(&pack, &io, expected));
     const unsigned char *pinned = SP_Get(&pack, u32(source + 56), 0);
@@ -85,6 +93,23 @@ int main(int argc, char **argv) {
     // No early muzzle flash: aiming holds its original pose until A_PosAttack.
     assert(R_SmoothSpritePatch(S_POSS_ATK1, 10, 0, 0, &flip)
            == R_SmoothSpritePatch(S_POSS_ATK1, 1, 0, 65535, &flip));
+#ifdef SPRITE_ALL_STATES_FIXTURE
+    unsigned covered = 0;
+    assert(argc == 3);
+    for (unsigned state = 0; state < NUMSTATES; ++state) {
+        SP_BeginFrame(&smooth_sprite_pack);
+        if (!R_SmoothSpritePatch((statenum_t)state,states[state].tics,0,0,&flip)) continue;
+        ++covered;
+        for (unsigned view = 0; view < 16; ++view)
+            for (unsigned phase = 0; phase < 65536; phase += 8192)
+                assert(R_SmoothSpritePatch((statenum_t)state,states[state].tics,view,phase,&flip));
+    }
+    assert(covered == (unsigned)strtoul(argv[2],NULL,10));
+    assert(R_SmoothSpriteScale(S_CYBER_RUN1) == EXPECT_CYBER_SCALE);
+    assert(R_SmoothSpriteScale(S_SPID_RUN1) == EXPECT_SPID_SCALE);
+    assert(R_SmoothSpriteScale(S_POSS_RUN1) == 1);
+    printf("All %u registered states, 16 directions and sub-tic selection verified\n",covered);
+#endif
     SP_Close(&smooth_sprite_pack);
     free(source);
     printf("PASS: %u blocks, %u phases; CRC, malformed input, pinning, eviction, state timing\n", count, tested);

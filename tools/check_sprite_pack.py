@@ -5,8 +5,9 @@ import json
 import struct
 import zlib
 from build_smooth_imp import ROOT, wad_lumps
-from build_sprite_pack import HEADER, ENTRY, recipes
-from sprite_catalog import sprites, states
+from build_sprite_pack import HEADER, ENTRY
+from sprite_catalog import sprites
+from filesystem_layout import files, capacity
 
 
 def main():
@@ -39,14 +40,18 @@ def main():
     manifest = json.loads((ROOT / "assets/sprite_pack/manifest.json").read_text())
     assert manifest["pack_sha256"] == hashlib.sha256(data).hexdigest()
     missing = {g["sprite"]:g["missing_neural"] for g in manifest["groups"] if g["missing_neural"]}
-    total = sum(p.stat().st_size for p in (ROOT / "data").rglob("*") if p.is_file())
+    total = sum(p.stat().st_size for p in files(ROOT / "data"))
     # Leave room for LittleFS's block and directory overhead, not just payload.
-    partition = next(l for l in (ROOT / "partitions.csv").read_text().splitlines() if l.startswith("spiffs,"))
-    capacity = int(partition.split(",")[4].strip(), 0)
+    available = capacity(ROOT / "partitions.csv")
     print(f"PASS: {count} blocks, {phases} phases, {len(data):,} pack bytes")
-    print(f"LittleFS payload {total:,}/{capacity:,} bytes; reserve {capacity-total:,}")
-    if missing: print(f"MISSING NEURAL DIRECTIONS: {missing}")
-    if total + 512*1024 > capacity: raise SystemExit("LittleFS needs a larger partition or a smaller package")
+    print(f"LittleFS payload {total:,}/{available:,} bytes; reserve {available-total:,}")
+    assert not missing, f"Missing neural directions: {missing}"
+    covered = {g["sprite"] for g in manifest["groups"]}
+    original = sprites(lumps)
+    animated = {name for name,group in original.items() if len({pose for pose,_ in group}) > 1}
+    assert animated <= covered, f"Uncovered animated groups: {animated-covered}"
+    print(f"Coverage: {len(animated)} animated groups, {sum(bool(g['registrations']) for g in manifest['groups'])} neural direction groups")
+    if total + 512*1024 > available: raise SystemExit("LittleFS needs a larger partition or a smaller package")
 
 
 if __name__ == "__main__": main()

@@ -364,6 +364,7 @@ typedef struct vissprite_s
     fixed_t		texturemid;
     int			patch;
     const patch_t *smooth_patch; // Pinned compressed-pack frame, or NULL.
+    unsigned patch_scale; // Texture texel size in original Doom sprite pixels.
 
     // for color translation and shadow draw,
     //  maxbright frames as well

@@ -2,10 +2,2297 @@
   "version": 1,
   "steps": 16,
   "iwad_sha256": "6fdf361847b46228cfebd9f3af09cd844282ac75f3edbb61ca4cb27103ce2e7f",
-  "pack_sha256": "629b0ebef65eeefe126fc398d3ddf817ff345966d6b7804212e4c62d48d3a241",
-  "pack_bytes": 1074280,
-  "index_crc32": 2486869030,
+  "pack_sha256": "886433630f4c65f953b5d48f594d5e6995aa2394508e5d4273a590aae4efb1d3",
+  "pack_bytes": 15265078,
+  "index_crc32": 3608627934,
   "groups": [
+    {
+      "sprite": "APBX",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 42781,
+      "compressed_bytes": 19711,
+      "missing_neural": [],
+      "canvas": [
+        45,
+        41
+      ],
+      "origin": [
+        23,
+        22
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "APLS",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 7314,
+      "compressed_bytes": 2395,
+      "missing_neural": [],
+      "canvas": [
+        23,
+        23
+      ],
+      "origin": [
+        11,
+        14
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "ARM1",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 20466,
+      "compressed_bytes": 3698,
+      "missing_neural": [],
+      "canvas": [
+        39,
+        25
+      ],
+      "origin": [
+        19,
+        21
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "ARM2",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 18498,
+      "compressed_bytes": 1883,
+      "missing_neural": [],
+      "canvas": [
+        39,
+        25
+      ],
+      "origin": [
+        19,
+        21
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BAL1",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 62976,
+      "compressed_bytes": 22013,
+      "missing_neural": [],
+      "canvas": [
+        58,
+        52
+      ],
+      "origin": [
+        29,
+        28
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BAL2",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 77118,
+      "compressed_bytes": 35218,
+      "missing_neural": [],
+      "canvas": [
+        61,
+        56
+      ],
+      "origin": [
+        30,
+        28
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BAL7",
+      "blocks": 21,
+      "patches": 336,
+      "raw_bytes": 192704,
+      "compressed_bytes": 52213,
+      "missing_neural": [],
+      "canvas": [
+        61,
+        48
+      ],
+      "origin": [
+        30,
+        12
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            16,
+            5,
+            42,
+            19
+          ],
+          "source_sha256": "60a1714c9641be6f9ec5a7af1abb237f17831ec1bfa64245e6dc8669de6fd5a0"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            5,
+            44,
+            19
+          ],
+          "source_sha256": "60a1714c9641be6f9ec5a7af1abb237f17831ec1bfa64245e6dc8669de6fd5a0"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            6,
+            50,
+            18
+          ],
+          "source_sha256": "b6aa9840535ba4b082eb6410f79d4098873f2809e394ac91251aa81aea01787a"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            10,
+            6,
+            52,
+            18
+          ],
+          "source_sha256": "b6aa9840535ba4b082eb6410f79d4098873f2809e394ac91251aa81aea01787a"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            5,
+            52,
+            16
+          ],
+          "source_sha256": "8a500c4de3980753e2fdaf92658047c11982b06f8425bf0218b0a1f27b1308a3"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            10,
+            5,
+            51,
+            16
+          ],
+          "source_sha256": "8a500c4de3980753e2fdaf92658047c11982b06f8425bf0218b0a1f27b1308a3"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            17,
+            5,
+            44,
+            18
+          ],
+          "source_sha256": "2eb55c84efbc68d3e84de7c8c108d71b252bd5e2633ddb0c4499fdd609e3a8a7"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            5,
+            42,
+            18
+          ],
+          "source_sha256": "2eb55c84efbc68d3e84de7c8c108d71b252bd5e2633ddb0c4499fdd609e3a8a7"
+        }
+      ]
+    },
+    {
+      "sprite": "BAR1",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 29398,
+      "compressed_bytes": 2003,
+      "missing_neural": [],
+      "canvas": [
+        31,
+        40
+      ],
+      "origin": [
+        14,
+        32
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BEXP",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 114799,
+      "compressed_bytes": 67905,
+      "missing_neural": [],
+      "canvas": [
+        68,
+        61
+      ],
+      "origin": [
+        33,
+        53
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BFE1",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 199257,
+      "compressed_bytes": 75659,
+      "missing_neural": [],
+      "canvas": [
+        151,
+        122
+      ],
+      "origin": [
+        76,
+        63
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BFE2",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 64833,
+      "compressed_bytes": 28852,
+      "missing_neural": [],
+      "canvas": [
+        72,
+        58
+      ],
+      "origin": [
+        36,
+        28
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BFGF",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 61423,
+      "compressed_bytes": 27518,
+      "missing_neural": [],
+      "canvas": [
+        147,
+        75
+      ],
+      "origin": [
+        -93,
+        -73
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BFGG",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 381154,
+      "compressed_bytes": 30353,
+      "missing_neural": [],
+      "canvas": [
+        178,
+        92
+      ],
+      "origin": [
+        -77,
+        -112
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BFS1",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 63356,
+      "compressed_bytes": 21138,
+      "missing_neural": [],
+      "canvas": [
+        53,
+        53
+      ],
+      "origin": [
+        28,
+        41
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BKEY",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 10426,
+      "compressed_bytes": 872,
+      "missing_neural": [],
+      "canvas": [
+        22,
+        24
+      ],
+      "origin": [
+        11,
+        23
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BLUD",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 4268,
+      "compressed_bytes": 1293,
+      "missing_neural": [],
+      "canvas": [
+        20,
+        19
+      ],
+      "origin": [
+        11,
+        10
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BON1",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 26980,
+      "compressed_bytes": 3121,
+      "missing_neural": [],
+      "canvas": [
+        22,
+        26
+      ],
+      "origin": [
+        11,
+        18
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BON2",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 34572,
+      "compressed_bytes": 3841,
+      "missing_neural": [],
+      "canvas": [
+        24,
+        23
+      ],
+      "origin": [
+        11,
+        17
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BOSF",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 87639,
+      "compressed_bytes": 39901,
+      "missing_neural": [],
+      "canvas": [
+        46,
+        45
+      ],
+      "origin": [
+        21,
+        41
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "BOSS",
+      "blocks": 95,
+      "patches": 1520,
+      "raw_bytes": 3151091,
+      "compressed_bytes": 1745591,
+      "missing_neural": [],
+      "canvas": [
+        81,
+        87
+      ],
+      "origin": [
+        38,
+        78
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            18,
+            10,
+            60,
+            82
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            7,
+            61,
+            80
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            15,
+            8,
+            61,
+            82
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            14,
+            6,
+            62,
+            80
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            17,
+            12,
+            67,
+            83
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            6,
+            13,
+            70,
+            83
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            16,
+            19,
+            73,
+            83
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "22_5",
+          "letter": "H",
+          "bounds": [
+            14,
+            10,
+            64,
+            82
+          ],
+          "source_sha256": "7a402eddb53a61abadef756d657f4c037d9e374a06f1e3edc5bef914a4514d13"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            15,
+            11,
+            62,
+            81
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            18,
+            9,
+            60,
+            80
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            10,
+            65,
+            82
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            15,
+            8,
+            61,
+            81
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            17,
+            13,
+            62,
+            82
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            9,
+            13,
+            65,
+            82
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            10,
+            19,
+            65,
+            82
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "67_5",
+          "letter": "H",
+          "bounds": [
+            12,
+            10,
+            61,
+            82
+          ],
+          "source_sha256": "1890a1b1d1801587d2feccec8a5cc2d5a688eb590837c9f7936d18bb4a191bc9"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            14,
+            13,
+            62,
+            81
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            10,
+            60,
+            79
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            18,
+            13,
+            64,
+            81
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            18,
+            10,
+            59,
+            80
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            10,
+            16,
+            68,
+            82
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            8,
+            14,
+            60,
+            82
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            22,
+            61,
+            82
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "H",
+          "bounds": [
+            12,
+            13,
+            60,
+            82
+          ],
+          "source_sha256": "68676c8acf8cfbd5518aa2479e088db7e0dfacc0febb127a19a5a5bb354ec6a4"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            18,
+            13,
+            61,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            14,
+            11,
+            60,
+            79
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            19,
+            13,
+            60,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            18,
+            12,
+            60,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            10,
+            12,
+            72,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            9,
+            14,
+            65,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            10,
+            22,
+            65,
+            80
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        },
+        {
+          "angle": "157_5",
+          "letter": "H",
+          "bounds": [
+            14,
+            15,
+            62,
+            81
+          ],
+          "source_sha256": "f546d81eb4009e9f4b3bae2d7edc57cba6f06fa7c44e6abbcd6da4cbf0f03878"
+        }
+      ]
+    },
+    {
+      "sprite": "BSKU",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 8142,
+      "compressed_bytes": 916,
+      "missing_neural": [],
+      "canvas": [
+        21,
+        24
+      ],
+      "origin": [
+        11,
+        22
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "CEYE",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 119924,
+      "compressed_bytes": 23554,
+      "missing_neural": [],
+      "canvas": [
+        56,
+        68
+      ],
+      "origin": [
+        25,
+        60
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "CHGF",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 79100,
+      "compressed_bytes": 40443,
+      "missing_neural": [],
+      "canvas": [
+        95,
+        55
+      ],
+      "origin": [
+        -114,
+        -93
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "CHGG",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 277713,
+      "compressed_bytes": 138597,
+      "missing_neural": [],
+      "canvas": [
+        122,
+        91
+      ],
+      "origin": [
+        -100,
+        -113
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "COL5",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 48646,
+      "compressed_bytes": 3044,
+      "missing_neural": [],
+      "canvas": [
+        43,
+        54
+      ],
+      "origin": [
+        20,
+        45
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "CYBR",
+      "blocks": 90,
+      "patches": 1440,
+      "raw_bytes": 2444686,
+      "compressed_bytes": 1413954,
+      "missing_neural": [],
+      "canvas": [
+        149,
+        142
+      ],
+      "origin": [
+        74,
+        133
+      ],
+      "texture_scale": 2,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            32,
+            30,
+            116,
+            138
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            34,
+            28,
+            114,
+            136
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            36,
+            28,
+            118,
+            138
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            34,
+            28,
+            114,
+            136
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            34,
+            28,
+            118,
+            138
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            28,
+            28,
+            124,
+            138
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            20,
+            28,
+            127,
+            138
+          ],
+          "source_sha256": "462b27e1a8fde4fd463466aefe8ae600fc3cff3fba068e65d6d1bcf7c85452f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            32,
+            29,
+            115,
+            136
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            42,
+            28,
+            108,
+            136
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            36,
+            28,
+            116,
+            136
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            42,
+            27,
+            108,
+            135
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            30,
+            28,
+            124,
+            138
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            21,
+            28,
+            129,
+            138
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            30,
+            28,
+            122,
+            138
+          ],
+          "source_sha256": "b5467df4e90894996c8624b62c77ef1a108e46751b354fedafd468f8ac6f80f2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            39,
+            28,
+            117,
+            136
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            38,
+            27,
+            110,
+            136
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            32,
+            28,
+            118,
+            137
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            38,
+            27,
+            110,
+            136
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            23,
+            28,
+            129,
+            138
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            14,
+            28,
+            134,
+            138
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            24,
+            28,
+            130,
+            138
+          ],
+          "source_sha256": "2292f35635737e7a73c92193eb12abed9768bfc4f60432ce070f2efcb3b8af36"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            38,
+            27,
+            117,
+            137
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            32,
+            26,
+            116,
+            135
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            32,
+            28,
+            120,
+            138
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            32,
+            26,
+            116,
+            136
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            28,
+            28,
+            124,
+            138
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            22,
+            28,
+            126,
+            138
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            18,
+            28,
+            128,
+            138
+          ],
+          "source_sha256": "ed652b41d9ce9b150f6d8eb6bae473f998d3b3973271438ec1386d7bbf0f8019"
+        }
+      ]
+    },
+    {
+      "sprite": "FCAN",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 68659,
+      "compressed_bytes": 17723,
+      "missing_neural": [],
+      "canvas": [
+        48,
+        62
+      ],
+      "origin": [
+        23,
+        54
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "FSKU",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 46860,
+      "compressed_bytes": 5517,
+      "missing_neural": [],
+      "canvas": [
+        40,
+        43
+      ],
+      "origin": [
+        20,
+        53
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "GOR1",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 81105,
+      "compressed_bytes": 42708,
+      "missing_neural": [],
+      "canvas": [
+        39,
+        76
+      ],
+      "origin": [
+        22,
+        71
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "HEAD",
+      "blocks": 66,
+      "patches": 1056,
+      "raw_bytes": 2696217,
+      "compressed_bytes": 1211261,
+      "missing_neural": [],
+      "canvas": [
+        83,
+        85
+      ],
+      "origin": [
+        41,
+        76
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            9,
+            74,
+            75
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            11,
+            6,
+            73,
+            72
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            11,
+            5,
+            73,
+            74
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            11,
+            4,
+            73,
+            75
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            10,
+            8,
+            72,
+            74
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            10,
+            9,
+            72,
+            75
+          ],
+          "source_sha256": "aa38201a07552a0f1505bf806a99a8ed04186ed24f895b7844bf4a045d280d66"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            14,
+            9,
+            76,
+            75
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            8,
+            74,
+            74
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            6,
+            73,
+            75
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            12,
+            4,
+            74,
+            77
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            12,
+            9,
+            74,
+            75
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            10,
+            10,
+            72,
+            76
+          ],
+          "source_sha256": "c22a02c6a3b06b0c8bb1003e0a2c8e5d021c3e01a10f0ab4768cce633c07c47d"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            8,
+            74,
+            75
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            10,
+            8,
+            72,
+            74
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            10,
+            9,
+            72,
+            77
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            10,
+            5,
+            72,
+            78
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            11,
+            7,
+            73,
+            75
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            10,
+            8,
+            72,
+            76
+          ],
+          "source_sha256": "3f4b305bd81afa6af2c5b7513df1e9e17152e316c9653ded70523d9b5f24c1b4"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            11,
+            9,
+            74,
+            75
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            9,
+            9,
+            72,
+            74
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            9,
+            8,
+            72,
+            76
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            9,
+            8,
+            72,
+            78
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            10,
+            8,
+            73,
+            74
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            10,
+            8,
+            73,
+            74
+          ],
+          "source_sha256": "49881e756bc921f903eba54aafd43a2207e0b87acfb7bfb6a7f813f780c4fbda"
+        }
+      ]
+    },
+    {
+      "sprite": "IFOG",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 51594,
+      "compressed_bytes": 18971,
+      "missing_neural": [],
+      "canvas": [
+        48,
+        45
+      ],
+      "origin": [
+        22,
+        37
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "MANF",
+      "blocks": 18,
+      "patches": 288,
+      "raw_bytes": 358712,
+      "compressed_bytes": 137634,
+      "missing_neural": [],
+      "canvas": [
+        77,
+        44
+      ],
+      "origin": [
+        38,
+        23
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            18,
+            6,
+            63,
+            37
+          ],
+          "source_sha256": "84bf18beb6481154e8e7cfbcfd9d66e71ae2997efcab1e374eb5d98d07a955e7"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            17,
+            6,
+            59,
+            37
+          ],
+          "source_sha256": "84bf18beb6481154e8e7cfbcfd9d66e71ae2997efcab1e374eb5d98d07a955e7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            11,
+            7,
+            73,
+            33
+          ],
+          "source_sha256": "7ee417f34249a75c2bfa13f0b860b9f6f3b6515faf56f52f595b40fd996d9e43"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            10,
+            6,
+            67,
+            34
+          ],
+          "source_sha256": "7ee417f34249a75c2bfa13f0b860b9f6f3b6515faf56f52f595b40fd996d9e43"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            8,
+            5,
+            68,
+            33
+          ],
+          "source_sha256": "ea743c103691b094da7781c6bd3e3b225dfd73e8766883fbc892d77a42e1122c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            8,
+            6,
+            62,
+            34
+          ],
+          "source_sha256": "ea743c103691b094da7781c6bd3e3b225dfd73e8766883fbc892d77a42e1122c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            18,
+            6,
+            60,
+            36
+          ],
+          "source_sha256": "ed477e6e87f025b6bc98732e4ae4c11de74630b698ae2ab8d5e68a1dcea2e2cd"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            18,
+            7,
+            54,
+            35
+          ],
+          "source_sha256": "ed477e6e87f025b6bc98732e4ae4c11de74630b698ae2ab8d5e68a1dcea2e2cd"
+        }
+      ]
+    },
+    {
+      "sprite": "MISF",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 167119,
+      "compressed_bytes": 76518,
+      "missing_neural": [],
+      "canvas": [
+        113,
+        87
+      ],
+      "origin": [
+        -108,
+        -77
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "MISG",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 113259,
+      "compressed_bytes": 41707,
+      "missing_neural": [],
+      "canvas": [
+        110,
+        87
+      ],
+      "origin": [
+        -108,
+        -117
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "MISL",
+      "blocks": 12,
+      "patches": 192,
+      "raw_bytes": 151817,
+      "compressed_bytes": 72937,
+      "missing_neural": [],
+      "canvas": [
+        111,
+        94
+      ],
+      "origin": [
+        54,
+        47
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            43,
+            34,
+            67,
+            48
+          ],
+          "source_sha256": "c05d955293cac9ecebaa0144e0a5609eea150d9cd8918206296ab0fc350b0cce"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            35,
+            34,
+            75,
+            48
+          ],
+          "source_sha256": "61a134f93d166f995a47f24e5ccda52f9ddea188e60a62020b40eb544fb47ce8"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            36,
+            34,
+            74,
+            48
+          ],
+          "source_sha256": "e10aff39f2a2b96783dd65c31e6e542414ab467a2f15e583b00d93455aa31c4f"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            44,
+            34,
+            64,
+            48
+          ],
+          "source_sha256": "c5db042278c75d6e9eb76b0ba627664577786ddcac955fe05020f9a89e7e555c"
+        }
+      ]
+    },
+    {
+      "sprite": "PINS",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 46592,
+      "compressed_bytes": 12751,
+      "missing_neural": [],
+      "canvas": [
+        33,
+        33
+      ],
+      "origin": [
+        15,
+        43
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PINV",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 46524,
+      "compressed_bytes": 10661,
+      "missing_neural": [],
+      "canvas": [
+        33,
+        33
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PISG",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 112394,
+      "compressed_bytes": 66992,
+      "missing_neural": [],
+      "canvas": [
+        90,
+        111
+      ],
+      "origin": [
+        -100,
+        -61
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PLAY",
+      "blocks": 89,
+      "patches": 1424,
+      "raw_bytes": 1779517,
+      "compressed_bytes": 825476,
+      "missing_neural": [],
+      "canvas": [
+        68,
+        69
+      ],
+      "origin": [
+        31,
+        60
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            14,
+            9,
+            52,
+            64
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            7,
+            48,
+            63
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            8,
+            52,
+            64
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            14,
+            8,
+            52,
+            63
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            14,
+            8,
+            48,
+            64
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            14,
+            8,
+            50,
+            64
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            13,
+            8,
+            51,
+            64
+          ],
+          "source_sha256": "9296ff0dcb8793e29a4a50059ae2d37096b012201c6c60a61c76fd8e65c51ed1"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            10,
+            50,
+            64
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            13,
+            8,
+            49,
+            63
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            10,
+            52,
+            64
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            12,
+            8,
+            46,
+            62
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            8,
+            10,
+            55,
+            64
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            6,
+            10,
+            54,
+            64
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            8,
+            52,
+            64
+          ],
+          "source_sha256": "7b1c30f63afe8ffa57dc819bb0a1840cff30abbb205b78aef55291eda28b3739"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            10,
+            54,
+            62
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            8,
+            50,
+            62
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            11,
+            10,
+            51,
+            64
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            9,
+            8,
+            46,
+            62
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            9,
+            12,
+            53,
+            64
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            8,
+            12,
+            54,
+            64
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            10,
+            8,
+            53,
+            62
+          ],
+          "source_sha256": "7cd80da920a8fa417c064bf0bea74852aa6a555c5eea04c066f3880ffe253bf4"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            12,
+            50,
+            62
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            8,
+            50,
+            62
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            10,
+            50,
+            64
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            10,
+            8,
+            48,
+            62
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            12,
+            48,
+            64
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            12,
+            48,
+            64
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            10,
+            50,
+            63
+          ],
+          "source_sha256": "c3511c23778b9eaddca7978d193f1af2636d04a97603abecfb9955dc9f61f16a"
+        }
+      ]
+    },
+    {
+      "sprite": "PLSE",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 53164,
+      "compressed_bytes": 20766,
+      "missing_neural": [],
+      "canvas": [
+        47,
+        49
+      ],
+      "origin": [
+        23,
+        22
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PLSF",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 160261,
+      "compressed_bytes": 76063,
+      "missing_neural": [],
+      "canvas": [
+        93,
+        83
+      ],
+      "origin": [
+        -118,
+        -89
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PLSG",
+      "blocks": 3,
+      "patches": 48,
+      "raw_bytes": 187130,
+      "compressed_bytes": 112962,
+      "missing_neural": [],
+      "canvas": [
+        150,
+        119
+      ],
+      "origin": [
+        -60,
+        -53
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PLSS",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 7321,
+      "compressed_bytes": 1302,
+      "missing_neural": [],
+      "canvas": [
+        23,
+        22
+      ],
+      "origin": [
+        11,
+        13
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PMAP",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 96780,
+      "compressed_bytes": 20514,
+      "missing_neural": [],
+      "canvas": [
+        36,
+        35
+      ],
+      "origin": [
+        17,
+        27
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "POL3",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 46527,
+      "compressed_bytes": 5159,
+      "missing_neural": [],
+      "canvas": [
+        49,
+        51
+      ],
+      "origin": [
+        23,
+        42
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "POL6",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 47836,
+      "compressed_bytes": 15454,
+      "missing_neural": [],
+      "canvas": [
+        46,
+        74
+      ],
+      "origin": [
+        23,
+        66
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
     {
       "sprite": "POSS",
       "blocks": 99,
@@ -21,6 +2308,7 @@
         31,
         63
       ],
+      "texture_scale": 1,
       "registrations": [
         {
           "angle": "22_5",
@@ -331,8 +2619,1728 @@
           "source_sha256": "c990aa4c51b581ef07d6a084f8cdee9e1ff3e0de96d5e3c259e14c9205bd3281"
         }
       ]
+    },
+    {
+      "sprite": "PUFF",
+      "blocks": 5,
+      "patches": 80,
+      "raw_bytes": 12486,
+      "compressed_bytes": 4047,
+      "missing_neural": [],
+      "canvas": [
+        23,
+        23
+      ],
+      "origin": [
+        12,
+        11
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PUNG",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 184755,
+      "compressed_bytes": 96278,
+      "missing_neural": [],
+      "canvas": [
+        236,
+        84
+      ],
+      "origin": [
+        -32,
+        -88
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "PVIS",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 19464,
+      "compressed_bytes": 4494,
+      "missing_neural": [],
+      "canvas": [
+        36,
+        21
+      ],
+      "origin": [
+        17,
+        13
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "RKEY",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 10758,
+      "compressed_bytes": 973,
+      "missing_neural": [],
+      "canvas": [
+        22,
+        24
+      ],
+      "origin": [
+        12,
+        23
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "RSKU",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 8758,
+      "compressed_bytes": 881,
+      "missing_neural": [],
+      "canvas": [
+        21,
+        24
+      ],
+      "origin": [
+        11,
+        22
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SARG",
+      "blocks": 93,
+      "patches": 1488,
+      "raw_bytes": 2779655,
+      "compressed_bytes": 1394898,
+      "missing_neural": [],
+      "canvas": [
+        79,
+        72
+      ],
+      "origin": [
+        38,
+        63
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            14,
+            12,
+            64,
+            68
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            17,
+            10,
+            63,
+            68
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            16,
+            13,
+            65,
+            67
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            14,
+            10,
+            63,
+            67
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            17,
+            12,
+            63,
+            67
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            12,
+            63,
+            67
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            14,
+            11,
+            62,
+            67
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "22_5",
+          "letter": "H",
+          "bounds": [
+            16,
+            14,
+            60,
+            68
+          ],
+          "source_sha256": "90b27f16f1058b10822fd0cc577941f453d33848648a22b400436007ead50421"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            14,
+            70,
+            68
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            10,
+            66,
+            68
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            10,
+            15,
+            69,
+            67
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            9,
+            10,
+            66,
+            66
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            14,
+            70,
+            67
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            12,
+            14,
+            70,
+            67
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            9,
+            11,
+            70,
+            67
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "67_5",
+          "letter": "H",
+          "bounds": [
+            10,
+            16,
+            64,
+            68
+          ],
+          "source_sha256": "2642d9058ac722d740fcf1207cf1233c5b75897a6275a8e51b8f0593ebd37763"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            15,
+            70,
+            68
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            9,
+            12,
+            65,
+            66
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            9,
+            15,
+            64,
+            68
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            8,
+            10,
+            60,
+            65
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            14,
+            16,
+            71,
+            66
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            9,
+            15,
+            71,
+            66
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            8,
+            14,
+            72,
+            66
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "112_5",
+          "letter": "H",
+          "bounds": [
+            12,
+            18,
+            68,
+            68
+          ],
+          "source_sha256": "288a71c800cd6f6d38c9c21c46b5a56c1eed7f90619f44a9f642c55ad9fd63e1"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            16,
+            14,
+            62,
+            68
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            13,
+            13,
+            59,
+            66
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            14,
+            14,
+            56,
+            68
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            13,
+            12,
+            55,
+            66
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            16,
+            64,
+            66
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            14,
+            14,
+            64,
+            66
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            14,
+            13,
+            64,
+            66
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        },
+        {
+          "angle": "157_5",
+          "letter": "H",
+          "bounds": [
+            19,
+            19,
+            63,
+            67
+          ],
+          "source_sha256": "7c473795d235cf57406492a71b195dc8920b7d74832deec867548383ef15cc5d"
+        }
+      ]
+    },
+    {
+      "sprite": "SAWG",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 487570,
+      "compressed_bytes": 132863,
+      "missing_neural": [],
+      "canvas": [
+        162,
+        97
+      ],
+      "origin": [
+        -63,
+        -75
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SHTF",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 23796,
+      "compressed_bytes": 10543,
+      "missing_neural": [],
+      "canvas": [
+        62,
+        52
+      ],
+      "origin": [
+        -132,
+        -82
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SHTG",
+      "blocks": 7,
+      "patches": 112,
+      "raw_bytes": 728644,
+      "compressed_bytes": 349689,
+      "missing_neural": [],
+      "canvas": [
+        179,
+        159
+      ],
+      "origin": [
+        -25,
+        -13
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SKUL",
+      "blocks": 60,
+      "patches": 960,
+      "raw_bytes": 1168551,
+      "compressed_bytes": 484872,
+      "missing_neural": [],
+      "canvas": [
+        111,
+        98
+      ],
+      "origin": [
+        53,
+        89
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            35,
+            41,
+            73,
+            88
+          ],
+          "source_sha256": "04e3ba19cda010a75a0493c945d47e88b5d37a12409187a415cfa0c7ba66024f"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            35,
+            38,
+            73,
+            88
+          ],
+          "source_sha256": "04e3ba19cda010a75a0493c945d47e88b5d37a12409187a415cfa0c7ba66024f"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            28,
+            47,
+            80,
+            87
+          ],
+          "source_sha256": "04e3ba19cda010a75a0493c945d47e88b5d37a12409187a415cfa0c7ba66024f"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            28,
+            48,
+            76,
+            88
+          ],
+          "source_sha256": "04e3ba19cda010a75a0493c945d47e88b5d37a12409187a415cfa0c7ba66024f"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            36,
+            36,
+            71,
+            88
+          ],
+          "source_sha256": "04e3ba19cda010a75a0493c945d47e88b5d37a12409187a415cfa0c7ba66024f"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            37,
+            39,
+            69,
+            89
+          ],
+          "source_sha256": "a8296537c2d2a9656251d9935da1ec8f7b87f8d3570f76736c6755bf92963df5"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            37,
+            35,
+            69,
+            89
+          ],
+          "source_sha256": "a8296537c2d2a9656251d9935da1ec8f7b87f8d3570f76736c6755bf92963df5"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            23,
+            53,
+            87,
+            87
+          ],
+          "source_sha256": "a8296537c2d2a9656251d9935da1ec8f7b87f8d3570f76736c6755bf92963df5"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            23,
+            53,
+            83,
+            87
+          ],
+          "source_sha256": "a8296537c2d2a9656251d9935da1ec8f7b87f8d3570f76736c6755bf92963df5"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            34,
+            35,
+            68,
+            89
+          ],
+          "source_sha256": "a8296537c2d2a9656251d9935da1ec8f7b87f8d3570f76736c6755bf92963df5"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            34,
+            35,
+            67,
+            88
+          ],
+          "source_sha256": "93bbd28576bca55edd34c8d5629dfcc06d8bfdf935b97632fcb671b50c2fc6d9"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            34,
+            35,
+            67,
+            88
+          ],
+          "source_sha256": "93bbd28576bca55edd34c8d5629dfcc06d8bfdf935b97632fcb671b50c2fc6d9"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            22,
+            54,
+            82,
+            86
+          ],
+          "source_sha256": "93bbd28576bca55edd34c8d5629dfcc06d8bfdf935b97632fcb671b50c2fc6d9"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            22,
+            54,
+            80,
+            86
+          ],
+          "source_sha256": "93bbd28576bca55edd34c8d5629dfcc06d8bfdf935b97632fcb671b50c2fc6d9"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            36,
+            35,
+            68,
+            88
+          ],
+          "source_sha256": "93bbd28576bca55edd34c8d5629dfcc06d8bfdf935b97632fcb671b50c2fc6d9"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            32,
+            39,
+            72,
+            88
+          ],
+          "source_sha256": "e1e18678a7c25270bb26271c6f952cf1bfaf539a1ca56ff3e3ed52ac9ee77eb5"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            32,
+            39,
+            72,
+            88
+          ],
+          "source_sha256": "e1e18678a7c25270bb26271c6f952cf1bfaf539a1ca56ff3e3ed52ac9ee77eb5"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            28,
+            56,
+            77,
+            85
+          ],
+          "source_sha256": "e1e18678a7c25270bb26271c6f952cf1bfaf539a1ca56ff3e3ed52ac9ee77eb5"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            28,
+            55,
+            74,
+            84
+          ],
+          "source_sha256": "e1e18678a7c25270bb26271c6f952cf1bfaf539a1ca56ff3e3ed52ac9ee77eb5"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            36,
+            38,
+            66,
+            88
+          ],
+          "source_sha256": "e1e18678a7c25270bb26271c6f952cf1bfaf539a1ca56ff3e3ed52ac9ee77eb5"
+        }
+      ]
+    },
+    {
+      "sprite": "SMBT",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 42232,
+      "compressed_bytes": 10654,
+      "missing_neural": [],
+      "canvas": [
+        25,
+        82
+      ],
+      "origin": [
+        14,
+        77
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SMGT",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 41708,
+      "compressed_bytes": 11723,
+      "missing_neural": [],
+      "canvas": [
+        25,
+        82
+      ],
+      "origin": [
+        14,
+        77
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SMRT",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 41904,
+      "compressed_bytes": 11783,
+      "missing_neural": [],
+      "canvas": [
+        25,
+        82
+      ],
+      "origin": [
+        14,
+        77
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SOUL",
+      "blocks": 6,
+      "patches": 96,
+      "raw_bytes": 69176,
+      "compressed_bytes": 8396,
+      "missing_neural": [],
+      "canvas": [
+        33,
+        33
+      ],
+      "origin": [
+        18,
+        43
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "SPID",
+      "blocks": 118,
+      "patches": 1888,
+      "raw_bytes": 5640147,
+      "compressed_bytes": 3120279,
+      "missing_neural": [],
+      "canvas": [
+        269,
+        127
+      ],
+      "origin": [
+        134,
+        116
+      ],
+      "texture_scale": 2,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            26,
+            10,
+            238,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            4,
+            11,
+            240,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            16,
+            11,
+            236,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            34,
+            10,
+            245,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            36,
+            17,
+            257,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            36,
+            10,
+            246,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            25,
+            12,
+            239,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "H",
+          "bounds": [
+            25,
+            11,
+            239,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "22_5",
+          "letter": "I",
+          "bounds": [
+            27,
+            13,
+            229,
+            121
+          ],
+          "source_sha256": "0451b3f5c7580ab891d2824eacc89b5e274512da203a833b62c558cde0cc689b"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            30,
+            9,
+            249,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            18,
+            13,
+            254,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            18,
+            10,
+            247,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            28,
+            11,
+            239,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            19,
+            238,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            11,
+            237,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            16,
+            9,
+            238,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "H",
+          "bounds": [
+            16,
+            8,
+            238,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "67_5",
+          "letter": "I",
+          "bounds": [
+            17,
+            13,
+            231,
+            121
+          ],
+          "source_sha256": "600ba5b91dec03499fe6444c1951b61590fb135ce77dd63722cc5304d3d6c4e6"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            29,
+            7,
+            242,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            28,
+            17,
+            243,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            26,
+            9,
+            238,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            31,
+            11,
+            241,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            9,
+            13,
+            244,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            12,
+            238,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            18,
+            6,
+            239,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "H",
+          "bounds": [
+            18,
+            6,
+            239,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "112_5",
+          "letter": "I",
+          "bounds": [
+            15,
+            13,
+            231,
+            121
+          ],
+          "source_sha256": "ef61cd3a7437951fd5309375fca988d04685da515730bf25be36bfa38b7601a2"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            24,
+            9,
+            240,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            24,
+            17,
+            240,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            24,
+            11,
+            237,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            28,
+            12,
+            248,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            18,
+            13,
+            252,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            25,
+            13,
+            247,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            21,
+            7,
+            245,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "H",
+          "bounds": [
+            21,
+            7,
+            245,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        },
+        {
+          "angle": "157_5",
+          "letter": "I",
+          "bounds": [
+            28,
+            13,
+            237,
+            121
+          ],
+          "source_sha256": "90f14daa31edb99cfebc2f8925bb8851d5782ebb6c5469b41154b76834667648"
+        }
+      ]
+    },
+    {
+      "sprite": "SPOS",
+      "blocks": 100,
+      "patches": 1600,
+      "raw_bytes": 1872734,
+      "compressed_bytes": 931575,
+      "missing_neural": [],
+      "canvas": [
+        68,
+        72
+      ],
+      "origin": [
+        31,
+        63
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "A",
+          "bounds": [
+            16,
+            14,
+            50,
+            68
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            12,
+            47,
+            66
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "C",
+          "bounds": [
+            18,
+            14,
+            48,
+            68
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "D",
+          "bounds": [
+            18,
+            11,
+            49,
+            66
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "E",
+          "bounds": [
+            16,
+            14,
+            48,
+            68
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "F",
+          "bounds": [
+            14,
+            14,
+            49,
+            68
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "22_5",
+          "letter": "G",
+          "bounds": [
+            18,
+            12,
+            50,
+            66
+          ],
+          "source_sha256": "1ba3fe21f4d0bd25db00859e4bf1c2d13ca03d3b244fc6706307b079e7da9b8a"
+        },
+        {
+          "angle": "67_5",
+          "letter": "A",
+          "bounds": [
+            16,
+            12,
+            52,
+            66
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "B",
+          "bounds": [
+            16,
+            11,
+            46,
+            66
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "C",
+          "bounds": [
+            16,
+            12,
+            50,
+            66
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "D",
+          "bounds": [
+            16,
+            11,
+            45,
+            66
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "E",
+          "bounds": [
+            13,
+            13,
+            55,
+            67
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "F",
+          "bounds": [
+            8,
+            13,
+            54,
+            67
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "67_5",
+          "letter": "G",
+          "bounds": [
+            14,
+            12,
+            52,
+            66
+          ],
+          "source_sha256": "bb900e7ba0774f1f788982522411ea78310878f8e7322b936a26dc55e0e3ece7"
+        },
+        {
+          "angle": "112_5",
+          "letter": "A",
+          "bounds": [
+            12,
+            14,
+            54,
+            66
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            11,
+            48,
+            66
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            11,
+            50,
+            66
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "D",
+          "bounds": [
+            12,
+            11,
+            46,
+            66
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "E",
+          "bounds": [
+            14,
+            15,
+            53,
+            67
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "F",
+          "bounds": [
+            10,
+            15,
+            55,
+            67
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "112_5",
+          "letter": "G",
+          "bounds": [
+            10,
+            14,
+            53,
+            66
+          ],
+          "source_sha256": "e026763aa31a13d35bb06491a0e40980274456c0070e1166af6e481da593c74c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "A",
+          "bounds": [
+            10,
+            16,
+            50,
+            66
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "B",
+          "bounds": [
+            12,
+            12,
+            49,
+            66
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "C",
+          "bounds": [
+            12,
+            12,
+            48,
+            67
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "D",
+          "bounds": [
+            11,
+            11,
+            47,
+            66
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "E",
+          "bounds": [
+            18,
+            16,
+            48,
+            68
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "F",
+          "bounds": [
+            16,
+            16,
+            48,
+            68
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        },
+        {
+          "angle": "157_5",
+          "letter": "G",
+          "bounds": [
+            12,
+            14,
+            49,
+            66
+          ],
+          "source_sha256": "ec50ed0935def51aea551afc1d77e7b1c87129050b7f8f035470fe2cc859599c"
+        }
+      ]
+    },
+    {
+      "sprite": "TBLU",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 68275,
+      "compressed_bytes": 12358,
+      "missing_neural": [],
+      "canvas": [
+        34,
+        105
+      ],
+      "origin": [
+        18,
+        97
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "TFOG",
+      "blocks": 11,
+      "patches": 176,
+      "raw_bytes": 123124,
+      "compressed_bytes": 55115,
+      "missing_neural": [],
+      "canvas": [
+        51,
+        64
+      ],
+      "origin": [
+        24,
+        62
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "TGRN",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 67423,
+      "compressed_bytes": 16756,
+      "missing_neural": [],
+      "canvas": [
+        34,
+        105
+      ],
+      "origin": [
+        18,
+        97
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "TRED",
+      "blocks": 4,
+      "patches": 64,
+      "raw_bytes": 67567,
+      "compressed_bytes": 16474,
+      "missing_neural": [],
+      "canvas": [
+        34,
+        105
+      ],
+      "origin": [
+        18,
+        97
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "TROO",
+      "blocks": 99,
+      "patches": 1584,
+      "raw_bytes": 1913629,
+      "compressed_bytes": 894011,
+      "missing_neural": [],
+      "canvas": [
+        72,
+        70
+      ],
+      "origin": [
+        35,
+        61
+      ],
+      "texture_scale": 1,
+      "registrations": [
+        {
+          "angle": "22_5",
+          "letter": "H",
+          "source_sha256": "411499d5ea483e25d4ac98bfe91cf05de6772cf99eaa153cc5ae07da9593184b"
+        },
+        {
+          "angle": "67_5",
+          "letter": "H",
+          "source_sha256": "411499d5ea483e25d4ac98bfe91cf05de6772cf99eaa153cc5ae07da9593184b"
+        },
+        {
+          "angle": "112_5",
+          "letter": "H",
+          "source_sha256": "411499d5ea483e25d4ac98bfe91cf05de6772cf99eaa153cc5ae07da9593184b"
+        },
+        {
+          "angle": "157_5",
+          "letter": "H",
+          "source_sha256": "411499d5ea483e25d4ac98bfe91cf05de6772cf99eaa153cc5ae07da9593184b"
+        }
+      ]
+    },
+    {
+      "sprite": "YKEY",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 7438,
+      "compressed_bytes": 668,
+      "missing_neural": [],
+      "canvas": [
+        22,
+        24
+      ],
+      "origin": [
+        12,
+        23
+      ],
+      "texture_scale": 1,
+      "registrations": []
+    },
+    {
+      "sprite": "YSKU",
+      "blocks": 2,
+      "patches": 32,
+      "raw_bytes": 9682,
+      "compressed_bytes": 1206,
+      "missing_neural": [],
+      "canvas": [
+        21,
+        24
+      ],
+      "origin": [
+        11,
+        22
+      ],
+      "texture_scale": 1,
+      "registrations": []
     }
   ],
-  "states": 33,
-  "method": "neural intermediate directions; bidirectional Farneback temporal interpolation; zlib blocks"
+  "states": 536,
+  "method": "neural intermediate directions; bidirectional Farneback temporal interpolation; zlib blocks",
+  "tools": {
+    "numpy": "2.2.6",
+    "opencv-python-headless": "5.0.0.93",
+    "Pillow": "12.3.0"
+  }
 }

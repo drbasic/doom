@@ -4,22 +4,36 @@
 #include <string.h>
 #include "i_swap.h"
 
+#ifdef DOOM_IMP_SHOWCASE
 #include "smooth_imp_frames.inc"
+#endif
 
 unsigned int smooth_imp_draw_count;
+#ifdef DOOM_IMP_SHOWCASE
 typedef char smooth_imp_frame_count_check[
     sizeof(smooth_imp_frames) / sizeof(smooth_imp_frames[0]) == SMOOTH_IMP_FRAME_COUNT ? 1 : -1];
+#endif
 
 const patch_t *R_SmoothImpPatch(int frame)
 {
+#ifdef DOOM_IMP_SHOWCASE
     if (frame < 0 || frame >= (int)(sizeof(smooth_imp_frames) / sizeof(smooth_imp_frames[0])))
         return NULL;
     return (const patch_t *)smooth_imp_frames[frame];
+#else
+    (void)frame;
+    return NULL;
+#endif
 }
 
 unsigned int R_SmoothImpPatchSize(int frame)
 {
+#ifdef DOOM_IMP_SHOWCASE
     return frame >= 0 && frame < SMOOTH_IMP_FRAME_COUNT ? smooth_imp_sizes[frame] : 0;
+#else
+    (void)frame;
+    return 0;
+#endif
 }
 
 void R_DrawSmoothImpPreview(byte *destination, int width, int height,
