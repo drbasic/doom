@@ -1,0 +1,82 @@
+[
+  {
+    "name": "ep1m1617",
+    "episode": 1,
+    "player": "kuckkuck",
+    "time": "16:17",
+    "url": "https://dsdarchive.com/files/demos/doom/87682/Ep1m-1617.zip",
+    "member": "Ep1m-1617.lmp",
+    "sha256": "ca5b2fc0ce6e9d0ed5c9358fae626962da9597669ba3d7a380224e4ab50dc82c",
+    "ticks": 36158
+  },
+  {
+    "name": "ep2k2150",
+    "episode": 2,
+    "player": "kuckkuck",
+    "time": "21:50",
+    "url": "https://dsdarchive.com/files/demos/doom/90455/ep2m2150.zip",
+    "member": "ep2m2150.lmp",
+    "sha256": "768a25fc694dd97d1c57cbe00498e13dfa674d3167ec48f8162139b9b438bbb4",
+    "ticks": 46945
+  },
+  {
+    "name": "ep3k1552",
+    "episode": 3,
+    "player": "kuckkuck",
+    "time": "15:52",
+    "url": "https://dsdarchive.com/files/demos/doom/93885/ep3m1552.zip",
+    "member": "ep3m1552.lmp",
+    "sha256": "1e890cfc58087abf963b324c16f47f8daa986b3cb4be0310bece49d2c59b9d46",
+    "ticks": 34236
+  },
+  {
+    "name": "ep4k1637",
+    "episode": 4,
+    "player": "kuckkuck",
+    "time": "16:37",
+    "url": "https://dsdarchive.com/files/demos/doom/97711/ep4m1637.zip",
+    "member": "ep4m1637.lmp",
+    "sha256": "ccc2bbd792b39e8625107890c69ce7cf50e34d24192b4b28988878f350c9391d",
+    "ticks": 35517
+  },
+  {
+    "name": "ep1z1749",
+    "episode": 1,
+    "player": "Zero-Master",
+    "time": "17:49",
+    "url": "https://dsdarchive.com/files/demos/doom/85155/ep1m1749.zip",
+    "member": "ep1m1749.lmp",
+    "sha256": "4acb25151592114a3c9c2ecdd86f3e837b46a7df8559c0edce07f790431e53eb",
+    "ticks": 38300
+  },
+  {
+    "name": "ep2z2330",
+    "episode": 2,
+    "player": "Zero-Master",
+    "time": "23:30",
+    "url": "https://dsdarchive.com/files/demos/doom/85833/ep2m2330.zip",
+    "member": "ep2m2330.lmp",
+    "sha256": "48709f4247eb4e2f4bb098659c0f7e2bea3ef4002001c1f682bbb828c535c171",
+    "ticks": 50310
+  },
+  {
+    "name": "ep3z1648",
+    "episode": 3,
+    "player": "Zero-Master",
+    "time": "16:48",
+    "url": "https://dsdarchive.com/files/demos/doom/85967/ep3m1648.zip",
+    "member": "ep3m1648.lmp",
+    "sha256": "964ee6cec4d1d1f705adc8a73b56897d9fd28e8b53582be9d891511b34e0c2b8",
+    "ticks": 36253
+  },
+  {
+    "name": "ep4z1750",
+    "episode": 4,
+    "player": "Zero-Master",
+    "time": "17:50",
+    "url": "https://dsdarchive.com/files/demos/doom/86158/ep4m1750.zip",
+    "member": "ep4m1750.lmp",
+    "sha256": "80b0963883fa9df8ff045094309d5f67a3bc13ada384a845446ebc8d72755d26",
+    "ticks": 38427
+  }
+]

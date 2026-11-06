@@ -508,6 +508,28 @@ void D_AdvanceDemo (void)
     advancedemo = true;
 }
 
+static char demo_playlist[16][9];
+static unsigned int demo_playlist_count;
+static unsigned int demo_playlist_index;
+static unsigned int demo_loop_count;
+
+void D_SetDemoPlaylist(const char *const *names, unsigned int count)
+{
+    unsigned int i;
+    demo_playlist_count = count > 16 ? 16 : count;
+    for (i = 0; i < demo_playlist_count; ++i)
+        M_StringCopy(demo_playlist[i], names[i], sizeof(demo_playlist[i]));
+    demo_playlist_index = 0;
+    demo_loop_count = 0;
+}
+
+void D_SetDemoLoop(const char *name)
+{
+    D_SetDemoPlaylist(&name, name && name[0] ? 1 : 0);
+}
+
+unsigned int D_DemoLoopCount(void) { return demo_loop_count; }
+
 
 //
 // This cycles through the demo sequences.
@@ -520,6 +542,17 @@ void D_DoAdvanceDemo (void)
     usergame = false;               // no save / end game here
     paused = false;
     gameaction = ga_nothing;
+
+    if (demo_playlist_count)
+    {
+        ++demo_loop_count;
+        demo_playlist_index = (demo_playlist_index + 1) % demo_playlist_count;
+        printf("Playlist: %u/%u %s (finished %u)\n",
+               demo_playlist_index + 1, demo_playlist_count,
+               demo_playlist[demo_playlist_index], demo_loop_count);
+        G_DeferedPlayDemo(demo_playlist[demo_playlist_index]);
+        return;
+    }
 
     // The Ultimate Doom executable changed the demo sequence to add
     // a DEMO4 demo.  Final Doom was based on Ultimate, so also

@@ -1,4 +1,5 @@
 .pio/
 .tools/
 data/*.wad
+data/*.lmp
 __pycache__/

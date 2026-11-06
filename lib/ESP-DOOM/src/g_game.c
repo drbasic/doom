@@ -2121,11 +2121,13 @@ void G_BeginRecording (void)
 // G_PlayDemo 
 //
 
-char*	defdemoname; 
+// D_DoomMain returns on the ESP32 port, so its local demolumpname cannot
+// remain referenced for the duration of a replay or when releasing its lump.
+static char defdemoname[9];
  
 void G_DeferedPlayDemo (char* name) 
 { 
-    defdemoname = name; 
+    M_StringCopy(defdemoname, name, sizeof(defdemoname));
     gameaction = ga_playdemo; 
 } 
 
@@ -2255,7 +2257,7 @@ void G_TimeDemo (char* name)
     timingdemo = true; 
     singletics = true; 
 
-    defdemoname = name; 
+    M_StringCopy(defdemoname, name, sizeof(defdemoname));
     gameaction = ga_playdemo; 
 } 
  

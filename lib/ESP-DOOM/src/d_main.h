@@ -37,6 +37,9 @@ void D_PageTicker (void);
 void D_PageDrawer (void);
 void D_AdvanceDemo (void);
 void D_DoAdvanceDemo (void);
+void D_SetDemoLoop(const char *name);
+void D_SetDemoPlaylist(const char *const *names, unsigned int count);
+unsigned int D_DemoLoopCount(void);
 void D_StartTitle (void);
  
 //
