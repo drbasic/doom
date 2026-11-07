@@ -10,7 +10,8 @@
 enum class DoomButton
 {
     Up, Down, Left, Right,
-    A, B, Start, Select
+    A, B, Start, Select,
+    StrafeLeft, StrafeRight, Run, Map, PreviousWeapon, NextWeapon
 };
 
 class IDoomInput

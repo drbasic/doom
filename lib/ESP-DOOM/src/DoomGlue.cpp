@@ -172,7 +172,8 @@ static void BuildScaleLUT()
 
 struct KeyEvent { unsigned char key; unsigned char pressed; };
 
-static constexpr uint8_t QUEUE_SIZE = 16;
+// A complete poll can release and press several controls together.
+static constexpr uint8_t QUEUE_SIZE = 64;
 static KeyEvent queue[QUEUE_SIZE];
 static uint8_t qHead = 0, qTail = 0;
 
@@ -204,6 +205,12 @@ static const ButtonMap KEYMAP[] =
     { DoomButton::B,      KEY_USE        },
     { DoomButton::Start,  KEY_ENTER      },
     { DoomButton::Select, KEY_ESCAPE     },
+    { DoomButton::StrafeLeft, KEY_STRAFE_L },
+    { DoomButton::StrafeRight, KEY_STRAFE_R },
+    { DoomButton::Run, KEY_RSHIFT },
+    { DoomButton::Map, KEY_TAB },
+    { DoomButton::PreviousWeapon, '[' },
+    { DoomButton::NextWeapon, ']' },
 };
 
 static constexpr uint32_t POLL_INTERVAL_MS = 5;

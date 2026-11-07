@@ -6,6 +6,9 @@
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
 #include "smooth_sprite_storage.h"
+#ifdef DOOM_USB_DUALSENSE
+#include "dualsense_usb.h"
+#endif
 #ifdef DOOM_DUAL_CORE_OUTPUT
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
@@ -26,6 +29,9 @@ extern "C" {
 #include <r_state.h>
 #include <palette_esp32.h>
 #include <r_smooth_imp.h>
+#ifdef DOOM_USB_DUALSENSE
+#include <m_controls.h>
+#endif
 #include <i_video.h>
 extern doom_boolean advancedemo;
 extern int demosequence;
@@ -649,12 +655,15 @@ private:
 };
 
 Hub75Display display;
+#ifdef DOOM_USB_DUALSENSE
+DualSenseUsb controller;
+#endif
 }  // namespace
 
 void setup() {
     Serial.begin(115200);
     delay(1500);
-    // Doom uses C stdio; route its diagnostics to the same USB port as Serial.
+    // Route Doom's C stdio to Serial (UART0 in the USB host profile).
     FILE* console = funopen(nullptr, nullptr, usbWrite, nullptr, nullptr);
     if (console) {
         setvbuf(console, nullptr, _IONBF, 0);
@@ -673,16 +682,22 @@ void setup() {
 #endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
     if (!LittleFS.begin(false, "/littlefs", kMaxDemos + 4)) fail("Upload LittleFS!");
+#ifndef DOOM_USB_DUALSENSE
     if (LittleFS.exists("/doom.wad")) loadPlaylist();
     const bool longDemo = LittleFS.exists("/doom.wad") && demoCount > 0;
+    const bool fullGame = longDemo;
+#else
+    const bool longDemo = false;
+    const bool fullGame = LittleFS.exists("/doom.wad");
+#endif
     if (longDemo) {
 #if !defined(DOOM_VERIFY_DEMO) && !defined(DOOM_BENCH_FIXED_DEMO)
         demoStart = esp_random() % demoCount;
 #endif
         for (unsigned i = 0; i < demoCount; ++i) playlistNames[i] = demoNames[(demoStart + i) % demoCount];
     }
-    if (!longDemo && !LittleFS.exists("/doom1.wad")) fail("Missing doom1.wad");
-    if (longDemo) {
+    if (!fullGame && !LittleFS.exists("/doom1.wad")) fail("Missing doom1.wad");
+    if (fullGame) {
         File iwad = LittleFS.open("/doom.wad");
         if (iwad.size() != 12408292) fail("Wrong Ultimate WAD");
     }
@@ -690,6 +705,10 @@ void setup() {
     DG_FS = &LittleFS;
     DG_Display = &display;
     DG_Input = nullptr;
+#ifdef DOOM_USB_DUALSENSE
+    if (!controller.start()) fail("USB host init failed");
+    DG_Input = &controller;
+#endif
     SmoothSpriteStorage::begin();
 
 #ifdef DOOM_IMP_SHOWCASE
@@ -710,9 +729,20 @@ void setup() {
     static char fileOption[] = "-file";
     static char* args[9 + kMaxDemos];
     args[0] = arg0; args[1] = arg1;
+#ifdef DOOM_USB_DUALSENSE
+    args[2] = fullGame ? fullWad : arg2;
+#else
     args[2] = longDemo ? fullWad : arg2;
+#endif
     args[3] = arg3; args[4] = arg4; args[5] = arg5;
     int argc = 6;
+#ifdef DOOM_USB_DUALSENSE
+    static char warp[] = "-warp";
+    static char one[] = "1";
+    args[argc++] = warp;
+    args[argc++] = one;
+    args[argc++] = one;
+#endif
     if (longDemo) {
         if (demoCount > 1) {
             args[argc++] = fileOption;
@@ -726,6 +756,11 @@ void setup() {
     R_SetInterpolation(true);
 
     advancedemo = false;
+#ifdef DOOM_USB_DUALSENSE
+    key_prevweapon = '[';
+    key_nextweapon = ']';
+    Serial.println("USB play: E1M1, skill 3; waiting for DualSense input");
+#else
     if (longDemo) {
         // -playdemo selected the first recording. Continue through the playlist
         // instead of quitting or returning to the built-in attract demos.
@@ -739,6 +774,7 @@ void setup() {
         G_DeferedPlayDemo(demoName);
         Serial.println("Playing built-in DEMO1 attract sequence");
     }
+#endif
     Serial.println("Interpolation on, target 60 FPS / 35 TPS");
 #ifdef DOOM_DUAL_CORE_OUTPUT
     display.activateOutputTask();
