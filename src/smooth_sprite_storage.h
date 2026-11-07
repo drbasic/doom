@@ -7,15 +7,26 @@ extern "C" {
 }
 
 namespace SmoothSpriteStorage {
+struct Timings { uint32_t readUs = 0, inflateUs = 0, crcUs = 0; };
+inline Timings &timings() { static Timings value; return value; }
 inline File &file() { static File pack; return pack; }
 inline int read(void *, uint32_t offset, void *out, size_t length) {
-    return file().seek(offset) && file().read(static_cast<uint8_t *>(out), length) == length;
+    const uint32_t started = micros();
+    const int ok = file().seek(offset) && file().read(static_cast<uint8_t *>(out), length) == length;
+    timings().readUs += micros() - started;
+    return ok;
 }
 inline size_t inflate(void *out, size_t capacity, const void *in, size_t length) {
-    return tinfl_decompress_mem_to_mem(out, capacity, in, length, TINFL_FLAG_PARSE_ZLIB_HEADER);
+    const uint32_t started = micros();
+    const size_t result = tinfl_decompress_mem_to_mem(out, capacity, in, length, TINFL_FLAG_PARSE_ZLIB_HEADER);
+    timings().inflateUs += micros() - started;
+    return result;
 }
 inline uint32_t crc(const void *data, size_t size) {
-    return mz_crc32(0, static_cast<const unsigned char *>(data), size);
+    const uint32_t started = micros();
+    const uint32_t result = mz_crc32(0, static_cast<const unsigned char *>(data), size);
+    timings().crcUs += micros() - started;
+    return result;
 }
 inline void *allocate(size_t size) { return heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 inline bool begin() {

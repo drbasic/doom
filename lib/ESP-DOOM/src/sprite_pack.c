@@ -31,7 +31,9 @@ int SP_ValidatePatch(const unsigned char *p, size_t size) {
 
 void SP_Close(sp_pack_t *pack) {
     if (pack->io.release) {
-        for (unsigned i = 0; i < SP_CACHE_SLOTS; ++i) pack->io.release(pack->slots[i].data);
+        if (pack->slots)
+            for (unsigned i = 0; i < pack->count; ++i) pack->io.release(pack->slots[i].data);
+        pack->io.release(pack->slots);
         pack->io.release(pack->index);
     }
     memset(pack, 0, sizeof(*pack));
@@ -46,6 +48,10 @@ int SP_Open(sp_pack_t *pack, const sp_io_t *io, uint32_t expected) {
     uint32_t count = u32(header+8);
     if (!count || count > SP_MAX_ENTRIES || count * 20u > io->size - sizeof(header)) return 0;
     pack->io = *io;
+    pack->count = count;
+    pack->slots = io->alloc(count * sizeof(*pack->slots));
+    if (!pack->slots) goto fail;
+    memset(pack->slots, 0, count * sizeof(*pack->slots));
     pack->index = io->alloc(count * 20u);
     if (!pack->index || !io->read(io->context, 56, pack->index, count * 20u)
         || io->crc(pack->index, count * 20u) != expected) goto fail;
@@ -68,19 +74,22 @@ fail:
 void SP_BeginFrame(sp_pack_t *pack) {
     if (++pack->frame == 0) {
         pack->frame = 1;
-        for (unsigned i = 0; i < SP_CACHE_SLOTS; ++i) pack->slots[i].pinned = 0;
+        for (unsigned i = 0; i < pack->count; ++i) pack->slots[i].pinned = 0;
     }
 }
 
 static void discard(sp_pack_t *pack, sp_slot_t *slot) {
     pack->used -= slot->bytes;
+    --pack->resident;
+    ++pack->evictions;
     pack->io.release(slot->data);
     memset(slot, 0, sizeof(*slot));
+    slot->seen = 1;
 }
 
 static sp_slot_t *oldest(sp_pack_t *pack) {
     sp_slot_t *result = NULL;
-    for (unsigned i = 0; i < SP_CACHE_SLOTS; ++i) {
+    for (unsigned i = 0; i < pack->count; ++i) {
         sp_slot_t *slot = pack->slots + i;
         if (slot->data && slot->pinned != pack->frame
             && (!result || slot->touched < result->touched)) result = slot;
@@ -90,25 +99,23 @@ static sp_slot_t *oldest(sp_pack_t *pack) {
 
 const unsigned char *SP_Get(sp_pack_t *pack, uint32_t key, unsigned step) {
     if (!pack->count || step >= 16) return NULL;
-    for (unsigned i = 0; i < SP_CACHE_SLOTS; ++i) {
-        sp_slot_t *slot = pack->slots + i;
-        if (slot->data && slot->key == key) {
-            ++pack->hits; slot->pinned = pack->frame; slot->touched = ++pack->clock;
-            return slot->data + u32(slot->data + step * 4);
-        }
-    }
     uint32_t lo = 0, hi = pack->count;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
         if (u32(pack->index + mid * 20) < key) lo = mid + 1; else hi = mid;
     }
     if (lo == pack->count || u32(pack->index + lo * 20) != key) return NULL;
+    // Binary-search the immutable key index, then access its descriptor
+    // directly. A larger cache must not require scanning every cached block.
+    sp_slot_t *slot = pack->slots + lo;
+    if (slot->data) {
+        ++pack->hits; slot->pinned = pack->frame; slot->touched = ++pack->clock;
+        return slot->data + u32(slot->data + step * 4);
+    }
     const unsigned char *entry = pack->index + lo * 20;
     const uint32_t offset = u32(entry+4), packed = u32(entry+8), raw = u32(entry+12);
     ++pack->misses;
-    sp_slot_t *slot = NULL;
-    for (unsigned i = 0; i < SP_CACHE_SLOTS; ++i) if (!pack->slots[i].data) {slot = pack->slots+i; break;}
-    if (!slot) {slot = oldest(pack); if (!slot) goto fail; discard(pack, slot);}
+    if (slot->seen) ++pack->reloads;
     while (raw > SP_CACHE_BUDGET - pack->used) {
         sp_slot_t *victim = oldest(pack);
         if (!victim) goto fail;
@@ -128,6 +135,8 @@ const unsigned char *SP_Get(sp_pack_t *pack, uint32_t key, unsigned step) {
     }
     slot->data = data; slot->bytes = raw; slot->key = key;
     slot->pinned = pack->frame; slot->touched = ++pack->clock;
+    slot->seen = 1;
+    ++pack->resident;
     pack->used += raw;
     return data + u32(data + step * 4);
 fail:

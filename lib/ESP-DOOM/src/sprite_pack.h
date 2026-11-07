@@ -8,8 +8,7 @@
 extern "C" {
 #endif
 
-#define SP_CACHE_SLOTS 64
-#define SP_CACHE_BUDGET (4u * 1024u * 1024u)
+#define SP_CACHE_BUDGET (8u * 1024u * 1024u)
 #define SP_MAX_BLOCK (1024u * 1024u)
 #define SP_MAX_ENTRIES 8192u
 
@@ -24,7 +23,7 @@ typedef struct {
 } sp_io_t;
 
 typedef struct {
-    uint32_t key, bytes, touched, pinned;
+    uint32_t key, bytes, touched, pinned, seen;
     unsigned char *data;
 } sp_slot_t;
 
@@ -32,7 +31,8 @@ typedef struct {
     sp_io_t io;
     unsigned char *index;
     uint32_t count, frame, used, clock, hits, misses, failures;
-    sp_slot_t slots[SP_CACHE_SLOTS];
+    uint32_t resident, evictions, reloads;
+    sp_slot_t *slots; // One PSRAM descriptor per sorted package entry.
 } sp_pack_t;
 
 int SP_Open(sp_pack_t *, const sp_io_t *, uint32_t expected_index_crc);

@@ -55,7 +55,7 @@ struct SfxChannel
 {
     const uint8_t* data = nullptr;
     uint32_t length = 0;
-    uint32_t pos = 0;    // fixed 16.16
+    uint64_t pos = 0;    // fixed 48.16; long effects must not wrap at 65536 samples
     uint32_t step = 0;   // fixed 16.16
     int32_t vol = 0;     // 0-127
     bool active = false;
@@ -66,6 +66,14 @@ static SemaphoreHandle_t mixLock = nullptr;
 static TaskHandle_t mixTask = nullptr;
 static volatile bool mixRun = false;
 static doom_boolean sfxPrefix = true;
+
+// Sequencer controls run on the game core; rendering runs on the audio task.
+// Hold the same mutex before either touches voices or the WAD score pointer.
+class MixerGuard {
+public:
+    MixerGuard() { if (mixLock) xSemaphoreTake(mixLock, portMAX_DELAY); }
+    ~MixerGuard() { if (mixLock) xSemaphoreGive(mixLock); }
+};
 
 // DMX format: u16 format(3), u16 rate, u32 length (includes 16+16
 // bytes of padding), pad[16], samples[length-32] 8-bit unsigned PCM,
@@ -122,6 +130,8 @@ static void MixerTask(void*)
     {
         memset(acc, 0, sizeof(acc));
 
+        xSemaphoreTake(mixLock, portMAX_DELAY);
+
         #ifdef DOOM_MUSIC_SYNTH
         memset(musicScratch, 0, sizeof(musicScratch));
         MusSynth_Render(musicScratch, MIX_FRAMES);
@@ -129,8 +139,6 @@ static void MixerTask(void*)
         for (size_t i = 0; i < MIX_FRAMES; i++)
             acc[i] += (musicScratch[i * 2] + musicScratch[i * 2 + 1]) / 2;
         #endif
-
-        xSemaphoreTake(mixLock, portMAX_DELAY);
 
         for (auto& ch : channels)
         {
@@ -141,7 +149,7 @@ static void MixerTask(void*)
                 uint32_t idx = ch.pos >> 16;
                 if (idx >= ch.length) { ch.active = false; break; }
 
-                int32_t s = ((int32_t)ch.data[idx] - 128) << 8;
+                int32_t s = ((int32_t)ch.data[idx] - 128) * 256;
                 acc[i] += (s * ch.vol) / 127;
 
                 ch.pos += ch.step;
@@ -180,13 +188,25 @@ static doom_boolean DG_SoundInit(doom_boolean use_sfx_prefix)
     mixLock = xSemaphoreCreateMutex();
     if (!mixLock) return false;
 
-    if (!DG_PCM->begin(MIX_RATE))
+    if (!DG_PCM->begin(MIX_RATE)) {
+        vSemaphoreDelete(mixLock);
+        mixLock = nullptr;
         return false;
+    }
 
     mixRun = true;
 
-    return xTaskCreatePinnedToCore(
-        MixerTask, "doom_mix", 4096, NULL, 5, &mixTask, 0) == pdPASS;
+    if (xTaskCreatePinnedToCore(
+        MixerTask, "doom_mix", 6144, NULL, 5, &mixTask, 0) != pdPASS) {
+        mixRun = false;
+        DG_PCM->end();
+        vSemaphoreDelete(mixLock);
+        mixLock = nullptr;
+        Serial.println("AUDIO: mixer task allocation failed");
+        return false;
+    }
+    Serial.println("AUDIO: mixer started, 8 SFX channels, 11025 Hz");
+    return true;
 }
 
 static void DG_SoundShutdown(void)
@@ -257,6 +277,7 @@ static void DG_StopSound(int channel)
 static doom_boolean DG_SoundIsPlaying(int channel)
 {
     if (!mixRun || channel < 0 || channel >= MAX_CHANNELS) return false;
+    MixerGuard guard;
     return channels[channel].active ? true : false;
 }
 
@@ -280,30 +301,32 @@ static snddevice_t sound_devices[] = { SNDDEVICE_SB };
 
 static doom_boolean DG_MusicInit(void) { return true; }
 static void DG_MusicShutdown(void) {}
-static void DG_SetMusicVolume(int volume) { MusSynth_SetVolume(volume); }
-static void DG_PauseMusic(void) { MusSynth_Pause(); }
-static void DG_ResumeMusic(void) { MusSynth_Resume(); }
+static void DG_SetMusicVolume(int volume) { MixerGuard guard; MusSynth_SetVolume(volume); }
+static void DG_PauseMusic(void) { MixerGuard guard; MusSynth_Pause(); }
+static void DG_ResumeMusic(void) { MixerGuard guard; MusSynth_Resume(); }
 
 // S_ChangeMusic caches the lump and hands us the raw MUS data; the
 // pointer stays alive (PU_STATIC) for as long as it's playing, so we
 // don't copy it: the handle IS the same pointer.
 static void* DG_RegisterSong(void* data, int len)
 {
+    MixerGuard guard;
     if (!MusSynth_Register(data, len))
         return NULL;
     return data;
 }
 
-static void DG_UnRegisterSong(void*) { MusSynth_Stop(); }
+static void DG_UnRegisterSong(void*) { MixerGuard guard; MusSynth_Stop(); }
 
 static void DG_PlaySong(void* handle, doom_boolean looping)
 {
+    MixerGuard guard;
     if (!handle) return;
     MusSynth_Play(looping ? true : false);
 }
 
-static void DG_StopSong(void) { MusSynth_Stop(); }
-static doom_boolean DG_MusicIsPlaying(void) { return MusSynth_IsPlaying() ? true : false; }
+static void DG_StopSong(void) { MixerGuard guard; MusSynth_Stop(); }
+static doom_boolean DG_MusicIsPlaying(void) { MixerGuard guard; return MusSynth_IsPlaying() ? true : false; }
 static void DG_PollMusic(void) {}
 
 #else

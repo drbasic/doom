@@ -10,6 +10,12 @@
 #ifndef SPRITE_ALL_STATES_FIXTURE
 state_t states[NUMSTATES];
 #endif
+static int allocations_before_failure = -1;
+static void *allocate_data(size_t size) {
+    if (!allocations_before_failure) return NULL;
+    if (allocations_before_failure > 0) --allocations_before_failure;
+    return malloc(size);
+}
 static unsigned char *source;
 static size_t source_size;
 static uint32_t u32(const unsigned char *p) {
@@ -33,13 +39,31 @@ int main(int argc, char **argv) {
     source = malloc(source_size); assert(source);
     assert(fread(source, 1, source_size, f) == source_size); fclose(f);
     const uint32_t expected = R_SmoothSpriteIndexCRC();
-    sp_io_t io = {NULL, source_size, read_data, inflate_data, crc, malloc, free};
+    sp_io_t io = {NULL, source_size, read_data, inflate_data, crc, allocate_data, free};
     sp_pack_t pack = {0};
+    // Both PSRAM descriptor and index allocation failures must clean up.
+    for (int fail_after = 0; fail_after < 2; ++fail_after) {
+        allocations_before_failure = fail_after;
+        assert(!SP_Open(&pack, &io, expected));
+        assert(!pack.count && !pack.slots && !pack.index);
+    }
+    allocations_before_failure = -1;
     assert(!SP_Open(&pack, &io, expected ^ 1));
     unsigned char saved = source[56]; source[56] ^= 1;
     assert(!SP_Open(&pack, &io, expected)); source[56] = saved;
     assert(SP_Open(&pack, &io, expected));
     const unsigned count = pack.count;
+    // A working set larger than the old 64-entry limit must remain resident.
+    assert(count >= 128);
+    for (unsigned i = 0; i < 128; ++i) {
+        SP_BeginFrame(&pack);
+        assert(SP_Get(&pack, u32(source + 56 + i * 20), 0));
+    }
+    assert(pack.resident == 128 && pack.evictions == 0);
+    const uint32_t warm_misses = pack.misses;
+    for (unsigned i = 0; i < 128; ++i)
+        assert(SP_Get(&pack, u32(source + 56 + i * 20), 15));
+    assert(pack.misses == warm_misses && pack.reloads == 0);
     unsigned tested = 0;
     for (unsigned i = 0; i < count; ++i) {
         SP_BeginFrame(&pack);
@@ -52,6 +76,11 @@ int main(int argc, char **argv) {
             ++tested;
         }
     }
+    assert(pack.evictions > 0 && pack.used <= SP_CACHE_BUDGET);
+    SP_BeginFrame(&pack);
+    const uint32_t reloads = pack.reloads;
+    assert(SP_Get(&pack, u32(source + 56), 0));
+    assert(pack.reloads == reloads + 1);
     assert(!SP_Get(&pack, UINT32_MAX, 0));
     assert(!SP_Get(&pack, u32(source + 56), 16));
     unsigned char invalid_patch[17] = {1,0,1,0,0,0,0,0,12,0,0,0,0,1,0,42,0};
@@ -67,7 +96,8 @@ int main(int argc, char **argv) {
     unsigned char before[8]; memcpy(before, pinned, 8);
     for (unsigned i = 1; i < count; ++i) SP_Get(&pack, u32(source + 56 + i * 20), 0);
     assert(!memcmp(before, pinned, 8)); // No eviction while sorted sprites reference it.
-    assert(pack.failures || count <= SP_CACHE_SLOTS);
+    assert(pack.failures); // All pinned blocks exceed the byte budget.
+    assert(pack.evictions == 0);
     SP_BeginFrame(&pack);
     assert(SP_Get(&pack, u32(source + 56 + (count - 1) * 20), 0));
     SP_Close(&pack);

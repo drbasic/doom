@@ -6,6 +6,10 @@
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
 #include "smooth_sprite_storage.h"
+#ifdef DOOM_BOARD_AUDIO
+#include <DoomSound.h>
+#include "board_audio.h"
+#endif
 #ifdef DOOM_USB_DUALSENSE
 #include "dualsense_usb.h"
 #endif
@@ -141,14 +145,16 @@ int usbWrite(void*, const char* data, int length) {
 }
 
 struct FrameInfo {
-    int tic = 0, episode = 0, map = 0, demo = 0, renderCore = 0;
+    int tic = 0, episode = 0, map = 0, demo = 0, renderCore = 0, kills = 0;
     bool level = false, synchronous = false;
     uint32_t render = 0, copy = 0, wait = 0, smooth = 0, psram = 0;
-    uint32_t cache = 0, misses = 0, failures = 0;
+    uint32_t cache = 0, misses = 0, failures = 0, cacheSlots = 0, cacheCapacity = 0, evictions = 0, reloads = 0;
+    SmoothSpriteStorage::Timings assets;
     static FrameInfo capture() {
         FrameInfo info;
         info.tic = gametic; info.episode = gameepisode; info.map = gamemap;
         info.demo = demoplayback; info.level = gamestate == GS_LEVEL;
+        info.kills = info.level ? players[displayplayer].killcount : 0;
         info.renderCore = xPortGetCoreID();
         info.synchronous = DG_OutputSynchronous();
 #ifdef DOOM_PIPELINE_PROFILE
@@ -156,6 +162,11 @@ struct FrameInfo {
 #endif
         info.smooth = smooth_imp_draw_count;
         info.psram = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+        info.assets = SmoothSpriteStorage::timings();
+        info.cacheSlots = smooth_sprite_pack.resident;
+        info.cacheCapacity = smooth_sprite_pack.count;
+        info.evictions = smooth_sprite_pack.evictions;
+        info.reloads = smooth_sprite_pack.reloads;
         info.cache = smooth_sprite_pack.used / 1024;
         info.misses = smooth_sprite_pack.misses; info.failures = smooth_sprite_pack.failures;
         return info;
@@ -314,14 +325,14 @@ public:
             const uint16_t color = rgb565[i];
             // Restore the overlay area even on unchanged game frames.
 #ifdef DOOM_PORTRAIT_PANELS
-            const bool overlay = wireX >= kWidth - 5 && wireY >=
+            const bool overlay = (wireX < 43 && wireY < 5) || wireX >= kWidth - 5 && wireY >=
 #ifdef DOOM_RENDER_AB
                                  49;
 #else
                                  57;
 #endif
 #else
-            const bool overlay = wireX >= kWidth -
+            const bool overlay = (wireX < 43 && wireY < 5) || wireX >= kWidth -
 #ifdef DOOM_RENDER_AB
                                  15
 #else
@@ -395,6 +406,10 @@ public:
             if (pipelineTotals_.frames && (pipelineTotals_.episode != frameInfo_.episode || pipelineTotals_.map != frameInfo_.map))
                 pipelineTotals_ = {};
             auto& p = pipelineTotals_;
+            if (!p.frames) { p.assetStart = frameInfo_.assets; p.missesStart = frameInfo_.misses; }
+            p.assetEnd = frameInfo_.assets; p.missesEnd = frameInfo_.misses;
+            p.slots = frameInfo_.cacheSlots;
+            p.maxRender = max(p.maxRender, frameInfo_.render);
             ++p.frames; p.episode = frameInfo_.episode; p.map = frameInfo_.map;
             p.render += frameInfo_.render; p.copy += frameInfo_.copy; p.wait += frameInfo_.wait;
             p.reduce += panel->frameTimings.reduceUs; p.pack += panel->frameTimings.packUs;
@@ -434,6 +449,12 @@ public:
                               0u
 #endif
                               );
+                Serial.printf("ASSET: E%dM%d, render_max=%.1f ms, read=%.3f, inflate=%.3f, crc=%.3f ms/frame, loads=%u, slots=%u/%u, used=%u KiB, evictions=%u, reloads=%u\n",
+                              p.episode, p.map, p.maxRender / 1000.0,
+                              (p.assetEnd.readUs - p.assetStart.readUs) / divisor,
+                              (p.assetEnd.inflateUs - p.assetStart.inflateUs) / divisor,
+                              (p.assetEnd.crcUs - p.assetStart.crcUs) / divisor,
+                              p.missesEnd - p.missesStart, p.slots, frameInfo_.cacheCapacity, frameInfo_.cache, frameInfo_.evictions, frameInfo_.reloads);
             }
             pipelineTotals_ = {};
 #endif
@@ -525,6 +546,8 @@ private:
     struct PipelineTotals {
         uint64_t render = 0, copy = 0, wait = 0, reduce = 0, pack = 0, dma = 0, palette = 0, output = 0;
         unsigned frames = 0;
+        uint32_t maxRender = 0, missesStart = 0, missesEnd = 0, slots = 0;
+        SmoothSpriteStorage::Timings assetStart, assetEnd;
         int episode = 0, map = 0;
     } pipelineTotals_;
 #endif
@@ -604,6 +627,12 @@ private:
 #endif
 #endif
         }
+        if (frameInfo_.level) {
+            char kills[12];
+            snprintf(kills, sizeof(kills), "%d", max(0, frameInfo_.kills));
+            for (int i = 0; kills[i]; ++i)
+                drawOverlayGlyph(digits[kills[i] - '0'], i * 4, 255, 0, 0);
+        }
 #ifdef DOOM_RENDER_AB
 #ifdef DOOM_PORTRAIT_PANELS
         constexpr int overlayWidth = 64;
@@ -615,15 +644,16 @@ private:
 #endif
     }
 
-    void drawOverlayGlyph(uint16_t glyph, int left) {
+    void drawOverlayGlyph(uint16_t glyph, int left, uint8_t red = 128,
+                          uint8_t green = 128, uint8_t blue = 128) {
         for (int y = 0; y < 5; ++y)
             for (int x = 0; x < 3; ++x)
                 if (glyph & (1u << (14 - y * 3 - x))) {
 #ifdef DOOM_PORTRAIT_PANELS
                     const int index = mapPortraitPixel(DOOM_CONNECTED_TILE * 64 + left + x, y);
-                    panel->drawPixelRGB888(index % kWidth, index / kWidth, 128, 128, 128);
+                    panel->drawPixelRGB888(index % kWidth, index / kWidth, red, green, blue);
 #else
-                    panel->drawPixelRGB888(left + x, y, 128, 128, 128);
+                    panel->drawPixelRGB888(left + x, y, red, green, blue);
 #endif
                 }
     }
@@ -655,12 +685,19 @@ private:
 };
 
 Hub75Display display;
+#ifdef DOOM_BOARD_AUDIO
+BoardAudio audio;
+#endif
 #ifdef DOOM_USB_DUALSENSE
 DualSenseUsb controller;
 #endif
 }  // namespace
 
 void setup() {
+#ifndef DOOM_BOARD_AUDIO
+    pinMode(11, OUTPUT);
+    digitalWrite(11, LOW); // Keep the speaker amplifier disabled in silent modes.
+#endif
     Serial.begin(115200);
     delay(1500);
     // Route Doom's C stdio to Serial (UART0 in the USB host profile).
@@ -679,6 +716,11 @@ void setup() {
     if (!display.begin()) fail("HUB75 init failed");
 #ifdef DOOM_DUAL_CORE_OUTPUT
     if (!display.prepareOutputTask()) fail("Output task reserve");
+#endif
+#ifdef DOOM_BOARD_AUDIO
+    // Reserve internal DMA buffers before the game fragments the heap.
+    if (audio.begin(11025)) DG_PCM = &audio;
+    else Serial.println("AUDIO: codec init failed, continuing silently");
 #endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
     if (!LittleFS.begin(false, "/littlefs", kMaxDemos + 4)) fail("Upload LittleFS!");
@@ -721,7 +763,9 @@ void setup() {
     static char arg0[] = "doom";
     static char arg1[] = "-iwad";
     static char arg2[] = "/doom1.wad";
+#ifndef DOOM_BOARD_AUDIO
     static char arg3[] = "-nosound";
+#endif
     static char arg4[] = "-mb";
     static char arg5[] = "6";
     static char fullWad[] = "/doom.wad";
@@ -734,8 +778,12 @@ void setup() {
 #else
     args[2] = longDemo ? fullWad : arg2;
 #endif
-    args[3] = arg3; args[4] = arg4; args[5] = arg5;
-    int argc = 6;
+    int argc = 3;
+#ifndef DOOM_BOARD_AUDIO
+    args[argc++] = arg3;
+#endif
+    args[argc++] = arg4;
+    args[argc++] = arg5;
 #ifdef DOOM_USB_DUALSENSE
     static char warp[] = "-warp";
     static char one[] = "1";
