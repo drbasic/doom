@@ -784,6 +784,12 @@ void R_DrawSpanLow (void)
 //  for getting the framebuffer address
 //  of a pixel to draw.
 //
+void R_RebindFrameBuffer(void)
+{
+    for (int i = 0; i < viewheight; ++i)
+        ylookup[i] = I_VideoBuffer + (i + viewwindowy) * SCREENWIDTH;
+}
+
 void
 R_InitBuffer
 ( int		width,

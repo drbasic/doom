@@ -20,6 +20,7 @@
 #ifndef __R_DRAW__
 #define __R_DRAW__
 
+#include "r_defs.h"
 
 
 
@@ -85,6 +86,7 @@ void
 R_InitBuffer
 ( int		width,
   int		height );
+void R_RebindFrameBuffer(void);
 
 
 // Initialize color translation tables,

@@ -32,7 +32,10 @@ void doomgeneric_Create(int argc, char **argv)
 
 	M_FindResponseFile();
 
-	#ifdef ARDUINO
+	#if defined(DOOM_DIRECT_OUTPUT_BUFFER)
+    // I_InitGraphics owns the only render buffer; the display snapshots it.
+    DG_ScreenBuffer = NULL;
+	#elif defined(ARDUINO)
 
 	DG_ScreenBuffer =
 		heap_caps_malloc(

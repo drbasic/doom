@@ -6,6 +6,15 @@
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
 #include "smooth_sprite_storage.h"
+#ifdef DOOM_DUAL_CORE_OUTPUT
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+#include <freertos/task.h>
+#include <freertos/semphr.h>
+#if !defined(DOOM_SUPERSAMPLE2X) || defined(DOOM_RENDER_AB) || defined(DOOM_PORTRAIT_PANELS)
+#error Dual-core output requires fixed supersampling without rotation
+#endif
+#endif
 
 extern "C" {
 #include <doomgeneric.h>
@@ -17,6 +26,7 @@ extern "C" {
 #include <r_state.h>
 #include <palette_esp32.h>
 #include <r_smooth_imp.h>
+#include <i_video.h>
 extern doom_boolean advancedemo;
 extern int demosequence;
 }
@@ -80,6 +90,7 @@ char demoPaths[kMaxDemos][14];
 char demoNames[kMaxDemos][9];
 const char* playlistNames[kMaxDemos];
 unsigned demoCount = 0;
+unsigned demoStart = 0;
 
 [[noreturn]] void fail(const char* message);
 
@@ -122,6 +133,28 @@ int usbWrite(void*, const char* data, int length) {
     }
     while (true) delay(1000);
 }
+
+struct FrameInfo {
+    int tic = 0, episode = 0, map = 0, demo = 0, renderCore = 0;
+    bool level = false, synchronous = false;
+    uint32_t render = 0, copy = 0, wait = 0, smooth = 0, psram = 0;
+    uint32_t cache = 0, misses = 0, failures = 0;
+    static FrameInfo capture() {
+        FrameInfo info;
+        info.tic = gametic; info.episode = gameepisode; info.map = gamemap;
+        info.demo = demoplayback; info.level = gamestate == GS_LEVEL;
+        info.renderCore = xPortGetCoreID();
+        info.synchronous = DG_OutputSynchronous();
+#ifdef DOOM_PIPELINE_PROFILE
+        info.render = info.level ? R_LastRenderTimeUs : 0;
+#endif
+        info.smooth = smooth_imp_draw_count;
+        info.psram = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+        info.cache = smooth_sprite_pack.used / 1024;
+        info.misses = smooth_sprite_pack.misses; info.failures = smooth_sprite_pack.failures;
+        return info;
+    }
+};
 
 class Hub75Display final : public IDoomDisplay {
 public:
@@ -191,9 +224,76 @@ public:
     }
 
     void beginFrame() override {
+        frameInfo_ = FrameInfo::capture();
         frameStartUs_ = micros();
         frameChanged_ = false;
     }
+
+#ifdef DOOM_DUAL_CORE_OUTPUT
+    bool prepareOutputTask() {
+        freeFrames_ = xQueueCreate(1, sizeof(FrameSlot*));
+        readyFrames_ = xQueueCreate(1, sizeof(FrameSlot*));
+        synchronousDone_ = xSemaphoreCreateBinary();
+        if (!freeFrames_ || !readyFrames_ || !synchronousDone_) return false;
+        frameSlots_[1].pixels = static_cast<uint8_t*>(heap_caps_malloc(
+            DOOMGENERIC_RESX * DOOMGENERIC_RESY, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+        if (!frameSlots_[1].pixels) return false;
+        FrameSlot* available = &frameSlots_[1];
+        xQueueSend(freeFrames_, &available, 0);
+        const int renderCore = xPortGetCoreID(), outputCore = 1 - renderCore;
+        Serial.printf("Pipeline reserve: render core=%d, output core=%d, 2 render buffers x %u bytes, no frame copy, shared palette ID\n",
+                      renderCore, outputCore, DOOMGENERIC_RESX * DOOMGENERIC_RESY);
+        Serial.printf("Before output task: internal=%u, largest=%u\n",
+                      heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                      heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+        if (xTaskCreatePinnedToCore(outputTask, "matrix-output", 10240, this, 1,
+                                   &outputTask_, outputCore) != pdPASS) return false;
+        return true;
+    }
+
+    void activateOutputTask() {
+        frameSlots_[0].pixels = I_VideoBuffer;
+        renderingSlot_ = &frameSlots_[0];
+        pipelineActive_ = true;
+        Serial.println("Pipeline active: render core=1, output core=0, buffer ownership swapping");
+    }
+
+    bool queueSupersampledFrame(const uint8_t* source, int width, int height,
+                                const uint32_t* palette) override {
+        if (!pipelineActive_) return false; // Startup frames still use the synchronous path.
+        if (width != DOOMGENERIC_RESX || height != DOOMGENERIC_RESY) fail("Pipeline size");
+        FrameSlot* slot = renderingSlot_;
+        if (source != slot->pixels) fail("Render buffer bind");
+        slot->info = FrameInfo::capture();
+        slot->info.wait = previousWaitUs_;
+        const unsigned sequence = submittedFrames_++;
+        slot->verify = sequence < 8 || sequence % 120 == 0;
+        if (slot->verify) slot->crc = payloadCRC(source, palette);
+        slot->paletteIndex = DG_PaletteIndex();
+        lastSubmittedBuffer_ = slot->pixels;
+        // Ownership crosses the queue. Rendering may resume only in a free
+        // buffer, after rebinding both the 2D target and renderer row pointers.
+        const uint32_t waiting = micros();
+        xQueueSend(readyFrames_, &slot, portMAX_DELAY);
+        if (slot->info.synchronous) {
+            // Wipes update one image incrementally and retain a pointer to it.
+            // Return the same buffer only after the output task finishes.
+            xSemaphoreTake(synchronousDone_, portMAX_DELAY);
+        } else {
+            xQueueReceive(freeFrames_, &renderingSlot_, portMAX_DELAY);
+            I_SetRenderBuffer(renderingSlot_->pixels);
+        }
+        previousWaitUs_ = micros() - waiting;
+        return true;
+    }
+
+    void restoreFrameForWipe(uint8_t* destination) override {
+        // Transition-only copy. Both CPU accesses to the previous buffer are
+        // reads; the producer owns the destination and no other renderer runs.
+        if (lastSubmittedBuffer_ && destination != lastSubmittedBuffer_)
+            memcpy(destination, lastSubmittedBuffer_, DOOMGENERIC_RESX * DOOMGENERIC_RESY);
+    }
+#endif
 
     void writeRow(int x, int y, const uint16_t* rgb565, int count) override {
         for (int i = 0; i < count; ++i) {
@@ -281,9 +381,21 @@ public:
         frameValid_ = true;
         ++frames_;
         if (frameChanged_) ++uniqueFrames_;
-        if (lastFrameTic_ >= 0 && gametic > lastFrameTic_)
-            logicTics_ += gametic - lastFrameTic_;
-        lastFrameTic_ = gametic;
+        if (lastFrameTic_ >= 0 && frameInfo_.tic > lastFrameTic_)
+            logicTics_ += frameInfo_.tic - lastFrameTic_;
+        lastFrameTic_ = frameInfo_.tic;
+#ifdef DOOM_PIPELINE_PROFILE
+        if (frameInfo_.level && !frameInfo_.synchronous) {
+            if (pipelineTotals_.frames && (pipelineTotals_.episode != frameInfo_.episode || pipelineTotals_.map != frameInfo_.map))
+                pipelineTotals_ = {};
+            auto& p = pipelineTotals_;
+            ++p.frames; p.episode = frameInfo_.episode; p.map = frameInfo_.map;
+            p.render += frameInfo_.render; p.copy += frameInfo_.copy; p.wait += frameInfo_.wait;
+            p.reduce += panel->frameTimings.reduceUs; p.pack += panel->frameTimings.packUs;
+            p.dma += panel->frameTimings.dmaUs; p.palette += panel->frameTimings.paletteUs;
+            p.output += micros() - frameStartUs_;
+        }
+#endif
         const uint32_t now = millis();
         if (now - lastReport_ >= 5000) {
             Serial.printf("DOOM: %.1f FPS, unique=%.1f FPS, logic=%.1f TPS, demo=%d, gametic=%d, output=%.2f ms, "
@@ -291,12 +403,34 @@ public:
                           frames_ * 1000.0f / (now - lastReport_),
                           uniqueFrames_ * 1000.0f / (now - lastReport_),
                           logicTics_ * 1000.0f / (now - lastReport_),
-                          static_cast<int>(demoplayback), gametic,
+                          frameInfo_.demo, frameInfo_.tic,
                           outputTimeUs_ / (frames_ * 1000.0f),
                           updatedPixels_ * 100.0f / (frames_ * kWidth * kHeight),
-                          smooth_imp_draw_count,
-                          heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-                          smooth_sprite_pack.used / 1024, smooth_sprite_pack.misses, smooth_sprite_pack.failures);
+                          frameInfo_.smooth, frameInfo_.psram,
+                          frameInfo_.cache, frameInfo_.misses, frameInfo_.failures);
+#ifdef DOOM_PIPELINE_PROFILE
+            const auto& p = pipelineTotals_;
+            if (p.frames) {
+                const double divisor = p.frames * 1000.0;
+                Serial.printf("PIPE: mode=%s, render_core=%d, output_core=%d, E%dM%d, n=%u, "
+                              "render=%.3f, copy=%.3f, wait=%.3f, reduce=%.3f, pack=%.3f, dma=%.3f, palette=%.3f, output=%.3f ms, verified=%u\n",
+#ifdef DOOM_DUAL_CORE_OUTPUT
+                              pipelineActive_ ? "dual" : "startup",
+#else
+                              "single",
+#endif
+                              frameInfo_.renderCore, xPortGetCoreID(), p.episode, p.map, p.frames,
+                              p.render/divisor, p.copy/divisor, p.wait/divisor, p.reduce/divisor,
+                              p.pack/divisor, p.dma/divisor, p.palette/divisor, p.output/divisor,
+#ifdef DOOM_DUAL_CORE_OUTPUT
+                              verifiedFrames_
+#else
+                              0u
+#endif
+                              );
+            }
+            pipelineTotals_ = {};
+#endif
             frames_ = 0;
             uniqueFrames_ = 0;
             logicTics_ = 0;
@@ -380,6 +514,56 @@ public:
     }
 
 private:
+    FrameInfo frameInfo_;
+#ifdef DOOM_PIPELINE_PROFILE
+    struct PipelineTotals {
+        uint64_t render = 0, copy = 0, wait = 0, reduce = 0, pack = 0, dma = 0, palette = 0, output = 0;
+        unsigned frames = 0;
+        int episode = 0, map = 0;
+    } pipelineTotals_;
+#endif
+#ifdef DOOM_DUAL_CORE_OUTPUT
+    struct FrameSlot {
+        uint8_t* pixels = nullptr;
+        uint32_t paletteIndex = 0, crc = 0;
+        FrameInfo info;
+        bool verify = false;
+    } frameSlots_[2];
+    QueueHandle_t freeFrames_ = nullptr, readyFrames_ = nullptr;
+    SemaphoreHandle_t synchronousDone_ = nullptr;
+    FrameSlot* renderingSlot_ = nullptr;
+    const uint8_t* lastSubmittedBuffer_ = nullptr;
+    uint32_t previousWaitUs_ = 0;
+    TaskHandle_t outputTask_ = nullptr;
+    bool pipelineActive_ = false;
+    uint32_t submittedFrames_ = 0, verifiedFrames_ = 0;
+    static uint32_t payloadCRC(const uint8_t* source, const uint32_t* palette) {
+        uint32_t crc = mz_crc32(0, source, DOOMGENERIC_RESX * DOOMGENERIC_RESY);
+        return mz_crc32(crc, reinterpret_cast<const uint8_t*>(palette), 256 * sizeof(uint32_t));
+    }
+    static void outputTask(void* context) {
+        auto& display = *static_cast<Hub75Display*>(context);
+        while (true) {
+            FrameSlot* slot = nullptr;
+            xQueueReceive(display.readyFrames_, &slot, portMAX_DELAY);
+            const uint32_t* palette = DG_PaletteRGB(slot->paletteIndex);
+            if (!palette) fail("Palette index");
+            if (slot->verify && payloadCRC(slot->pixels, palette) != slot->crc) fail("Frame CRC before");
+            display.frameInfo_ = slot->info;
+            display.frameStartUs_ = micros();
+            display.frameChanged_ = false;
+            if (!display.writeSupersampledFrame(slot->pixels, DOOMGENERIC_RESX, DOOMGENERIC_RESY, palette))
+                fail("Pipeline output");
+            if (slot->verify) {
+                if (payloadCRC(slot->pixels, palette) != slot->crc) fail("Frame CRC after");
+                ++display.verifiedFrames_;
+            }
+            display.endFrame();
+            if (slot->info.synchronous) xSemaphoreGive(display.synchronousDone_);
+            else xQueueSend(display.freeFrames_, &slot, portMAX_DELAY);
+        }
+    }
+#endif
     void drawFps() {
         // Physical panel pixels: keep this legible after 2x downsampling.
         static constexpr uint16_t digits[] = {
@@ -406,7 +590,12 @@ private:
 #ifdef DOOM_PORTRAIT_PANELS
             drawOverlayGlyph(glyph, 57 + column * 4);
 #else
-            drawOverlayGlyph(glyph, kWidth - 7 + column * 4);
+            drawOverlayGlyph(glyph,
+#ifdef DOOM_STACKED_PANELS
+                             kPanelWidth - 7 + column * 4);
+#else
+                             kWidth - 7 + column * 4);
+#endif
 #endif
         }
 #ifdef DOOM_RENDER_AB
@@ -479,10 +668,19 @@ void setup() {
         fail("PSRAM missing");
     }
     if (!display.begin()) fail("HUB75 init failed");
+#ifdef DOOM_DUAL_CORE_OUTPUT
+    if (!display.prepareOutputTask()) fail("Output task reserve");
+#endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
     if (!LittleFS.begin(false, "/littlefs", kMaxDemos + 4)) fail("Upload LittleFS!");
     if (LittleFS.exists("/doom.wad")) loadPlaylist();
     const bool longDemo = LittleFS.exists("/doom.wad") && demoCount > 0;
+    if (longDemo) {
+#if !defined(DOOM_VERIFY_DEMO) && !defined(DOOM_BENCH_FIXED_DEMO)
+        demoStart = esp_random() % demoCount;
+#endif
+        for (unsigned i = 0; i < demoCount; ++i) playlistNames[i] = demoNames[(demoStart + i) % demoCount];
+    }
     if (!longDemo && !LittleFS.exists("/doom1.wad")) fail("Missing doom1.wad");
     if (longDemo) {
         File iwad = LittleFS.open("/doom.wad");
@@ -511,16 +709,17 @@ void setup() {
     static char playDemo[] = "-playdemo";
     static char fileOption[] = "-file";
     static char* args[9 + kMaxDemos];
-    args[0] = arg0; args[1] = arg1; args[2] = longDemo ? fullWad : arg2;
+    args[0] = arg0; args[1] = arg1;
+    args[2] = longDemo ? fullWad : arg2;
     args[3] = arg3; args[4] = arg4; args[5] = arg5;
     int argc = 6;
     if (longDemo) {
         if (demoCount > 1) {
             args[argc++] = fileOption;
-            for (unsigned i = 1; i < demoCount; ++i) args[argc++] = demoPaths[i];
+            for (unsigned i = 0; i < demoCount; ++i) if (i != demoStart) args[argc++] = demoPaths[i];
         }
         args[argc++] = playDemo;
-        args[argc++] = demoPaths[0];
+        args[argc++] = demoPaths[demoStart];
     }
     doomgeneric_Create(argc, args);
     display.promoteFrameCache();
@@ -533,7 +732,7 @@ void setup() {
         singledemo = false;
         D_SetDemoPlaylist(playlistNames, demoCount);
         Serial.printf("Playing playlist: %u demos in a loop, first=%s\n",
-                      demoCount, demoNames[0]);
+                      demoCount, demoNames[demoStart]);
     } else {
         demosequence = 1;
         static char demoName[] = "demo1";
@@ -541,6 +740,9 @@ void setup() {
         Serial.println("Playing built-in DEMO1 attract sequence");
     }
     Serial.println("Interpolation on, target 60 FPS / 35 TPS");
+#ifdef DOOM_DUAL_CORE_OUTPUT
+    display.activateOutputTask();
+#endif
 #ifdef DOOM_RENDER_AB
     display.setSupersampling(true);
 #endif

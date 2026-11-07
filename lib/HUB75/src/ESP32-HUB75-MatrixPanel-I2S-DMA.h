@@ -514,7 +514,7 @@ public:
                         const uint16_t* yMap, uint16_t* previous, bool previousValid,
                         uint32_t& changedPixels);
   bool verifyIndexedFrame();
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
   struct FrameTimings {
     uint32_t paletteUs = 0, sampleUs = 0, reduceUs = 0, packUs = 0, dmaUs = 0;
   } frameTimings;

@@ -39,7 +39,7 @@ extern int		viewwindowy;
 void R_SetRenderDivisor(int divisor);
 int R_RenderDivisor(void);
 #endif
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
 extern unsigned int R_LastRenderTimeUs;
 #endif
 

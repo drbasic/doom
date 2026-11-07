@@ -202,10 +202,20 @@ void D_Display (void)
     // save the current screen if about to wipe
     if (gamestate != wipegamestate){
 		wipe = true;
+#ifdef DOOM_DUAL_CORE_OUTPUT
+        // The next render buffer can contain an older frame. Preserve the
+        // latest completed render only for the transition's start snapshot.
+        DG_PrepareWipeFrame();
+#endif
     
 		wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
     } else
     	wipe = false;
+
+#if defined(DOOM_DUAL_CORE_OUTPUT) || defined(DOOM_PIPELINE_PROFILE)
+    DG_SetOutputSynchronous(wipe || gamestate != GS_LEVEL || automapactive
+                           || menuactive || inhelpscreens || viewwidth != SCREENWIDTH || viewheight != SCREENHEIGHT);
+#endif
 
 #ifndef DOOM_NATIVE_PANEL
     if (gamestate == GS_LEVEL && gametic)
@@ -254,7 +264,6 @@ void D_Display (void)
     if (gamestate != oldgamestate && gamestate != GS_LEVEL)
     	I_SetPalette (W_CacheLumpName (DEH_String("PLAYPAL"),PU_CACHE));
     
-    DG_PaletteLoad(W_CacheLumpName(DEH_String("PLAYPAL"), PU_STATIC));
     // see if the border needs to be initially drawn
 #ifndef DOOM_RENDER_AB
     if (gamestate == GS_LEVEL && oldgamestate != GS_LEVEL)

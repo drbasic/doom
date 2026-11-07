@@ -24,7 +24,7 @@
 
 #include <stdlib.h>
 #include <math.h>
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
 #include <esp_timer.h>
 unsigned int R_LastRenderTimeUs;
 #endif
@@ -898,7 +898,7 @@ void R_SetupFrame (player_t* player)
 //
 void R_RenderPlayerView (player_t* player)
 {	
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     const unsigned int render_started = (unsigned int)esp_timer_get_time();
 #endif
     R_SetupFrame (player);
@@ -927,7 +927,7 @@ void R_RenderPlayerView (player_t* player)
 
     // Check for new console commands.
     NetUpdate ();				
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     R_LastRenderTimeUs = (unsigned int)esp_timer_get_time() - render_started;
 #endif
 }

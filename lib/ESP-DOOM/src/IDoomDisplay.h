@@ -29,6 +29,11 @@ public:
                                     const uint16_t*, const uint16_t*) { return false; }
     virtual bool writeSupersampledFrame(const uint8_t*, int, int, const uint32_t*)
         { return false; }
+    // On success owns a snapshot of pixels + palette; caller may render again.
+    // Must run before beginFrame: the output task owns all display state.
+    virtual bool queueSupersampledFrame(const uint8_t*, int, int, const uint32_t*)
+        { return false; }
+    virtual void restoreFrameForWipe(uint8_t*) {}
 
     // Draw 'count' pixels (already palette-converted to RGB565 by the
     // glue) starting at panel-absolute column 'x', on panel-absolute

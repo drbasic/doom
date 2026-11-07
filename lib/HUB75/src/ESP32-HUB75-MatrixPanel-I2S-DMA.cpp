@@ -1007,7 +1007,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     const int width = PIXELS_PER_ROW;
     const int rows = ROWS_PER_FRAME;
     const int depth = m_cfg.getPixelColorDepthBits();
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings = {};
     uint32_t profileStarted = micros();
 #endif
@@ -1029,14 +1029,14 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
         indexedPaletteValid_ = true;
     }
 
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings.paletteUs = micros() - profileStarted;
 #endif
     uint8_t upperIndex[512], lowerIndex[512];
     changedPixels = 0;
     for (int y = 0; y < rows; ++y)
     {
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         profileStarted = micros();
 #endif
         const uint8_t* upper = source + yMap[y] * sourceWidth;
@@ -1060,7 +1060,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                 if (previous) previousLower[x] = bottomColor;
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.packUs += micros() - profileStarted;
         profileStarted = micros();
 #endif
@@ -1092,7 +1092,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                     | colors[upperIndex[x]] | (colors[lowerIndex[x]] << 3);
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.dmaUs += micros() - profileStarted;
 #endif
     }
@@ -1162,7 +1162,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedF
     if (!initialized || !source || !palette || (scale != 1 && scale != 2) ||
         width != 256 || m_cfg.mx_height != 64 || m_cfg.getPixelColorDepthBits() != 8 ||
         sourcePitch < 128 * scale || sourceHeight < 128 * scale || getRotation() != 0) return false;
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings = {};
     uint32_t profileStarted = micros();
 #endif
@@ -1178,14 +1178,14 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedF
         memcpy(stackedPalette_, palette, sizeof(stackedPalette_));
         stackedPaletteValid_ = true;
     }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings.paletteUs = micros() - profileStarted;
 #endif
     uint32_t upperColors[256], lowerColors[256];
     uint32_t topLow[256], topHigh[256], bottomLow[256], bottomHigh[256];
     changedPixels = 0;
     for (int y = 0; y < rows; ++y) {
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         profileStarted = micros();
 #endif
         for (int tile = 0; tile < 2; ++tile) {
@@ -1206,7 +1206,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedF
                 }
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         if (scale == 2) frameTimings.reduceUs += micros() - profileStarted;
         else frameTimings.sampleUs += micros() - profileStarted;
         profileStarted = micros();
@@ -1226,7 +1226,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedF
                 if (previous) previous[down] = lower;
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.packUs += micros() - profileStarted;
         profileStarted = micros();
 #endif
@@ -1244,7 +1244,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawStackedF
                 words[x / 2] = (words[x / 2] & keep) | first | (second << 16);
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.dmaUs += micros() - profileStarted;
 #endif
     }
@@ -1312,7 +1312,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
     const int width = PIXELS_PER_ROW, rows = ROWS_PER_FRAME;
     if (!initialized || sourceWidth != width * 2 || sourceHeight != rows * 4
         || width > 256 || m_cfg.getPixelColorDepthBits() != 8 || getRotation() != 0) return false;
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings = {};
     uint32_t profileStarted = micros();
 #endif
@@ -1330,7 +1330,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
         memcpy(supersamplePalette_, palette, sizeof(supersamplePalette_));
         supersamplePaletteValid_ = true;
     }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings.paletteUs = micros() - profileStarted;
     uint32_t averagedUpper[256], averagedLower[256];
 #endif
@@ -1339,7 +1339,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
     for (int y = 0; y < rows; ++y) {
         const uint8_t* top = source + y * 2 * sourceWidth;
         const uint8_t* bottom = source + (y + rows) * 2 * sourceWidth;
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         profileStarted = micros();
         for (int x = 0; x < width; ++x) {
             const int sx = x * 2;
@@ -1352,7 +1352,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
         profileStarted = micros();
 #endif
         for (int x = 0; x < width; ++x) {
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
             const uint32_t upper = averagedUpper[x], lower = averagedLower[x];
 #else
             const int sx = x * 2;
@@ -1375,7 +1375,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
                 if (previous) previous[down] = lower;
             }
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.packUs += micros() - profileStarted;
         profileStarted = micros();
 #endif
@@ -1400,7 +1400,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
                 destination[x] = (destination[x] & BITMASK_RGB12_CLEAR)
                     | ((upper[x] >> shift) & 7) | (((lower[x] >> shift) & 7) << 3);
         }
-#ifdef DOOM_RENDER_PROFILE
+#if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.dmaUs += micros() - profileStarted;
 #endif
     }

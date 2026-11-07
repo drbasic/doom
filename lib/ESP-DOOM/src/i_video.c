@@ -32,6 +32,11 @@ rcsid[] = "$Id: i_x.c,v 1.6 1997/02/03 22:45:10 b1 Exp $";
 #include "d_main.h"
 #include "i_video.h"
 #include "i_system.h"
+#include "w_wad.h"
+#include "deh_str.h"
+#include "palette_esp32.h"
+#include "r_defs.h"
+#include "r_draw.h"
 #include "z_zone.h"
 
 #include "tables.h"
@@ -95,6 +100,7 @@ void I_GetEvent(void);
 // The screen buffer; this is modified to draw things to the screen
 
 byte *I_VideoBuffer = NULL;
+static byte *videoAllocation;
 
 // If true, game is running as a screensaver
 
@@ -288,6 +294,10 @@ void I_InitGraphics (void)
 
     /* Allocate screen to draw to */
 	I_VideoBuffer = (byte*)Z_Malloc (SCREENWIDTH * SCREENHEIGHT, PU_STATIC, NULL);  // For DOOM to draw on
+    videoAllocation = I_VideoBuffer;
+    const int playpal = W_GetNumForName(DEH_String("PLAYPAL"));
+    if (!DG_PaletteInit(W_CacheLumpNum(playpal, PU_STATIC), W_LumpLength(playpal) / 768))
+        I_Error("Cannot initialize RGB palettes");
 
 	screenvisible = true;
 
@@ -297,7 +307,15 @@ void I_InitGraphics (void)
 
 void I_ShutdownGraphics (void)
 {
-	Z_Free (I_VideoBuffer);
+	Z_Free (videoAllocation);
+    videoAllocation = I_VideoBuffer = NULL;
+}
+
+void I_SetRenderBuffer(byte *buffer)
+{
+    I_VideoBuffer = buffer;
+    V_RestoreBuffer();
+    R_RebindFrameBuffer();
 }
 
 void I_StartFrame (void)
@@ -320,6 +338,9 @@ void I_UpdateNoBlit (void)
 
 void I_FinishUpdate (void)
 {
+#ifdef DOOM_DIRECT_OUTPUT_BUFFER
+    DG_DrawFrame();
+#else
     int y;
     int x_offset, y_offset, x_offset_end;
     unsigned char *line_in, *line_out;
@@ -360,6 +381,7 @@ void I_FinishUpdate (void)
     }
 
 	DG_DrawFrame();
+#endif
 }
 
 //
@@ -380,6 +402,7 @@ void I_ReadScreen (byte* scr)
 
 void I_SetPalette (byte* palette)
 {
+    DG_PaletteLoad(palette);
 	int i;
 	//col_t* c;
 

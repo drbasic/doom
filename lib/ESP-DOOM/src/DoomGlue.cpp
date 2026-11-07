@@ -7,6 +7,7 @@ extern "C"
 #include <doomgeneric.h>
 #include <doomkeys.h>
 #include <palette_esp32.h>
+#include <i_video.h>
 }
 
 // hw_conf.h lives in the sketch, not the library, but the sketch folder
@@ -227,6 +228,13 @@ void DG_Init()
 {
 }
 
+static bool outputSynchronous;
+void DG_SetOutputSynchronous(int enabled) { outputSynchronous = enabled != 0; }
+int DG_OutputSynchronous(void) { return outputSynchronous; }
+void DG_PrepareWipeFrame(void) {
+    if (DG_Display) DG_Display->restoreFrameForWipe(I_VideoBuffer);
+}
+
 void DG_DrawFrame()
 {
     if (!DG_Display) return;
@@ -236,14 +244,19 @@ void DG_DrawFrame()
 
     static uint16_t row[kOutW];
 
-    DG_Display->beginFrame();
-
+#ifdef DOOM_DIRECT_OUTPUT_BUFFER
+    const uint8_t* src = I_VideoBuffer;
+#else
     const uint8_t* src = (const uint8_t*)DG_ScreenBuffer;
+#endif
 #ifdef DOOM_SUPERSAMPLE2X
     static_assert(DOOMGENERIC_RESX == kPanelW * 2 && DOOMGENERIC_RESY == kPanelH * 2,
                   "Supersampling requires twice the panel width and height");
-    static uint32_t palette888[256];
-    for (int i = 0; i < 256; ++i) palette888[i] = DG_PaletteColor888(i);
+    const uint32_t* palette888 = DG_PaletteRGB(DG_PaletteIndex());
+    if (DG_Display->queueSupersampledFrame(src, DOOMGENERIC_RESX, DOOMGENERIC_RESY, palette888)) return;
+#endif
+    DG_Display->beginFrame();
+#ifdef DOOM_SUPERSAMPLE2X
     if (DG_Display->writeSupersampledFrame(src, DOOMGENERIC_RESX, DOOMGENERIC_RESY, palette888))
     {
         DG_Display->endFrame();
