@@ -899,6 +899,8 @@ public:
    */
   int calculated_refresh_rate = 0;
 
+  int getLsbMsbTransitionBit() const { return lsbMsbTransitionBit; }
+
 protected:
   Bus_Parallel16 dma_bus;
 

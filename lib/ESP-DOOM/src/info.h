@@ -1153,7 +1153,11 @@ typedef struct
     int misc2;
 } state_t;
 
-extern state_t	states[NUMSTATES];
+#ifdef DOOM_PSRAM_TABLES
+extern state_t *states;
+#else
+extern state_t states[NUMSTATES];
+#endif
 extern char *sprnames[];
 
 typedef enum {
@@ -1326,6 +1330,10 @@ typedef struct
 
 } mobjinfo_t;
 
+#ifdef DOOM_PSRAM_TABLES
+extern mobjinfo_t *mobjinfo;
+#else
 extern mobjinfo_t mobjinfo[NUMMOBJTYPES];
+#endif
 
 #endif

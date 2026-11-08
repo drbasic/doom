@@ -105,7 +105,11 @@ extern player_t*	viewplayer;
 // ?
 extern angle_t		clipangle;
 
-extern int		viewangletox[FINEANGLES/2];
+#ifdef DOOM_PSRAM_TABLES
+extern int *viewangletox;
+#else
+extern int viewangletox[FINEANGLES/2];
+#endif
 extern angle_t		xtoviewangle[SCREENWIDTH+1];
 //extern fixed_t		finetangent[FINEANGLES/2];
 

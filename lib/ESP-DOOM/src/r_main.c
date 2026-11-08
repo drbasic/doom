@@ -95,7 +95,17 @@ angle_t			clipangle;
 // maps the visible view angles to screen X coordinates,
 // flattening the arc to a flat projection plane.
 // There will be many angles mapped to the same X. 
-int			viewangletox[FINEANGLES/2];
+#ifdef DOOM_PSRAM_TABLES
+#include <esp_heap_caps.h>
+int *viewangletox;
+int R_ReserveExternalAngles(void)
+{
+    if (!viewangletox) viewangletox = heap_caps_calloc(FINEANGLES / 2, sizeof(*viewangletox), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    return viewangletox != NULL;
+}
+#else
+int viewangletox[FINEANGLES/2];
+#endif
 
 // The xtoviewangleangle[] table maps a screen pixel
 // to the lowest viewangle that maps back to x ranges

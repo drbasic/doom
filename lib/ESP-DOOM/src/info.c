@@ -20,6 +20,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef DOOM_PSRAM_TABLES
+#include <string.h>
+#include <esp_heap_caps.h>
+#endif
 
 // Data.
 #include "sounds.h"
@@ -124,7 +128,12 @@ void A_SpawnFly();
 void A_BrainExplode();
 
 
-state_t	states[NUMSTATES] = {
+#ifdef DOOM_PSRAM_TABLES
+state_t *states;
+static const state_t initial_states[NUMSTATES] = {
+#else
+state_t states[NUMSTATES] = {
+#endif
     {SPR_TROO,0,-1,{NULL},S_NULL,0,0},	// S_NULL
     {SPR_SHTG,4,0,{A_Light0},S_NULL,0,0},	// S_LIGHTDONE
     {SPR_PUNG,0,1,{A_WeaponReady},S_PUNCH,0,0},	// S_PUNCH
@@ -1095,7 +1104,12 @@ state_t	states[NUMSTATES] = {
 };
 
 
+#ifdef DOOM_PSRAM_TABLES
+mobjinfo_t *mobjinfo;
+static const mobjinfo_t initial_mobjinfo[NUMMOBJTYPES] = {
+#else
 mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
+#endif
 
     {		// MT_PLAYER
 	-1,		// doomednum
@@ -4660,3 +4674,17 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
     }
 };
 
+
+#ifdef DOOM_PSRAM_TABLES
+// Keep mutable copies: nightmare/fast mode changes states and projectile speeds.
+int P_ReserveExternalInfo(void)
+{
+    if (states && mobjinfo) return 1;
+    states = heap_caps_malloc(sizeof(initial_states), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    mobjinfo = heap_caps_malloc(sizeof(initial_mobjinfo), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!states || !mobjinfo) { free(states); free(mobjinfo); states = NULL; mobjinfo = NULL; return 0; }
+    memcpy(states, initial_states, sizeof(initial_states));
+    memcpy(mobjinfo, initial_mobjinfo, sizeof(initial_mobjinfo));
+    return 1;
+}
+#endif

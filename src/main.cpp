@@ -36,6 +36,9 @@
 
 extern "C" {
 #include <doomgeneric.h>
+#ifdef DOOM_PSRAM_TABLES
+#include <doom_psram_tables.h>
+#endif
 #include <doomstat.h>
 #include <g_game.h>
 #include <d_main.h>
@@ -207,7 +210,9 @@ public:
         config.clkphase = false;
         config.driver = HUB75_I2S_CFG::SHIFTREG;
         config.double_buff = false;
-#if defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3
+#ifdef DOOM_DMA_COLOR_BITS
+        config.setPixelColorDepthBits(DOOM_DMA_COLOR_BITS);
+#elif defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3
         config.setPixelColorDepthBits(6);
 #endif
         Serial.printf("Before HUB75: internal free=%u, DMA free=%u, largest=%u\n",
@@ -225,6 +230,11 @@ public:
         Serial.printf("HUB75: %d panels, wire=%dx%d, depth=%u, refresh=%d Hz\n",
                       kChainLength, kWidth, kHeight, config.getPixelColorDepthBits(),
                       panel->calculated_refresh_rate);
+#ifdef DOOM_PSRAM_TABLES
+        Serial.printf("HUB75 DMA: %u bytes in internal RAM, BCM transition=%d\n",
+                      unsigned(kWidth * kHeight / 2 * config.getPixelColorDepthBits() * sizeof(uint16_t)),
+                      panel->getLsbMsbTransitionBit());
+#endif
 #ifdef DOOM_PORTRAIT_PANELS
         wireFrame_ = static_cast<uint8_t*>(heap_caps_malloc(
 #ifdef DOOM_RENDER_AB
@@ -861,6 +871,10 @@ void setup() {
     if (!psramFound() || ESP.getFreePsram() < 7 * 1024 * 1024) {
         fail("PSRAM missing");
     }
+#ifdef DOOM_PSRAM_TABLES
+    if (!D_ReserveExternalTables()) fail("PSRAM game tables");
+    Serial.println("PSRAM tables: states, objects, tic history, projection reserved before HUB75");
+#endif
     if (!display.begin()) fail("HUB75 init failed");
 #ifdef DOOM_DUAL_CORE_OUTPUT
     if (!display.prepareOutputTask()) fail("Output task reserve");

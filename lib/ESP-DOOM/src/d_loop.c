@@ -58,7 +58,17 @@ typedef struct
 // from all players.
 //
 
+#ifdef DOOM_PSRAM_TABLES
+#include <esp_heap_caps.h>
+static ticcmd_set_t *ticdata;
+int D_ReserveExternalTics(void)
+{
+    if (!ticdata) ticdata = heap_caps_calloc(BACKUPTICS, sizeof(*ticdata), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    return ticdata != NULL;
+}
+#else
 static ticcmd_set_t ticdata[BACKUPTICS];
+#endif
 
 // The index of the next tic to be made (with a call to BuildTiccmd).
 
