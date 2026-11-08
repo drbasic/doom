@@ -71,6 +71,9 @@
 
 
 #include "g_game.h"
+#ifdef DOOM_UART_DUALSENSE
+#include "doomgeneric.h"
+#endif
 
 
 #define SAVEGAMESIZE	0x2c000
@@ -393,6 +396,11 @@ void G_BuildTiccmd (ticcmd_t* cmd, int maketic)
 	    cmd->angleturn += angleturn[tspeed]; 
     } 
  
+#ifdef DOOM_UART_DUALSENSE
+    // The analog camera is independent of run speed and the keyboard's slow-turn stage.
+    cmd->angleturn -= DG_GetAnalogTurn() * angleturn[1] / 32767;
+#endif
+
     if (gamekeydown[key_up]) 
     {
 	// fprintf(stderr, "up\n");
@@ -1565,6 +1573,10 @@ void G_DoLoadGame (void)
     }
 
     savedleveltime = leveltime;
+#ifdef DOOM_UART_DUALSENSE
+    if (demoplayback) { singledemo = false; G_CheckDemoStatus(); }
+    D_ClearDemoPlaylist();
+#endif
     
     // load a base level 
     G_InitNew (gameskill, gameepisode, gamemap); 
@@ -1707,6 +1719,10 @@ G_DeferedInitNew
 
 void G_DoNewGame (void) 
 {
+#ifdef DOOM_UART_DUALSENSE
+    if (demoplayback) { singledemo = false; G_CheckDemoStatus(); }
+    D_ClearDemoPlaylist();
+#endif
     demoplayback = false; 
     netdemo = false;
     netgame = false;

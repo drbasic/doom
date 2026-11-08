@@ -2,6 +2,15 @@
 #pragma once
 #include <stdint.h>
 
+// Bit 24 marks an opaque overlay pixel. RGB888 is gamma converted exactly
+// like drawPixelRGB888, before the combined frame is packed into DMA planes.
+static inline uint32_t hub75OverlayPixel(uint32_t base, uint32_t overlay, const uint16_t* gamma)
+{
+    if (!(overlay & 0x01000000u)) return base;
+    return (uint32_t(gamma[(overlay >> 16) & 255] >> 8) << 16)
+        | (uint32_t(gamma[(overlay >> 8) & 255] >> 8) << 8) | (gamma[overlay & 255] >> 8);
+}
+
 // Spread four PWM bits into four byte-sized RGB plane lanes using only
 // native 32-bit operations on the ESP32-S3.
 static inline void hub75PackPwm(uint32_t rgb, uint32_t& low, uint32_t& high)

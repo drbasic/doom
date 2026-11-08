@@ -52,6 +52,9 @@
 #include "hu_stuff.h"
 
 #include "g_game.h"
+#ifdef DOOM_UART_DUALSENSE
+#include "doomgeneric.h"
+#endif
 
 #include "m_argv.h"
 #include "m_controls.h"
@@ -182,6 +185,9 @@ menu_t*	currentMenu;
 // PROTOTYPES
 //
 void M_NewGame(int choice);
+#ifdef DOOM_UART_DUALSENSE
+static void M_DemoMode(int choice) { (void)choice; DG_StartDemoMode(); }
+#endif
 void M_Episode(int choice);
 void M_ChooseSkill(int choice);
 void M_LoadGame(int choice);
@@ -239,6 +245,9 @@ void M_ClearMenus (void);
 enum
 {
     newgame = 0,
+#ifdef DOOM_UART_DUALSENSE
+    demomode,
+#endif
     options,
     loadgame,
     savegame,
@@ -250,6 +259,9 @@ enum
 menuitem_t MainMenu[]=
 {
     {1,"M_NGAME",M_NewGame,'n'},
+#ifdef DOOM_UART_DUALSENSE
+    {1,"",M_DemoMode,'d'},
+#endif
     {1,"M_OPTION",M_Options,'o'},
     {1,"M_LOADG",M_LoadGame,'l'},
     {1,"M_SAVEG",M_SaveGame,'s'},
@@ -2028,6 +2040,13 @@ void M_Drawer (void)
     {
         name = DEH_String(currentMenu->menuitems[i].name);
 
+#ifdef DOOM_UART_DUALSENSE
+        if (currentMenu == &MainDef && currentMenu->menuitems[i].routine == M_DemoMode)
+        {
+            static char demo_label[] = "DEMO MODE";
+            M_WriteText(x, y + 3, demo_label);
+        }
+#endif
 	if (name[0])
 	{
 	    V_DrawPatchDirect (x, y, W_CacheLumpName(name, PU_CACHE));

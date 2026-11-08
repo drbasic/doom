@@ -1,0 +1,5 @@
+{
+  "name": "GamepadLink",
+  "version": "1.0.0",
+  "description": "Bounded UART framing and commands for the DualSense receiver"
+}

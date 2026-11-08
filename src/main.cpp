@@ -6,12 +6,23 @@
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
 #include "smooth_sprite_storage.h"
+#if defined(DOOM_SUPERSAMPLE2X) && !defined(DOOM_STACKED_PANELS) && !defined(DOOM_PORTRAIT_PANELS)
+#define DOOM_COMPOSED_OVERLAY 1
+#endif
+#if defined(DOOM_USB_DUALSENSE) || defined(DOOM_UART_DUALSENSE)
+#define DOOM_GAMEPLAY_INPUT 1
+#endif
 #ifdef DOOM_BOARD_AUDIO
 #include <DoomSound.h>
 #include "board_audio.h"
 #endif
 #ifdef DOOM_USB_DUALSENSE
 #include "dualsense_usb.h"
+#endif
+#ifdef DOOM_UART_DUALSENSE
+#include "dualsense_uart.h"
+#include "damage_haptics.h"
+#include "startup_demo_timer.h"
 #endif
 #ifdef DOOM_DUAL_CORE_OUTPUT
 #include <freertos/FreeRTOS.h>
@@ -33,8 +44,12 @@ extern "C" {
 #include <r_state.h>
 #include <palette_esp32.h>
 #include <r_smooth_imp.h>
-#ifdef DOOM_USB_DUALSENSE
+#ifdef DOOM_GAMEPLAY_INPUT
 #include <m_controls.h>
+#include <doomkeys.h>
+#endif
+#ifdef DOOM_UART_DUALSENSE
+#include <m_menu.h>
 #endif
 #include <i_video.h>
 extern doom_boolean advancedemo;
@@ -144,8 +159,14 @@ int usbWrite(void*, const char* data, int length) {
     while (true) delay(1000);
 }
 
+#if defined(DOOM_UART_DUALSENSE) && defined(DOOM_BOARD_AUDIO)
+int volumeOverlayLevel = -1;
+uint32_t volumeOverlayTime = 0;
+#endif
+
 struct FrameInfo {
     int tic = 0, episode = 0, map = 0, demo = 0, renderCore = 0, kills = 0;
+    int volume = -1;
     bool level = false, synchronous = false;
     uint32_t render = 0, copy = 0, wait = 0, smooth = 0, psram = 0;
     uint32_t cache = 0, misses = 0, failures = 0, cacheSlots = 0, cacheCapacity = 0, evictions = 0, reloads = 0;
@@ -155,6 +176,10 @@ struct FrameInfo {
         info.tic = gametic; info.episode = gameepisode; info.map = gamemap;
         info.demo = demoplayback; info.level = gamestate == GS_LEVEL;
         info.kills = info.level ? players[displayplayer].killcount : 0;
+#if defined(DOOM_UART_DUALSENSE) && defined(DOOM_BOARD_AUDIO)
+        if (volumeOverlayLevel >= 0 && uint32_t(millis() - volumeOverlayTime) < 2000)
+            info.volume = volumeOverlayLevel;
+#endif
         info.renderCore = xPortGetCoreID();
         info.synchronous = DG_OutputSynchronous();
 #ifdef DOOM_PIPELINE_PROFILE
@@ -218,6 +243,11 @@ public:
             return false;
         }
         Serial.println("HUB75 supersampling verified: colors and linear-light averaging");
+#endif
+#ifdef DOOM_COMPOSED_OVERLAY
+        overlay_ = static_cast<uint32_t*>(heap_caps_calloc(kWidth * 5, sizeof(uint32_t),
+                                                          MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+        if (!overlay_) return false;
 #endif
 #ifdef DOOM_STACKED_PANELS
         if (!panel->verifyStackedFrame()) return false;
@@ -389,7 +419,8 @@ public:
             lastRenderWidth_ = viewwidth;
         }
 #endif
-        drawFps();
+        if (!overlayPrepared_) drawFps();
+        overlayPrepared_ = false;
 #ifdef DOOM_IMP_SHOWCASE
         drawOverlayGlyph(0b010110010010111, 1);
         drawOverlayGlyph(0b111001111100111, 65);
@@ -490,8 +521,18 @@ public:
         latestProfile.palette = panel->frameTimings.paletteUs;
 #endif
 #else
+#ifdef DOOM_COMPOSED_OVERLAY
+        memset(overlay_, 0, kWidth * 5 * sizeof(uint32_t));
+        composingOverlay_ = true;
+        drawFps();
+        composingOverlay_ = false;
+        overlayPrepared_ = true;
+        if (!panel->drawSupersampledFrame(source, width, height, palette,
+                                         previousLinear_, frameValid_, changed, overlay_)) return false;
+#else
         if (!panel->drawSupersampledFrame(source, width, height, palette,
                                          previousLinear_, frameValid_, changed)) return false;
+#endif
 #endif
         updatedPixels_ += changed;
         frameChanged_ = changed > 0;
@@ -633,6 +674,16 @@ private:
             for (int i = 0; kills[i]; ++i)
                 drawOverlayGlyph(digits[kills[i] - '0'], i * 4, 255, 0, 0);
         }
+#if defined(DOOM_UART_DUALSENSE) && defined(DOOM_BOARD_AUDIO)
+        if (frameInfo_.volume >= 0) {
+            drawOverlayGlyph(0b101101101101010, 16, 180, 180, 180); // V
+            for (int x = 0; x < 20; ++x)
+                for (int y = 1; y < 4; ++y) {
+                    const uint8_t value = x < frameInfo_.volume ? 160 : 12;
+                    overlayPixel(21 + x, y, value, value, value);
+                }
+        }
+#endif
 #ifdef DOOM_RENDER_AB
 #ifdef DOOM_PORTRAIT_PANELS
         constexpr int overlayWidth = 64;
@@ -649,14 +700,31 @@ private:
         for (int y = 0; y < 5; ++y)
             for (int x = 0; x < 3; ++x)
                 if (glyph & (1u << (14 - y * 3 - x))) {
-#ifdef DOOM_PORTRAIT_PANELS
-                    const int index = mapPortraitPixel(DOOM_CONNECTED_TILE * 64 + left + x, y);
-                    panel->drawPixelRGB888(index % kWidth, index / kWidth, red, green, blue);
-#else
-                    panel->drawPixelRGB888(left + x, y, red, green, blue);
-#endif
+                    overlayPixel(left + x, y, red, green, blue);
                 }
     }
+
+    void overlayPixel(int x, int y, uint8_t red, uint8_t green, uint8_t blue) {
+#ifdef DOOM_COMPOSED_OVERLAY
+        if (composingOverlay_) {
+            if (x >= 0 && x < kWidth && y >= 0 && y < 5)
+                overlay_[y * kWidth + x] = 0x01000000u | (uint32_t(red) << 16) | (uint32_t(green) << 8) | blue;
+            return;
+        }
+#endif
+#ifdef DOOM_PORTRAIT_PANELS
+                    const int index = mapPortraitPixel(DOOM_CONNECTED_TILE * 64 + x, y);
+                    panel->drawPixelRGB888(index % kWidth, index / kWidth, red, green, blue);
+#else
+                    panel->drawPixelRGB888(x, y, red, green, blue);
+#endif
+    }
+
+    bool overlayPrepared_ = false;
+#ifdef DOOM_COMPOSED_OVERLAY
+    uint32_t* overlay_ = nullptr;
+    bool composingOverlay_ = false;
+#endif
 
     bool fpsStarted_ = false;
     uint32_t fpsSampleMs_ = 0;
@@ -691,6 +759,86 @@ BoardAudio audio;
 #ifdef DOOM_USB_DUALSENSE
 DualSenseUsb controller;
 #endif
+#ifdef DOOM_UART_DUALSENSE
+DualSenseUart controller;
+DamageHaptics damageHaptics;
+PickupHaptics pickupHaptics;
+StartupDemoTimer startupDemoTimer;
+
+void startDemoMode() {
+    startupDemoTimer.cancel();
+    controller.rumble(0, 0, 0);
+    damageHaptics.clear(); pickupHaptics.clear();
+    M_ClearMenus();
+    if (demoplayback) { singledemo = false; G_CheckDemoStatus(); }
+    advancedemo = false;
+    singledemo = false;
+    if (demoCount) {
+        demoStart = esp_random() % demoCount;
+        for (unsigned i = 0; i < demoCount; ++i)
+            playlistNames[i] = demoNames[(demoStart + i) % demoCount];
+        D_SetDemoPlaylist(playlistNames, demoCount);
+        G_DeferedPlayDemo(demoNames[demoStart]);
+        Serial.printf("DEMO MODE: playlist=%u first=%s\n", demoCount, demoNames[demoStart]);
+    } else {
+        D_ClearDemoPlaylist();
+        D_StartTitle();
+        Serial.println("DEMO MODE: built-in attract sequence");
+    }
+}
+
+void playerDamaged(int healthLost, uint32_t relativeAngle, int directional) {
+    if (!demoplayback) damageHaptics.hit(healthLost, relativeAngle, directional != 0);
+}
+
+void playerPickedUp() { if (!demoplayback) pickupHaptics.pickedUp(); }
+
+int gamepadAnalogTurn() {
+    return gamestate == GS_LEVEL && !demoplayback && !paused && !menuactive ? controller.analogTurn() : 0;
+}
+
+void updateGamepadFeedback() {
+    static bool armed = false, damageFlash = false;
+    static uint32_t damageTime = 0;
+    const uint32_t now = millis();
+#ifdef DOOM_BOARD_AUDIO
+    static unsigned volumeLevel = 1;
+    if (volumeLevel != controller.volumeLevel()) {
+        volumeLevel = controller.volumeLevel();
+        audio.setVolume(volumeLevel);
+        volumeOverlayLevel = volumeLevel; volumeOverlayTime = now;
+        Serial.printf("VOLUME: %u/20\n", volumeLevel);
+    }
+#endif
+    if (gamestate != GS_LEVEL || demoplayback || paused || menuactive) {
+        if (armed) controller.rumble(0, 0, 0);
+        damageHaptics.clear();
+        pickupHaptics.clear();
+        armed = damageFlash = false;
+        controller.color(0, 40, 160);
+        return;
+    }
+    const auto& player = players[consoleplayer];
+    armed = true;
+    if (!controller.ready()) { damageHaptics.clear(); pickupHaptics.clear(); }
+    const DamagePulse pulse = damageHaptics.poll(now);
+    if (pulse.send) {
+        controller.rumble(pulse.durationMs, pulse.weak, pulse.strong);
+        damageFlash = true; damageTime = now;
+        if (pulse.newHit)
+            Serial.printf("HIT: hp_lost=%u left=%u right=%u duration=%u ms\n",
+                          pulse.damage, pulse.strong, pulse.weak, pulse.durationMs);
+    }
+    if (pickupHaptics.poll(now, controller.ready() && !pulse.send && !damageHaptics.active(now))) {
+        controller.rumble(40, 35, 25);
+        Serial.println("PICKUP: light rumble, 40 ms");
+    }
+    if (damageFlash && uint32_t(now - damageTime) >= 150) damageFlash = false;
+    if (damageFlash || player.health <= 25) controller.color(160, 0, 0);
+    else if (player.health <= 50) controller.color(140, 80, 0);
+    else controller.color(0, 120, 0);
+}
+#endif
 }  // namespace
 
 void setup() {
@@ -724,13 +872,16 @@ void setup() {
 #endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
     if (!LittleFS.begin(false, "/littlefs", kMaxDemos + 4)) fail("Upload LittleFS!");
-#ifndef DOOM_USB_DUALSENSE
+#ifndef DOOM_GAMEPLAY_INPUT
     if (LittleFS.exists("/doom.wad")) loadPlaylist();
     const bool longDemo = LittleFS.exists("/doom.wad") && demoCount > 0;
     const bool fullGame = longDemo;
 #else
     const bool longDemo = false;
     const bool fullGame = LittleFS.exists("/doom.wad");
+#ifdef DOOM_UART_DUALSENSE
+    if (fullGame) loadPlaylist();
+#endif
 #endif
     if (longDemo) {
 #if !defined(DOOM_VERIFY_DEMO) && !defined(DOOM_BENCH_FIXED_DEMO)
@@ -750,6 +901,14 @@ void setup() {
 #ifdef DOOM_USB_DUALSENSE
     if (!controller.start()) fail("USB host init failed");
     DG_Input = &controller;
+#endif
+#ifdef DOOM_UART_DUALSENSE
+    controller.begin();
+    DG_Input = &controller;
+    DG_Damage = playerDamaged;
+    DG_AnalogTurn = gamepadAnalogTurn;
+    DG_Pickup = playerPickedUp;
+    DG_DemoMode = startDemoMode;
 #endif
     SmoothSpriteStorage::begin();
 
@@ -771,9 +930,9 @@ void setup() {
     static char fullWad[] = "/doom.wad";
     static char playDemo[] = "-playdemo";
     static char fileOption[] = "-file";
-    static char* args[9 + kMaxDemos];
+    static char* args[12 + kMaxDemos];
     args[0] = arg0; args[1] = arg1;
-#ifdef DOOM_USB_DUALSENSE
+#ifdef DOOM_GAMEPLAY_INPUT
     args[2] = fullGame ? fullWad : arg2;
 #else
     args[2] = longDemo ? fullWad : arg2;
@@ -784,12 +943,20 @@ void setup() {
 #endif
     args[argc++] = arg4;
     args[argc++] = arg5;
-#ifdef DOOM_USB_DUALSENSE
+#ifdef DOOM_GAMEPLAY_INPUT
     static char warp[] = "-warp";
     static char one[] = "1";
     args[argc++] = warp;
     args[argc++] = one;
     args[argc++] = one;
+#endif
+#ifdef DOOM_UART_DUALSENSE
+    // Register external demo lumps without starting playback. They are then
+    // available to the menu action and the unattended-start timer.
+    if (demoCount) {
+        args[argc++] = fileOption;
+        for (unsigned i = 0; i < demoCount; ++i) args[argc++] = demoPaths[i];
+    }
 #endif
     if (longDemo) {
         if (demoCount > 1) {
@@ -804,10 +971,16 @@ void setup() {
     R_SetInterpolation(true);
 
     advancedemo = false;
-#ifdef DOOM_USB_DUALSENSE
+#ifdef DOOM_GAMEPLAY_INPUT
     key_prevweapon = '[';
     key_nextweapon = ']';
+    key_menu_confirm = KEY_ENTER;
+    key_menu_abort = KEY_ESCAPE;
+#ifdef DOOM_UART_DUALSENSE
+    Serial.println("UART play: E1M1, skill 3; waiting for DualSense receiver");
+#else
     Serial.println("USB play: E1M1, skill 3; waiting for DualSense input");
+#endif
 #else
     if (longDemo) {
         // -playdemo selected the first recording. Continue through the playlist
@@ -829,6 +1002,10 @@ void setup() {
 #endif
 #ifdef DOOM_RENDER_AB
     display.setSupersampling(true);
+#endif
+#ifdef DOOM_UART_DUALSENSE
+    startupDemoTimer.start(millis());
+    Serial.println("DEMO MODE: startup timeout 30 s; controller activity cancels it");
 #endif
 #ifdef DOOM_VERIFY_DEMO
     // Development-only deterministic replay check. Run the actual game logic
@@ -881,6 +1058,10 @@ void setup() {
 }
 
 void loop() {
+#ifdef DOOM_UART_DUALSENSE
+    controller.service();
+    if (startupDemoTimer.poll(millis(), controller.hasUserActivity())) startDemoMode();
+#endif
     constexpr uint32_t frameIntervalUs = 1000000 / 60;
     static uint32_t nextFrameUs = micros();
     if (static_cast<int32_t>(micros() - nextFrameUs) < 0) {
@@ -908,6 +1089,9 @@ void loop() {
     ImpShowcase::drawFrame();
 #else
     doomgeneric_Tick();
+#ifdef DOOM_UART_DUALSENSE
+    updateGamepadFeedback();
+#endif
 #endif
 #ifdef DOOM_RENDER_PROFILE
     const uint32_t tickElapsed = micros() - tickStarted;

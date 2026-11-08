@@ -46,6 +46,11 @@ void DG_SleepMs(uint32_t ms);
 uint32_t DG_GetTicksMs();
 int DG_GetKey(int* pressed, unsigned char* key);
 void DG_SetWindowTitle(const char * title);
+// Damage after armor/invulnerability, with source bearing relative to player view.
+void DG_PlayerDamage(int health_lost, uint32_t relative_angle, int directional);
+int DG_GetAnalogTurn(void); // Signed normalized turn axis, -32767..32767.
+void DG_PlayerPickup(void);
+void DG_StartDemoMode(void);
 
 #ifdef __cplusplus
 }

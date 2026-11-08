@@ -539,6 +539,12 @@ void D_SetDemoLoop(const char *name)
     D_SetDemoPlaylist(&name, name && name[0] ? 1 : 0);
 }
 
+void D_ClearDemoPlaylist(void)
+{
+    D_SetDemoPlaylist(NULL, 0);
+    advancedemo = false;
+}
+
 unsigned int D_DemoLoopCount(void) { return demo_loop_count; }
 
 

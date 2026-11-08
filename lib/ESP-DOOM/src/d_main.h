@@ -39,6 +39,7 @@ void D_AdvanceDemo (void);
 void D_DoAdvanceDemo (void);
 void D_SetDemoLoop(const char *name);
 void D_SetDemoPlaylist(const char *const *names, unsigned int count);
+void D_ClearDemoPlaylist(void);
 unsigned int D_DemoLoopCount(void);
 void D_StartTitle (void);
  

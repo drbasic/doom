@@ -4,6 +4,8 @@
 #include <Wire.h>
 #include <driver/i2s.h>
 #include <IDoomPCMOutput.h>
+#include <atomic>
+#include "volume_control.h"
 
 // Pinout and ES8311 clock settings from Waveshare's 09_Music_Player:
 // https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/example/arduino_v3.3.7/09_Music_Player
@@ -25,7 +27,7 @@ public:
             {0x05, 0x00}, {0x06, 0x03}, {0x07, 0x00}, {0x08, 0xff},
             {0x09, 0x0c}, {0x0a, 0x0c}, {0x0d, 0x01}, {0x0e, 0x02},
             {0x12, 0x00}, {0x13, 0x10}, {0x1c, 0x6a}, {0x37, 0x08},
-            {0x32, 0xc3} // Codec -30 dB plus PCM /32: about 0.1% overall amplitude.
+            {0x32, 0xff} // DAC unity; master attenuation is applied to PCM below.
         };
         for (const auto& setting : settings)
             if (!reg(setting[0], setting[1])) return false;
@@ -55,9 +57,11 @@ public:
         i2s_zero_dma_buffer(I2S_NUM_0);
         ready_ = true;
         digitalWrite(11, HIGH);
-        Serial.println("AUDIO: ES8311 ready, 44100 Hz, mono, low volume");
+        Serial.println("AUDIO: ES8311 ready, 44100 Hz, mono, master volume 1/20");
         return true;
     }
+
+    void setVolume(unsigned level) { gain_.store(VolumeControl::gainQ15(level), std::memory_order_relaxed); }
 
     void write(const int16_t* samples, size_t count) override {
         // Exact 4x conversion: interpolate to 44100 and duplicate mono into
@@ -65,8 +69,9 @@ public:
         int16_t stereo[64 * 4 * 2];
         while (ready_ && count) {
             const size_t n = count < 64 ? count : 64;
+            const int32_t gain = gain_.load(std::memory_order_relaxed);
             for (size_t i = 0; i < n; ++i) {
-                const int32_t next = samples[i] / 32;
+                const int32_t next = int32_t(samples[i]) * gain / 32768;
                 for (int phase = 0; phase < 4; ++phase) {
                     const int16_t value = previous_ + (next - previous_) * (phase + 1) / 4;
                     stereo[i * 8 + phase * 2] = value;
@@ -108,4 +113,5 @@ private:
     }
     bool ready_ = false;
     int32_t previous_ = 0;
+    std::atomic<int32_t> gain_{33};
 };

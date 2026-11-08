@@ -19,6 +19,18 @@ extern "C"
 
 IDoomDisplay* DG_Display = nullptr;
 IDoomInput*   DG_Input   = nullptr;
+DoomDamageHandler DG_Damage = nullptr;
+DoomAnalogTurnHandler DG_AnalogTurn = nullptr;
+DoomPickupHandler DG_Pickup = nullptr;
+void (*DG_DemoMode)(void) = nullptr;
+
+void DG_PlayerDamage(int healthLost, uint32_t relativeAngle, int directional) {
+    if (DG_Damage) DG_Damage(healthLost, relativeAngle, directional);
+}
+
+int DG_GetAnalogTurn(void) { return DG_AnalogTurn ? DG_AnalogTurn() : 0; }
+void DG_PlayerPickup(void) { if (DG_Pickup) DG_Pickup(); }
+void DG_StartDemoMode(void) { if (DG_DemoMode) DG_DemoMode(); }
 
 // ------------------------------------------------------------------
 //  Rescale / fill / crop

@@ -38,6 +38,9 @@
 #include "s_sound.h"
 
 #include "p_inter.h"
+#ifdef DOOM_UART_DUALSENSE
+#include "doomgeneric.h"
+#endif
 
 
 #define BONUSADD	6
@@ -654,6 +657,9 @@ P_TouchSpecialThing
 	player->itemcount++;
     P_RemoveMobj (special);
     player->bonuscount += BONUSADD;
+#ifdef DOOM_UART_DUALSENSE
+    if (player == &players[consoleplayer]) DG_PlayerPickup();
+#endif
     if (player == &players[consoleplayer])
 	S_StartSound (NULL, sound);
 }
@@ -787,6 +793,9 @@ P_DamageMobj
     player_t*	player;
     fixed_t	thrust;
     int		temp;
+#ifdef DOOM_UART_DUALSENSE
+    int health_before;
+#endif
 	
     if ( !(target->flags & MF_SHOOTABLE) )
 	return;	// shouldn't happen...
@@ -871,9 +880,30 @@ P_DamageMobj
 	    player->armorpoints -= saved;
 	    damage -= saved;
 	}
+#ifdef DOOM_UART_DUALSENSE
+        health_before = player->health;
+#endif
 	player->health -= damage; 	// mirror mobj health here for Dave
 	if (player->health < 0)
 	    player->health = 0;
+#ifdef DOOM_UART_DUALSENSE
+        if (player == &players[consoleplayer] && player->health < health_before)
+        {
+            // The inflictor is the projectile / explosion position at impact.
+            // For hitscan it is the attacker. Fall back if both positions coincide.
+            mobj_t* origin = inflictor;
+            unsigned relative_angle = 0;
+            int directional;
+            if (!origin || origin == target ||
+                (origin->x == target->x && origin->y == target->y))
+                origin = source;
+            directional = origin && origin != target &&
+                (origin->x != target->x || origin->y != target->y);
+            if (directional)
+                relative_angle = R_PointToAngle2(target->x, target->y, origin->x, origin->y) - target->angle;
+            DG_PlayerDamage(health_before - player->health, relative_angle, directional);
+        }
+#endif
 	
 	player->attacker = source;
 	player->damagecount += damage;	// add damage after armor / invuln

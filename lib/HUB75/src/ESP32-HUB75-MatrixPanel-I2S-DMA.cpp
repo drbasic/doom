@@ -1304,7 +1304,7 @@ bool MatrixPanel_I2S_DMA::verifyStackedFrame()
 
 bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersampledFrame(
     const uint8_t* source, int sourceWidth, int sourceHeight, const uint32_t* palette,
-    uint32_t* previous, bool previousValid, uint32_t& changedPixels)
+    uint32_t* previous, bool previousValid, uint32_t& changedPixels, const uint32_t* topOverlay)
 {
 #if !defined(DOOM_SUPERSAMPLE2X) || !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER)
     return false;
@@ -1353,14 +1353,16 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawSupersam
 #endif
         for (int x = 0; x < width; ++x) {
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
-            const uint32_t upper = averagedUpper[x], lower = averagedLower[x];
+            uint32_t upper = averagedUpper[x];
+            const uint32_t lower = averagedLower[x];
 #else
             const int sx = x * 2;
-            const uint32_t upper = hub75AverageLinear(linearPalette_[top[sx]], linearPalette_[top[sx + 1]],
+            uint32_t upper = hub75AverageLinear(linearPalette_[top[sx]], linearPalette_[top[sx + 1]],
                 linearPalette_[top[sourceWidth + sx]], linearPalette_[top[sourceWidth + sx + 1]]);
             const uint32_t lower = hub75AverageLinear(linearPalette_[bottom[sx]], linearPalette_[bottom[sx + 1]],
                 linearPalette_[bottom[sourceWidth + sx]], linearPalette_[bottom[sourceWidth + sx + 1]]);
 #endif
+            if (topOverlay && y < 5) upper = hub75OverlayPixel(upper, topOverlay[y * width + x], lumConvTab);
             const uint64_t top = pwmSpread_[upper >> 16] | (pwmSpread_[(upper >> 8) & 255] << 1) | (pwmSpread_[upper & 255] << 2);
             const uint64_t bottom = pwmSpread_[lower >> 16] | (pwmSpread_[(lower >> 8) & 255] << 1) | (pwmSpread_[lower & 255] << 2);
             topLow[x] = uint32_t(top); topHigh[x] = uint32_t(top >> 32);
@@ -1439,6 +1441,24 @@ bool MatrixPanel_I2S_DMA::verifySupersampledFrame()
     bool correct = drawSupersampledFrame(source, sw, sh, palette, nullptr, false, changed);
     for (int y = 0; y < ROWS_PER_FRAME && correct; ++y)
         correct = memcmp(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes) == 0;
+    // Compare composed overlays, including opaque black, against pixel writes.
+    auto* overlay = static_cast<uint32_t*>(heap_caps_calloc(PIXELS_PER_ROW * 5, sizeof(uint32_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (overlay) {
+        for (int y = 0; y < 5; ++y) {
+            for (int x = 0; x < PIXELS_PER_ROW; x += 3) {
+                const uint32_t color = x == 0 ? 0 : palette[(x + y * 23) & 255];
+                overlay[y * PIXELS_PER_ROW + x] = 0x01000000u | color;
+                drawPixelRGB888(x, y, color >> 16, color >> 8, color);
+            }
+        }
+        for (int y = 0; y < ROWS_PER_FRAME; ++y)
+            memcpy(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes);
+        clearScreen();
+        correct = correct && drawSupersampledFrame(source, sw, sh, palette, nullptr, false, changed, overlay);
+        for (int y = 0; y < ROWS_PER_FRAME && correct; ++y)
+            correct = memcmp(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes) == 0;
+        free(overlay);
+    } else correct = false;
     // Coverage check: 0..4 white samples must produce PWM 0,64,128,191,255,
     // rather than averaging palette indices or gamma-encoded channel values.
     memset(source, 0, sw * sh);

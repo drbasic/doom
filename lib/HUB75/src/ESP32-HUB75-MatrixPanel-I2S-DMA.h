@@ -521,7 +521,8 @@ public:
 #endif
   bool drawSupersampledFrame(const uint8_t* source, int sourceWidth, int sourceHeight,
                              const uint32_t* palette, uint32_t* previous,
-                             bool previousValid, uint32_t& changedPixels);
+                             bool previousValid, uint32_t& changedPixels,
+                             const uint32_t* topOverlay = nullptr);
   bool verifySupersampledFrame();
   bool drawStackedFrame(const uint8_t* source, int sourcePitch, int sourceHeight, int scale,
                         const uint32_t* palette, uint32_t* previous,

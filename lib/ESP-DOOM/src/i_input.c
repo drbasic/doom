@@ -319,7 +319,7 @@ void I_GetEvent(void)
             {
                 D_PostEvent(&event);
             }
-            break;
+            // Drain all releases in this tic, including loss of a controller.
         }
     }
 

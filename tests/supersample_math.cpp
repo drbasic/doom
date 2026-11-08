@@ -4,6 +4,11 @@
 
 int main()
 {
+    uint16_t gamma[256];
+    for (unsigned i = 0; i < 256; ++i) gamma[i] = i * i * 257 / 255;
+    assert(hub75OverlayPixel(0x123456, 0, gamma) == 0x123456);
+    assert(hub75OverlayPixel(0xffffff, 0x01000000, gamma) == 0);
+    assert(hub75OverlayPixel(0, 0x01ff8000, gamma) == (0xff0000u | uint32_t(gamma[128] >> 8) << 8));
     const uint64_t black = hub75PackLinear(0, 0, 0);
     const uint64_t white = hub75PackLinear(65535, 65535, 65535);
     const uint32_t expected[] = {0, 0x404040, 0x808080, 0xbfbfbf, 0xffffff};

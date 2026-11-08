@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #include <IDoomDisplay.h>
 #include <IDoomInput.h>
 
@@ -8,6 +10,13 @@
 // these pointers before doomgeneric_Create() and that's it.
 extern IDoomDisplay* DG_Display;
 extern IDoomInput*   DG_Input;
+using DoomDamageHandler = void (*)(int healthLost, uint32_t relativeAngle, int directional);
+extern DoomDamageHandler DG_Damage;
+using DoomAnalogTurnHandler = int (*)(void);
+extern DoomAnalogTurnHandler DG_AnalogTurn;
+using DoomPickupHandler = void (*)(void);
+extern DoomPickupHandler DG_Pickup;
+extern void (*DG_DemoMode)(void);
 
 // Rebuilds the enter/exit cycle without rebooting the ESP32: calls
 // doomgeneric_Create/doomgeneric_Tick/doomgeneric_Shutdown for you.
