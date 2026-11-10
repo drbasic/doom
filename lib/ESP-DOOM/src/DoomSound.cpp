@@ -114,6 +114,7 @@ static SfxData* LoadSfx(sfxinfo_t* sfx)
 
 static void MixerTask(void*)
 {
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     static int32_t acc[MIX_FRAMES];
     static int16_t out[MIX_FRAMES];
 
@@ -173,6 +174,12 @@ static void MixerTask(void*)
     vTaskDelete(NULL);
 }
 
+bool DoomSound_ReserveMixer()
+{
+    if (mixTask) return true;
+    return xTaskCreatePinnedToCore(MixerTask, "doom_mix", 6144, NULL, 5, &mixTask, 0) == pdPASS;
+}
+
 static doom_boolean DG_SoundInit(doom_boolean use_sfx_prefix)
 {
     sfxPrefix = use_sfx_prefix;
@@ -186,18 +193,18 @@ static doom_boolean DG_SoundInit(doom_boolean use_sfx_prefix)
     #endif
 
     mixLock = xSemaphoreCreateMutex();
-    if (!mixLock) return false;
+    if (!mixLock) { if (mixTask) xTaskNotifyGive(mixTask); return false; }
 
     if (!DG_PCM->begin(MIX_RATE)) {
         vSemaphoreDelete(mixLock);
         mixLock = nullptr;
+        if (mixTask) xTaskNotifyGive(mixTask);
         return false;
     }
 
     mixRun = true;
 
-    if (xTaskCreatePinnedToCore(
-        MixerTask, "doom_mix", 6144, NULL, 5, &mixTask, 0) != pdPASS) {
+    if (!DoomSound_ReserveMixer()) {
         mixRun = false;
         DG_PCM->end();
         vSemaphoreDelete(mixLock);
@@ -205,6 +212,7 @@ static doom_boolean DG_SoundInit(doom_boolean use_sfx_prefix)
         Serial.println("AUDIO: mixer task allocation failed");
         return false;
     }
+    xTaskNotifyGive(mixTask);
     Serial.println("AUDIO: mixer started, 8 SFX channels, 11025 Hz");
     return true;
 }
@@ -212,6 +220,7 @@ static doom_boolean DG_SoundInit(doom_boolean use_sfx_prefix)
 static void DG_SoundShutdown(void)
 {
     mixRun = false;
+    if (mixTask) xTaskNotifyGive(mixTask);
     for (int i = 0; i < 20 && mixTask; i++) vTaskDelay(pdMS_TO_TICKS(10));
 
     #ifdef DOOM_MUSIC_SYNTH

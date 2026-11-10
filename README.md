@@ -394,3 +394,11 @@ python3 tools/test_sprite_pack.py
 c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Ilib/ESP-DOOM/src tests/palette_snapshots.cpp lib/ESP-DOOM/src/palette_esp32.cpp lib/ESP-DOOM/src/Palette.cpp -o /tmp/doom-palette-test
 ASAN_OPTIONS=detect_leaks=0 /tmp/doom-palette-test
 ```
+
+## Quake
+
+Отдельный проект для той же платы находится в [firmware/quake](firmware/quake/README.md). Он собирается независимо от Doom и использует три панели, прежний UART-приёмник и встроенный разъём microSD. Для полной версии подготовлен конвертированный PAK размером 58 331 540 байт; игровые ресурсы в Git не входят. 10 ноября 2026 года Quake запущен на S3 с полным PAK на microSD; в наблюдавшемся отрезке демки после загрузки измерено примерно 28–40 FPS.
+
+## Выбор Doom и Quake при включении
+
+Новый набор описан в [firmware/launcher](firmware/launcher/README.md): меню выбора игр, обе программы во flash, данные обеих игр на microSD и передача файлов на карту по USB. Сборка выполняется `python3 tools/build_arcade.py`, первая установка — `tools/flash_arcade.py`. Старые профили остаются отдельными конфигурациями; установка набора меняет прежнюю разметку LittleFS после копирования данных и резервного сохранения затрагиваемой flash.

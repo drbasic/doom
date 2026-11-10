@@ -1,7 +1,10 @@
 #include <Arduino.h>
 #include <DoomGlue.h>
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
-#include <LittleFS.h>
+#include "game_storage.h"
+#ifdef DOOM_MULTIGAME
+#include <arcade_boot.h>
+#endif
 #include <doomgeneric_fs.h>
 #include <esp_heap_caps.h>
 #include "portrait_panel_layout.h"
@@ -22,7 +25,7 @@
 #ifdef DOOM_UART_DUALSENSE
 #include "dualsense_uart.h"
 #include "damage_haptics.h"
-#include "startup_demo_timer.h"
+#include <idle_demo_timer.h>
 #endif
 #ifdef DOOM_DUAL_CORE_OUTPUT
 #include <freertos/FreeRTOS.h>
@@ -123,7 +126,7 @@ unsigned demoStart = 0;
 [[noreturn]] void fail(const char* message);
 
 void loadPlaylist() {
-    File file = LittleFS.open("/playlist.txt");
+    File file = GameStorage::fs().open("/playlist.txt");
     while (file && file.available() && demoCount < kMaxDemos) {
         String path = file.readStringUntil('\n');
         path.trim();
@@ -131,14 +134,14 @@ void loadPlaylist() {
         const int nameLength = path.length() - 5; // Leading slash and .lmp.
         if (!path.startsWith("/") || !path.endsWith(".lmp") ||
             nameLength < 1 || nameLength > 8 || path.indexOf('/', 1) >= 0 ||
-            !LittleFS.exists(path)) fail("Invalid playlist");
+            !GameStorage::fs().exists(path)) fail("Invalid playlist");
         path.toCharArray(demoPaths[demoCount], sizeof(demoPaths[0]));
         path.substring(1, path.length() - 4).toCharArray(
             demoNames[demoCount], sizeof(demoNames[0]));
         playlistNames[demoCount] = demoNames[demoCount];
         ++demoCount;
     }
-    if (!demoCount && LittleFS.exists("/ep1m1617.lmp")) {
+    if (!demoCount && GameStorage::fs().exists("/ep1m1617.lmp")) {
         strcpy(demoPaths[0], "/ep1m1617.lmp");
         strcpy(demoNames[0], "ep1m1617");
         playlistNames[0] = demoNames[0];
@@ -773,10 +776,10 @@ DualSenseUsb controller;
 DualSenseUart controller;
 DamageHaptics damageHaptics;
 PickupHaptics pickupHaptics;
-StartupDemoTimer startupDemoTimer;
+IdleDemoTimer idleDemoTimer;
+bool bootIntoDemo = false;
 
 void startDemoMode() {
-    startupDemoTimer.cancel();
     controller.rumble(0, 0, 0);
     damageHaptics.clear(); pickupHaptics.clear();
     M_ClearMenus();
@@ -852,6 +855,9 @@ void updateGamepadFeedback() {
 }  // namespace
 
 void setup() {
+#ifdef DOOM_MULTIGAME
+    bootIntoDemo = ArcadeBoot::enterGame(ArcadeBoot::Game::Doom);
+#endif
 #ifndef DOOM_BOARD_AUDIO
     pinMode(11, OUTPUT);
     digitalWrite(11, LOW); // Keep the speaker amplifier disabled in silent modes.
@@ -881,18 +887,21 @@ void setup() {
 #endif
 #ifdef DOOM_BOARD_AUDIO
     // Reserve internal DMA buffers before the game fragments the heap.
-    if (audio.begin(11025)) DG_PCM = &audio;
+    if (audio.begin(11025)) {
+        DG_PCM = &audio;
+        if (!DoomSound_ReserveMixer()) fail("Audio task reserve failed");
+    }
     else Serial.println("AUDIO: codec init failed, continuing silently");
 #endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
-    if (!LittleFS.begin(false, "/littlefs", kMaxDemos + 4)) fail("Upload LittleFS!");
+    if (!GameStorage::begin(kMaxDemos + 4)) fail("Game storage missing");
 #ifndef DOOM_GAMEPLAY_INPUT
-    if (LittleFS.exists("/doom.wad")) loadPlaylist();
-    const bool longDemo = LittleFS.exists("/doom.wad") && demoCount > 0;
+    if (GameStorage::fs().exists("/doom.wad")) loadPlaylist();
+    const bool longDemo = GameStorage::fs().exists("/doom.wad") && demoCount > 0;
     const bool fullGame = longDemo;
 #else
     const bool longDemo = false;
-    const bool fullGame = LittleFS.exists("/doom.wad");
+    const bool fullGame = GameStorage::fs().exists("/doom.wad");
 #ifdef DOOM_UART_DUALSENSE
     if (fullGame) loadPlaylist();
 #endif
@@ -903,13 +912,13 @@ void setup() {
 #endif
         for (unsigned i = 0; i < demoCount; ++i) playlistNames[i] = demoNames[(demoStart + i) % demoCount];
     }
-    if (!fullGame && !LittleFS.exists("/doom1.wad")) fail("Missing doom1.wad");
+    if (!fullGame && !GameStorage::fs().exists("/doom1.wad")) fail("Missing doom1.wad");
     if (fullGame) {
-        File iwad = LittleFS.open("/doom.wad");
+        File iwad = GameStorage::fs().open("/doom.wad");
         if (iwad.size() != 12408292) fail("Wrong Ultimate WAD");
     }
 
-    DG_FS = &LittleFS;
+    DG_FS = &GameStorage::fs();
     DG_Display = &display;
     DG_Input = nullptr;
 #ifdef DOOM_USB_DUALSENSE
@@ -1018,8 +1027,9 @@ void setup() {
     display.setSupersampling(true);
 #endif
 #ifdef DOOM_UART_DUALSENSE
-    startupDemoTimer.start(millis());
-    Serial.println("DEMO MODE: startup timeout 30 s; controller activity cancels it");
+    idleDemoTimer.start(millis());
+    if (bootIntoDemo) startDemoMode();
+    Serial.println("DEMO MODE: 30 s idle timeout; hold Options 2 s for game selection");
 #endif
 #ifdef DOOM_VERIFY_DEMO
     // Development-only deterministic replay check. Run the actual game logic
@@ -1074,7 +1084,7 @@ void setup() {
 void loop() {
 #ifdef DOOM_UART_DUALSENSE
     controller.service();
-    if (startupDemoTimer.poll(millis(), controller.hasUserActivity())) startDemoMode();
+    if (idleDemoTimer.poll(millis(), controller.active(), demoplayback && !menuactive && !paused)) startDemoMode();
 #endif
     constexpr uint32_t frameIntervalUs = 1000000 / 60;
     static uint32_t nextFrameUs = micros();

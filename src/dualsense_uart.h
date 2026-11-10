@@ -16,6 +16,7 @@ public:
     bool ready() const { return host_.ready(millis()); }
     int analogTurn() const { return GamepadButtons::analogTurn(host_.input(millis()).rx); }
     unsigned volumeLevel() const { return volume_.level(); }
+    bool active() const { return GamepadButtons::activity(host_.input(millis())); }
     bool hasUserActivity() const { return userActivity_; }
     void rumble(uint16_t duration, uint8_t weak, uint8_t strong) { host_.rumble(duration, weak, strong, millis()); }
     void color(uint8_t red, uint8_t green, uint8_t blue) { host_.color(red, green, blue); }

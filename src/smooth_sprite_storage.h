@@ -1,5 +1,5 @@
 #pragma once
-#include <LittleFS.h>
+#include "game_storage.h"
 #include <esp_heap_caps.h>
 #include <esp32s3/rom/miniz.h>
 extern "C" {
@@ -30,7 +30,7 @@ inline uint32_t crc(const void *data, size_t size) {
 }
 inline void *allocate(size_t size) { return heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 inline bool begin() {
-    file() = LittleFS.open("/sprites.pak");
+    file() = GameStorage::fs().open("/sprites.pak");
     if (!file()) { Serial.println("Smooth sprite pack absent; using original sprites"); return false; }
     sp_io_t io = {nullptr, file().size(), read, inflate, crc, allocate, free};
     const bool ok = SP_Open(&smooth_sprite_pack, &io, R_SmoothSpriteIndexCRC());

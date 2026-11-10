@@ -625,6 +625,7 @@ public:
 #endif
 
 #ifdef NO_GFX
+    inline uint8_t getRotation() const { return 0; }
     inline int16_t width() const { return m_cfg.mx_width * m_cfg.chain_length; }
     inline int16_t height() const { return m_cfg.mx_height; }
 #endif

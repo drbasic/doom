@@ -22,3 +22,6 @@
 extern IDoomPCMOutput* DG_PCM;
 
 void DoomSound_Init();
+
+// Reserve the blocked mixer task before filesystem/game allocations fragment RAM.
+bool DoomSound_ReserveMixer();

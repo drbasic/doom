@@ -10,3 +10,9 @@ assets/**/view-keyframes.png
 assets/**/native-sheet.png
 assets/**/native-keys.png
 .vscode/
+
+firmware/quake/sdkconfig.matrix
+firmware/quake/sdkconfig.matrix.old
+
+firmware/launcher/sdkconfig.matrix
+firmware/launcher/sdkconfig.matrix.old

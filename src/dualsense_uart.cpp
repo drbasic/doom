@@ -1,5 +1,9 @@
 #ifdef DOOM_UART_DUALSENSE
 #include "dualsense_uart.h"
+#ifdef DOOM_MULTIGAME
+#include <arcade_boot.h>
+#include <idle_demo_timer.h>
+#endif
 extern "C" {
 #include <doomstat.h>
 #include <m_menu.h>
@@ -29,6 +33,10 @@ void DualSenseUart::service() {
         // A full TX queue is retried by Host with the same sequence number.
     }
     const bool available = host_.ready(now);
+#ifdef DOOM_MULTIGAME
+    static ArcadeExitHold exitHold;
+    if (exitHold.update(available && (host_.input(now).misc & 4), now)) ArcadeBoot::menu();
+#endif
     if (GamepadButtons::activity(host_.input(now))) userActivity_ = true;
     if (available != wasReady_) {
         Serial.println(available ? "GAMEPAD: ready, controls enabled" : "GAMEPAD: lost input, controls released");
