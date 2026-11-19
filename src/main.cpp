@@ -75,7 +75,11 @@ constexpr int kChainLength = DOOM_STACKED_PANELS;
 #elif defined(DOOM_PORTRAIT_PANELS)
 constexpr int kChainLength = DOOM_PORTRAIT_PANELS;
 inline int mapPortraitPixel(int x, int y, int scale = 1) {
+#ifdef DOOM_PORTRAIT_LEFT_TO_RIGHT
+    return portraitPanelChainWireIndex(x, y, kChainLength, scale);
+#else
     return portraitPanelWireIndex(x, y, kChainLength, DOOM_CONNECTED_TILE, scale);
+#endif
 }
 #else
 constexpr int kChainLength = 1;
@@ -213,6 +217,9 @@ public:
         config.clkphase = false;
         config.driver = HUB75_I2S_CFG::SHIFTREG;
         config.double_buff = false;
+#ifdef DOOM_PORTRAIT_LEFT_TO_RIGHT
+        config.swap_red_blue_columns = kPortraitSwapRedBlueColumns;
+#endif
 #ifdef DOOM_DMA_COLOR_BITS
         config.setPixelColorDepthBits(DOOM_DMA_COLOR_BITS);
 #elif defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3

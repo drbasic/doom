@@ -32,6 +32,13 @@
  */
 #define PIXEL_COLOR_MASK_BIT(color_depth_index, mask_offset) (1 << (color_depth_index + mask_offset))
 
+static inline uint32_t swapRedBlueDmaBits(uint32_t bits)
+{
+  constexpr uint32_t red = BIT_R1 | BIT_R2;
+  const uint32_t difference = (bits ^ (bits >> 2)) & (red | (red << 16));
+  return bits ^ difference ^ (difference << 2);
+}
+
 bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
 {
   
@@ -338,6 +345,9 @@ void IRAM_ATTR MatrixPanel_I2S_DMA::updateMatrixDMABuffer(uint16_t x_coord, uint
     return;
   }
 
+  if (x_coord < m_cfg.swap_red_blue_columns)
+    std::swap(red, blue);
+
   /* LED Brightness Compensation. Because if we do a basic "red & mask" for example,
    * we'll NEVER send the dimmest possible colour, due to binary skew.
    * i.e. It's almost impossible for colour_depth_idx of 0 to be sent out to the MATRIX unless the 'value' of a colour is exactly '1'
@@ -453,6 +463,7 @@ void MatrixPanel_I2S_DMA::updateMatrixDMABuffer(uint8_t red, uint8_t green, uint
 
     // Duplicate and shift across so we have have 6 populated bits of RGB1 and RGB2 pin values suitable for DMA buffer
     RGB_output_bits |= RGB_output_bits << BITS_RGB2_OFFSET; // BGRBGR
+    const uint16_t swapped_rgb = swapRedBlueDmaBits(RGB_output_bits);
 
     // Serial.printf("Fill with: 0x%#06x\n", RGB_output_bits);
 
@@ -471,7 +482,7 @@ void MatrixPanel_I2S_DMA::updateMatrixDMABuffer(uint8_t red, uint8_t green, uint
       {
         --x_coord;
         p[x_coord] &= BITMASK_RGB12_CLEAR; // reset colour bits
-        p[x_coord] |= RGB_output_bits;     // set new colour bits
+        p[x_coord] |= x_coord < m_cfg.swap_red_blue_columns ? swapped_rgb : RGB_output_bits;
 
 #if defined(SPIRAM_DMA_BUFFER)
         Cache_WriteBack_Addr((uint32_t)&p[x_coord], sizeof(ESP32_I2S_DMA_STORAGE_TYPE));
@@ -1007,6 +1018,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     const int width = PIXELS_PER_ROW;
     const int rows = ROWS_PER_FRAME;
     const int depth = m_cfg.getPixelColorDepthBits();
+    const int swapRedBlueColumns = m_cfg.swap_red_blue_columns;
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings = {};
     uint32_t profileStarted = micros();
@@ -1083,13 +1095,20 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                 {
                     const uint32_t first = colors[upperIndex[x]] | (colors[lowerIndex[x]] << 3);
                     const uint32_t second = colors[upperIndex[x + 1]] | (colors[lowerIndex[x + 1]] << 3);
-                    words[x / 2] = (words[x / 2] & keep) | first | (second << 16);
+                    uint32_t rgb = first | (second << 16);
+                    if (x + 1 < swapRedBlueColumns)
+                        rgb = swapRedBlueDmaBits(rgb);
+                    else if (x < swapRedBlueColumns)
+                        rgb = swapRedBlueDmaBits(first) | (second << 16);
+                    words[x / 2] = (words[x / 2] & keep) | rgb;
                 }
             }
             for (; x < width; ++x)
             {
-                destination[x] = (destination[x] & BITMASK_RGB12_CLEAR)
-                    | colors[upperIndex[x]] | (colors[lowerIndex[x]] << 3);
+                uint16_t rgb = colors[upperIndex[x]] | (colors[lowerIndex[x]] << 3);
+                if (x < swapRedBlueColumns)
+                    rgb = swapRedBlueDmaBits(rgb);
+                destination[x] = (destination[x] & BITMASK_RGB12_CLEAR) | rgb;
             }
         }
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)

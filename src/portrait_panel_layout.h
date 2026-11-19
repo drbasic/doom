@@ -1,12 +1,27 @@
 #pragma once
 
+// The two downstream panels have their red and blue inputs reversed.
+constexpr int kPortraitSwapRedBlueColumns = 2 * 128;
+
+inline int portraitPanelSlotWireIndex(int wireX, int wireY, int panelCount, int slot, int scale) {
+    const int tileHeight = 128 * scale;
+    return wireY * (panelCount * tileHeight) + slot * tileHeight + wireX;
+}
+
+// Send the left tile last, so the panel nearest the controller retains it.
+// On the installed panels portrait Y follows wire X and portrait X reverses wire Y.
+inline int portraitPanelChainWireIndex(int x, int y, int panelCount, int scale = 1) {
+    const int tileWidth = 64 * scale;
+    const int slot = panelCount - 1 - x / tileWidth;
+    return portraitPanelSlotWireIndex(y, tileWidth - 1 - x % tileWidth, panelCount, slot, scale);
+}
+
 // Portrait 64x128 tiles form a horizontal canvas. The first physical HUB75
 // panel retains the final 128 shifted columns. Send its selected tile last.
 inline int portraitPanelWireIndex(int x, int y, int panelCount, int connectedTile, int scale = 1) {
     const int tileWidth = 64 * scale;
-    const int tileHeight = 128 * scale;
     const int tile = x / tileWidth;
     const int slot = tile == connectedTile ? panelCount - 1
                                            : tile - (tile > connectedTile ? 1 : 0);
-    return (x % tileWidth) * (panelCount * tileHeight) + slot * tileHeight + tileHeight - 1 - y;
+    return portraitPanelSlotWireIndex(128 * scale - 1 - y, x % tileWidth, panelCount, slot, scale);
 }

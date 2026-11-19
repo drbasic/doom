@@ -322,6 +322,9 @@ struct HUB75_I2S_CFG
   // Set this to '1' to get all colour depths displayed with correct BCM time weighting.
   uint8_t min_refresh_rate;
 
+  // Swap red and blue in this many columns from the start of the shift stream.
+  uint16_t swap_red_blue_columns = 0;
+
   // struct constructor
   HUB75_I2S_CFG(
       uint16_t _w = MATRIX_WIDTH,

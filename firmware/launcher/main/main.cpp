@@ -20,7 +20,7 @@ static MatrixPanel_I2S_DMA *panel;
 static uint8_t *wire;
 static uint8_t usbBytes[4096];
 static uint16_t xMap[384],yMap[64],palette[256];
-static void pixel(int x,int y,int color){if(x>=0&&x<192&&y>=0&&y<128)wire[portraitPanelWireIndex(x,y,3,1)]=color;}
+static void pixel(int x,int y,int color){if(x>=0&&x<192&&y>=0&&y<128)wire[portraitPanelChainWireIndex(x,y,3)]=color;}
 static void text(int x,int y,const char *s,int color){for(;*s;++s,x+=8)for(int cy=0;cy<8;++cy)for(int cx=0;cx<8;++cx)if(font8x8_basic[uint8_t(*s)&127][cy]&(1<<cx))pixel(x+cx,y+cy,color);}
 static void draw(int selected,unsigned seconds,bool card){
     memset(wire,0,384*64);
@@ -33,6 +33,7 @@ extern "C" void app_main(void) {
     gpio_set_direction(GPIO_NUM_11,GPIO_MODE_OUTPUT);gpio_set_level(GPIO_NUM_11,0);
     setvbuf(stdout,nullptr,_IONBF,0);
     HUB75_I2S_CFG cfg(128,64,3);cfg.gpio={4,5,6,7,15,16,18,8,3,42,9,40,2,41};
+    cfg.swap_red_blue_columns=kPortraitSwapRedBlueColumns;
     cfg.i2sspeed=HUB75_I2S_CFG::HZ_10M;cfg.clkphase=false;cfg.double_buff=false;cfg.setPixelColorDepthBits(8);
     panel=new MatrixPanel_I2S_DMA(cfg);if(!panel->begin())abort();panel->setBrightness8(255);
     wire=(uint8_t*)heap_caps_calloc(384*64,1,MALLOC_CAP_SPIRAM);if(!wire)abort();

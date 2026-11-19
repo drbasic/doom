@@ -32,6 +32,22 @@ int main() {
             assert(index % 384 >= 379 && index % 384 < 384);
             assert(index / 384 >= 57 && index / 384 < 64);
         }
+    bool chainVisited[384 * 64] = {};
+    // The nearest panel keeps the left tile, which is sent last.
+    assert(portraitPanelChainWireIndex(0, 0, 3) == 63 * 384 + 256);
+    assert(portraitPanelChainWireIndex(64, 0, 3) == 63 * 384 + 128);
+    assert(portraitPanelChainWireIndex(128, 0, 3) == 63 * 384);
+    for (int y = 0; y < 128; ++y)
+        for (int x = 0; x < 192; ++x) {
+            const int index = portraitPanelChainWireIndex(x, y, 3);
+            assert(index >= 0 && index < 384 * 64);
+            assert(!chainVisited[index]);
+            chainVisited[index] = true;
+            assert(2 - (index % 384) / 128 == x / 64);
+            assert(index % 128 == y);
+            assert(index / 384 == 63 - x % 64);
+        }
+    for (bool pixel : chainVisited) assert(pixel);
     bool pairVisited[256 * 64] = {};
     assert(portraitPanelWireIndex(64, 0, 2, 1) == 255);
     assert(portraitPanelWireIndex(127, 127, 2, 1) == 63 * 256 + 128);

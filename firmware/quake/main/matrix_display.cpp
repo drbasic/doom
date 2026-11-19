@@ -11,6 +11,7 @@ static uint8_t *wire;
 static uint16_t xMap[384], yMap[64];
 extern "C" void displayInit(void) {
     HUB75_I2S_CFG cfg(128, 64, 3);
+    cfg.swap_red_blue_columns = kPortraitSwapRedBlueColumns;
     cfg.gpio = {4,5,6,7,15,16,18,8,3,42,9,40,2,41};
     cfg.i2sspeed = HUB75_I2S_CFG::HZ_10M;
     cfg.clkphase = false; cfg.double_buff = false;
@@ -34,7 +35,7 @@ extern "C" void matrixPresent(int) {
     for(int y=0;y<128;++y) {
         const uint8_t *src=matrixFrameLine(world ? y : y*200/128);
         for(int x=0;x<192;++x)
-            wire[portraitPanelWireIndex(x,y,3,1,1)]=src[world ? x : x*320/192];
+            wire[portraitPanelChainWireIndex(x,y,3)]=src[world ? x : x*320/192];
     }
     uint32_t changed;
     if(!panel->drawIndexedFrame(wire,384,64,palette,xMap,yMap,nullptr,false,changed)) abort();
