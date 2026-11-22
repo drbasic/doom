@@ -103,18 +103,21 @@ MorphColorLayout morphColorLayout(MorphPose pose) {
     return {targetTints, banks, 256 / banks - 1};
 }
 
-Rgb mixTint(const uint8_t* a, const uint8_t* b, float blend) {
-    return {uint8_t(a[0] + (b[0] - a[0]) * blend + 0.5f),
-            uint8_t(a[1] + (b[1] - a[1]) * blend + 0.5f),
-            uint8_t(a[2] + (b[2] - a[2]) * blend + 0.5f)};
+struct MorphTint { float red, green, blue; };
+
+MorphTint mixTint(const uint8_t* a, const uint8_t* b, float blend) {
+    return {a[0] + (b[0] - a[0]) * blend,
+            a[1] + (b[1] - a[1]) * blend,
+            a[2] + (b[2] - a[2]) * blend};
 }
 
-Rgb shadeTint(Rgb tint, int light) {
-    const int white = std::max(0, light - 192) / 2;
-    const int color = light - white;
-    return {uint8_t(white + tint.red * color / 255),
-            uint8_t(white + tint.green * color / 255),
-            uint8_t(white + tint.blue * color / 255)};
+uint32_t packMorphTint(MorphTint tint, float light, uint8_t brightness) {
+    const float white = std::max(0.0f, light - 192) * 0.5f;
+    const float scale = brightness * (1023.0f / (255 * 255));
+    const auto channel = [&](float value) {
+        return uint32_t(std::clamp((white + value * (light - white) / 255) * scale + 0.5f, 0.0f, 1023.0f));
+    };
+    return (channel(tint.red) << 20) | (channel(tint.green) << 10) | channel(tint.blue);
 }
 
 uint32_t packRgb(Rgb color, uint8_t brightness) {
@@ -304,6 +307,20 @@ void VisualEffects::resetMorph() {
     morphSteppedAt_ = 0;
     morphTurnOffset_ = 0;
     morphManual_ = false;
+    morphRotatedAt_ = 0;
+    morphYaw_ = morphPitch_ = 0;
+}
+
+void VisualEffects::rotateMorph(int right, int down, uint32_t ageMs) {
+    const float elapsed = std::min<uint32_t>(ageMs - morphRotatedAt_, 50) * 0.0025f;
+    morphRotatedAt_ = ageMs;
+    const auto velocity = [](int value) {
+        constexpr int deadzone = 110;
+        const float speed = std::max(0, std::abs(value) - deadzone) / float(511 - deadzone);
+        return value < 0 ? -speed : speed;
+    };
+    morphYaw_ = std::remainder(morphYaw_ + velocity(right) * elapsed, 2 * Pi);
+    morphPitch_ = std::remainder(morphPitch_ + velocity(down) * elapsed, 2 * Pi);
 }
 
 void VisualEffects::stepMorph(int direction, uint32_t ageMs, uint32_t seed) {
@@ -338,14 +355,14 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
         const auto pose = morphPose(morphTime(ageMs), sequenceSeed);
         const auto layout = morphColorLayout(pose);
         const float blend = smootherStep(pose.progress);
-        Rgb tints[MorphGeometry::MaxTints * MorphGeometry::MaxTints];
+        MorphTint tints[MorphGeometry::MaxTints * MorphGeometry::MaxTints];
         for (int i = 0; i < layout.banks; ++i) {
             tints[i] = mixTint(MorphGeometry::Tints[pose.shape][i / layout.targetTints],
                                MorphGeometry::Tints[pose.next][i % layout.targetTints], blend);
         }
         for (int i = 0; i < 256; ++i) {
-            const int light = std::min(layout.maxShade, i / layout.banks) * 255 / layout.maxShade;
-            palette[i] = packRgb(shadeTint(tints[i % layout.banks], light), brightness);
+            const float light = std::min(layout.maxShade, i / layout.banks) * 255.0f / layout.maxShade;
+            palette[i] = packMorphTint(tints[i % layout.banks], light, brightness);
         }
         return;
     }
@@ -884,11 +901,11 @@ void VisualEffects::drawMorph(uint8_t* wire, uint32_t ageMs, uint32_t sequenceSe
     const float earthYaw = 2 * Pi * (pose.earthTurn + morphTurnOffset_);
     const float baseYaw = (ageMs % 11000) * (2 * Pi / 11000.0f) + 0.35f;
     const float yaw = baseYaw - 0.31f * std::sin(2 * baseYaw) * weight(MorphGeometry::StarShape)
-                      + earthYaw + 0.28f * earth;
+                      + earthYaw + 0.28f * earth + morphYaw_;
     const float shapePitch = 0.64f + 0.25f * std::sin((ageMs % 15600) * (2 * Pi / 15600.0f))
                             - 0.38f * weight(MorphGeometry::HelixShape);
     const float earthPitch = 0.34f * std::sin(earthYaw);
-    const float pitch = shapePitch + (earthPitch - shapePitch) * earth;
+    const float pitch = shapePitch + (earthPitch - shapePitch) * earth + morphPitch_;
     const float roll = 0.24f * std::sin((ageMs % 19300) * (2 * Pi / 19300.0f));
     const float cosYaw = std::cos(yaw), sinYaw = std::sin(yaw);
     const float cosPitch = std::cos(pitch), sinPitch = std::sin(pitch);
@@ -953,8 +970,8 @@ void VisualEffects::drawMorph(uint8_t* wire, uint32_t ageMs, uint32_t sequenceSe
         const auto view = project(x, y, z);
         const int col = int(std::floor(view.x + 0.5f)), row = int(std::floor(view.y + 0.5f));
         if (col < 0 || col >= width || row < 0 || row >= height) continue;
-        float light = std::clamp(171.0f + 1.5f * view.depth + 0.28f * view.viewY - 0.12f * view.viewX + 24 * earth,
-                                 72.0f, 255.0f);
+        const float near = std::clamp((view.depth / radius + 0.65f) / 1.55f, 0.0f, 1.0f);
+        float light = 22 + 233 * near * near;
         if (sphere > 0) {
             const float horizon = (x * x + y * y + z * z) / MorphCameraDistance;
             const float visible = std::clamp((view.depth - horizon) / 4, 0.0f, 1.0f);

@@ -520,6 +520,10 @@ public:
   bool drawIndexedFrameRgb888(const uint8_t* source, int sourceWidth, int sourceHeight,
                               const uint32_t* palette, const uint16_t* xMap,
                               const uint16_t* yMap, uint32_t& changedPixels);
+  // The palette entries use ten bits per channel, with red in bits 20-29.
+  bool drawIndexedFrameRgb101010(const uint8_t* source, int sourceWidth, int sourceHeight,
+                                 const uint32_t* palette, const uint16_t* xMap,
+                                 const uint16_t* yMap, uint32_t& changedPixels);
   bool verifyIndexedFrame(bool useRgb888 = false);
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
   struct FrameTimings {
@@ -815,7 +819,7 @@ protected:
 private:
 
   bool drawIndexedFrameImpl(const uint8_t* source, int sourceWidth, int sourceHeight,
-                            const uint16_t* palette, const uint32_t* paletteRgb888,
+                            const uint16_t* palette, const uint32_t* paletteRgb888, bool rgb101010,
                             const uint16_t* xMap, const uint16_t* yMap, uint16_t* previous,
                             bool previousValid, uint32_t& changedPixels);
   uint8_t indexedPaletteBits_[PIXEL_COLOR_DEPTH_BITS_MAX][256] = {};

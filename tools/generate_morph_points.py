@@ -46,7 +46,21 @@ def distance_squared(a, b):
     return (x - u) ** 2 + (y - v) ** 2 + (z - w) ** 2
 
 
-def triangle_mesh(vertices, faces, divisions):
+def mesh_edges(faces):
+    return {tuple(sorted(edge)) for face in faces for edge in pairwise((*face, face[0]))}
+
+
+def add_edge_midpoints(points, vertices, edges, divisions):
+    result = dict.fromkeys(points)
+    for start, end in sorted(edges):
+        a, b = vertices[start], vertices[end]
+        for i in range(divisions):
+            t = (i + 0.5) / divisions
+            result[quantize(*(x + (y - x) * t for x, y in zip(a, b)))] = None
+    return list(result)
+
+
+def triangle_mesh(vertices, faces, divisions, internal_edges=()):
     points = {}
 
     def add(face, u, v, w):
@@ -59,19 +73,16 @@ def triangle_mesh(vertices, faces, divisions):
             for v in range(divisions - u + 1):
                 add(face, u / divisions, v / divisions, (divisions - u - v) / divisions)
 
-    return Geometry(list(points), vertices, faces)
+    edges = mesh_edges(faces).difference(internal_edges)
+    return Geometry(add_edge_midpoints(points, vertices, edges, divisions), vertices, faces)
 
 
 def polygon_mesh(vertices, faces, count):
-    edges = {
-        tuple(sorted(edge))
-        for face in faces
-        for edge in pairwise((*face, face[0]))
-    }
+    edges = mesh_edges(faces)
     outline = {}
     for start, end in sorted(edges):
         a, b = vertices[start], vertices[end]
-        sections = ceil(dist(a, b) / 6)
+        sections = ceil(dist(a, b) / 4)
         for i in range(sections + 1):
             outline[quantize(*(x + (y - x) * i / sections for x, y in zip(a, b)))] = None
 
@@ -331,10 +342,11 @@ def shapes(earth_path):
     cube = Geometry([quantize(34 * x, 34 * y, 34 * z) for x, y, z in directions],
                     tuple(product((-34, 34), repeat=3)),
                     ((0, 1, 3, 2), (4, 5, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5), (0, 1, 5, 4), (2, 3, 7, 6)))
+    cube.points = add_edge_midpoints(cube.points, cube.vertices, mesh_edges(cube.faces), len(grid) - 1)
     pyramid = triangle_mesh(
         ((-38, -23, -38), (38, -23, -38), (38, -23, 38), (-38, -23, 38), (0, 52, 0)),
         ((0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 1, 2), (0, 2, 3)),
-        divisions=14,
+        divisions=14, internal_edges=((0, 2),),
     )
     octahedron = triangle_mesh(
         ((-56, 0, 0), (0, 0, -56), (56, 0, 0), (0, 0, 56), (0, 56, 0), (0, -56, 0)),

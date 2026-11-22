@@ -1025,7 +1025,7 @@ bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrame(
     const uint16_t* palette, const uint16_t* xMap, const uint16_t* yMap,
     uint16_t* previous, bool previousValid, uint32_t& changedPixels)
 {
-    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, palette, nullptr,
+    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, palette, nullptr, false,
                                 xMap, yMap, previous, previousValid, changedPixels);
 }
 
@@ -1033,13 +1033,21 @@ bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrameRgb888(
     const uint8_t* source, int sourceWidth, int sourceHeight,
     const uint32_t* palette, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels)
 {
-    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette,
+    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette, false,
+                                xMap, yMap, nullptr, false, changedPixels);
+}
+
+bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrameRgb101010(
+    const uint8_t* source, int sourceWidth, int sourceHeight,
+    const uint32_t* palette, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels)
+{
+    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette, true,
                                 xMap, yMap, nullptr, false, changedPixels);
 }
 
 bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedFrameImpl(
     const uint8_t* source, int sourceWidth, int sourceHeight,
-    const uint16_t* palette, const uint32_t* paletteRgb888, const uint16_t* xMap, const uint16_t* yMap,
+    const uint16_t* palette, const uint32_t* paletteRgb888, bool rgb101010, const uint16_t* xMap, const uint16_t* yMap,
     uint16_t* previous, bool previousValid, uint32_t& changedPixels)
 {
 #if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(NO_CIE1931)
@@ -1065,16 +1073,33 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     {
         for (int index = 0; index < 256; ++index)
         {
-            uint8_t r, g, b;
-            if (paletteRgb888) {
+            uint16_t red, green, blue;
+            if (rgb101010) {
+                const auto linearize = [](uint32_t channel) {
+                    const uint32_t scaled = (channel & 1023) * 255;
+                    const uint32_t lower = scaled / 1023, fraction = scaled % 1023;
+                    if (!fraction) return lumConvTab[lower];
+                    return uint16_t((lumConvTab[lower] * (1023 - fraction)
+                                    + lumConvTab[lower + 1] * fraction + 511) / 1023);
+                };
                 const uint32_t rgb = paletteRgb888[index];
-                r = rgb >> 16;
-                g = rgb >> 8;
-                b = rgb;
+                red = linearize(rgb >> 20);
+                green = linearize(rgb >> 10);
+                blue = linearize(rgb);
             } else {
-                color565to888(palette[index], r, g, b);
+                uint8_t r, g, b;
+                if (paletteRgb888) {
+                    const uint32_t rgb = paletteRgb888[index];
+                    r = rgb >> 16;
+                    g = rgb >> 8;
+                    b = rgb;
+                } else {
+                    color565to888(palette[index], r, g, b);
+                }
+                red = lumConvTab[r];
+                green = lumConvTab[g];
+                blue = lumConvTab[b];
             }
-            const uint16_t red = lumConvTab[r], green = lumConvTab[g], blue = lumConvTab[b];
             for (int bit = 0; bit < depth; ++bit)
             {
                 const uint16_t mask = PIXEL_COLOR_MASK_BIT(bit, MASK_OFFSET);

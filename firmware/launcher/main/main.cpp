@@ -75,7 +75,7 @@ extern "C" void app_main(void) {
     cfg.i2sspeed = HUB75_I2S_CFG::HZ_10M;
     cfg.clkphase = false;
     cfg.double_buff = false;
-    cfg.setPixelColorDepthBits(8);
+    cfg.setPixelColorDepthBits(10);
     auto* panel = new MatrixPanel_I2S_DMA(cfg);
     panel->setBrightness8(0);
     if (!panel->begin()) abort();
@@ -157,6 +157,7 @@ extern "C" void app_main(void) {
         } else if (action == MenuSelection::Action::StartEffect) {
             startEffect(selection.effectOption(), now);
         } else if (selection.page() == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Morph) {
+            effects.rotateMorph(ready ? s.rx : 0, ready ? s.ry : 0, effectCycle.age(now));
             if (action == MenuSelection::Action::AnimationLeft || action == MenuSelection::Action::AnimationRight) {
                 effects.stepMorph(action == MenuSelection::Action::AnimationLeft ? -1 : 1,
                                   effectCycle.age(now), effectCycle.sequenceSeed());
@@ -279,7 +280,11 @@ extern "C" void app_main(void) {
                 }
             }
             uint32_t changed;
-            if (!panel->drawIndexedFrameRgb888(wire, WireWidth, WireHeight, palette, xMap, yMap, changed))
+            const bool morph = page == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Morph;
+            const bool drawn = morph
+                ? panel->drawIndexedFrameRgb101010(wire, WireWidth, WireHeight, palette, xMap, yMap, changed)
+                : panel->drawIndexedFrameRgb888(wire, WireWidth, WireHeight, palette, xMap, yMap, changed);
+            if (!drawn)
                 abort();
         }
         vTaskDelay(pdMS_TO_TICKS(1));

@@ -37,6 +37,7 @@ public:
     void resetMorph();
     void stepMorph(int direction, uint32_t ageMs, uint32_t seed);
     void resumeMorph(uint32_t ageMs);
+    void rotateMorph(int right, int down, uint32_t ageMs);
 
 private:
     static constexpr int Width = 96, Height = 64;
@@ -77,5 +78,7 @@ private:
     uint32_t morphSteppedAt_ = 0;
     float morphTurnOffset_ = 0;
     bool morphManual_ = false;
+    uint32_t morphRotatedAt_ = 0;
+    float morphYaw_ = 0, morphPitch_ = 0;
     bool polarReady_ = false;
 };
