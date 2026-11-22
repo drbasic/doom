@@ -4,6 +4,7 @@
 #include <new>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_random.h"
 #include "esp_timer.h"
 #include "driver/uart.h"
 #include "driver/gpio.h"
@@ -12,10 +13,12 @@
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
 #include <gamepad_host.h>
 #include <arcade_boot.h>
+#include <idle_demo_timer.h>
 #include "portrait_panel_layout.h"
 #include "launcher_screen.h"
 #include "menu_selection.h"
 #include "sd_transfer.h"
+#include "visual_effects.h"
 
 namespace {
 
@@ -52,6 +55,13 @@ void requestLaunch(ArcadeBoot::Game game, bool demo) {
     puts("ARCADE: launch failed");
 }
 
+int parseEffect(const char* name) {
+    if (!strcmp(name, "random")) return 0;
+    for (int i = 0; i < EffectCount; ++i)
+        if (!strcmp(name, effectCommand(static_cast<VisualEffect>(i)))) return i + 1;
+    return -1;
+}
+
 }
 
 extern "C" void app_main(void) {
@@ -78,14 +88,14 @@ extern "C" void app_main(void) {
 
     auto* wire = static_cast<uint8_t*>(heap_caps_malloc(WireWidth * WireHeight, MALLOC_CAP_SPIRAM));
     void* screenMemory = heap_caps_malloc(sizeof(LauncherScreen), MALLOC_CAP_SPIRAM);
-    if (!wire || !screenMemory) abort();
+    void* effectMemory = heap_caps_malloc(sizeof(VisualEffects), MALLOC_CAP_SPIRAM);
+    if (!wire || !screenMemory || !effectMemory) abort();
     auto& screen = *new (screenMemory) LauncherScreen;
+    auto& effects = *new (effectMemory) VisualEffects;
     for (int x = 0; x < WireWidth; ++x) xMap[x] = x;
     for (int y = 0; y < WireHeight; ++y) yMap[y] = y;
-    for (unsigned i = 0; i < 256; ++i) {
-        const auto rgb = LauncherScreen::color(i);
-        palette[i] = (uint32_t(rgb.red) << 16) | (uint32_t(rgb.green) << 8) | rgb.blue;
-    }
+    effects.fillPalette(palette, VisualEffect::Flame, 255);
+    bool menuPalette = true;
     for (int i = 0; i < 52; ++i) screen.advance();
     const bool card = sdTransferInit();
 
@@ -107,6 +117,8 @@ extern "C" void app_main(void) {
     GamepadLink::Host host;
     GamepadLink::Parser parser;
     MenuSelection selection;
+    ArcadeExitHold exitHold;
+    EffectCycle effectCycle;
     const int gameCount = installedGameCount();
     const char* titles[sizeof(games) / sizeof(games[0])];
     for (int i = 0; i < gameCount; ++i) titles[i] = games[i].title;
@@ -116,6 +128,43 @@ extern "C" void app_main(void) {
     char command[2300];
     size_t used = 0;
     bool overflow = false;
+    const auto startEffect = [&](int option, uint32_t now) {
+        selection.showAnimation(gameCount, option);
+        effectCycle.start(option, now, esp_random());
+        effects.resetMorph();
+        lastDraw = 0;
+        printf("ARCADE: effect %s (%s)\n", effectCommand(effectCycle.effect()), effectCycle.random() ? "random" : "fixed");
+    };
+    const auto handleGamepad = [&](uint32_t now) {
+        const bool ready = host.ready(now);
+        const auto s = host.input(now);
+        const bool active = ready && (s.buttons || s.misc || s.dpad || s.l2 >= 256 || s.r2 >= 256
+            || std::abs(s.lx) >= 160 || std::abs(s.ly) >= 160 || std::abs(s.rx) > 64 || std::abs(s.ry) > 128);
+        if (active) lastActivity = now;
+
+        const bool options = s.misc & 4;
+        const auto previousPage = selection.page();
+        const auto action = selection.update(gameCount, ready, axis(s.ly, s.dpad, 1, 2),
+            axis(s.lx, s.dpad, 8, 4), s.buttons & 1, (s.buttons & 2) || options, !sdTransferBusy());
+        if (exitHold.update(ready && options, now)) selection.showGames();
+        if (previousPage != selection.page()) {
+            lastDraw = 0;
+            if (previousPage == MenuSelection::Page::Animation) puts("ARCADE: effect closed by gamepad");
+        }
+        if (action == MenuSelection::Action::LaunchGame) {
+            requestLaunch(games[selection.game()].game, selection.demo());
+            lastLaunchError = now;
+        } else if (action == MenuSelection::Action::StartEffect) {
+            startEffect(selection.effectOption(), now);
+        } else if (selection.page() == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Morph) {
+            if (action == MenuSelection::Action::AnimationLeft || action == MenuSelection::Action::AnimationRight) {
+                effects.stepMorph(action == MenuSelection::Action::AnimationLeft ? -1 : 1,
+                                  effectCycle.age(now), effectCycle.sequenceSeed());
+            } else if (action == MenuSelection::Action::AnimationUp) {
+                effects.resumeMorph(effectCycle.age(now));
+            }
+        }
+    };
     printf("ARCADE: launcher ready, SD=%u, default Doom demos after 30 s\n", card);
 
     while (true) {
@@ -123,24 +172,18 @@ extern "C" void app_main(void) {
         uint8_t bytes[512];
         int n = uart_read_bytes(UART_NUM_1, bytes, sizeof(bytes), 0);
         GamepadLink::Frame frame;
-        for (int i = 0; i < n; ++i)
-            if (parser.feed(bytes[i], frame)) host.receive(frame, now);
+        for (int i = 0; i < n; ++i) {
+            if (!parser.feed(bytes[i], frame)) continue;
+            host.receive(frame, now);
+            // Preserve a tap whose press and release arrived during the same draw.
+            if (frame.type == GamepadLink::State) handleGamepad(now);
+        }
         if (host.poll(now, frame)) {
             uint8_t out[GamepadLink::kMaxWire];
             size_t size = GamepadLink::encode(frame, out, sizeof(out));
             uart_write_bytes(UART_NUM_1, out, size);
         }
-        const auto s = host.input(now);
-        const bool active = (s.flags & 3) == 3 && (s.buttons || s.misc || s.dpad || s.l2 >= 256
-                            || s.r2 >= 256 || std::abs(s.lx) >= 160 || std::abs(s.ly) >= 160
-                            || std::abs(s.rx) > 64 || std::abs(s.ry) > 128);
-        if (active) lastActivity = now;
-        const bool confirm = selection.update(
-            gameCount, host.ready(now), active, axis(s.ly, s.dpad, 1, 2), axis(s.lx, s.dpad, 8, 4), s.buttons & 1);
-        if (confirm && !sdTransferBusy()) {
-            requestLaunch(games[selection.game()].game, selection.demo());
-            lastLaunchError = now;
-        }
+        handleGamepad(now);
 
         n = usb_serial_jtag_read_bytes(usbBytes, sizeof(usbBytes), 0);
         for (int i = 0; i < n; ++i) {
@@ -160,6 +203,19 @@ extern "C" void app_main(void) {
                                 }
                         }
                         puts("FILE ERROR game");
+                    } else if (!strncmp(command, "EFFECT ", 7) && !sdTransferBusy()) {
+                        const char* name = command + 7;
+                        const int option = parseEffect(name);
+                        if (!strcmp(name, "menu")) {
+                            selection.showEffects(gameCount);
+                            lastDraw = 0;
+                            puts("FILE OK effects");
+                        } else if (option >= 0) {
+                            startEffect(option, esp_timer_get_time() / 1000);
+                            puts("FILE OK effect");
+                        } else {
+                            puts("FILE ERROR effect");
+                        }
                     } else {
                         sdTransferCommand(command);
                     }
@@ -182,21 +238,46 @@ extern "C" void app_main(void) {
         const bool copying = sdTransferBusy();
         if (copying) lastActivity = now;
         uint32_t elapsed = now - lastActivity;
-        if (elapsed >= IdleDemoMs) {
+        const auto page = selection.page();
+        if (page == MenuSelection::Page::Games && elapsed >= IdleDemoMs) {
             puts("ARCADE: idle -> Doom demos");
             requestLaunch(ArcadeBoot::Game::Doom, true);
             lastLaunchError = lastActivity = now;
             elapsed = 0;
         }
+        if (page == MenuSelection::Page::Animation && effectCycle.update(now)) {
+            effects.resetMorph();
+            printf("ARCADE: effect %s (random)\n", effectCommand(effectCycle.effect()));
+        }
         if (!lastDraw || uint32_t(now - lastDraw) >= (copying ? 160 : 40)) {
             lastDraw = now;
-            auto status = LauncherScreen::Status::Ready;
-            if (copying) status = LauncherScreen::Status::Copying;
-            else if (uint32_t(now - lastLaunchError) < LaunchErrorMs) status = LauncherScreen::Status::LaunchFailed;
-            else if (!card) status = LauncherScreen::Status::NoCard;
-            screen.advance();
-            screen.draw(wire, titles, gameCount, selection.game(), selection.demo(),
-                        (IdleDemoMs - elapsed + 999) / 1000, status);
+            if (page == MenuSelection::Page::Animation) {
+                const auto effect = effectCycle.effect();
+                const uint32_t age = effectCycle.age(now);
+                const uint32_t seed = effectCycle.sequenceSeed();
+                effects.fillPalette(palette, effect, effectCycle.brightness(now), age, seed);
+                menuPalette = false;
+                if (effect == VisualEffect::Flame) {
+                    screen.advance();
+                    screen.drawFire(wire);
+                } else {
+                    effects.draw(wire, effect, age, seed);
+                }
+            } else {
+                if (!menuPalette) effects.fillPalette(palette, VisualEffect::Flame, 255);
+                menuPalette = true;
+                screen.advance();
+                if (page == MenuSelection::Page::Effects) {
+                    screen.drawEffects(wire, selection.effectOption(), copying);
+                } else {
+                    auto status = LauncherScreen::Status::Ready;
+                    if (copying) status = LauncherScreen::Status::Copying;
+                    else if (uint32_t(now - lastLaunchError) < LaunchErrorMs) status = LauncherScreen::Status::LaunchFailed;
+                    else if (!card) status = LauncherScreen::Status::NoCard;
+                    screen.draw(wire, titles, gameCount, selection.game(), selection.demo(),
+                                (IdleDemoMs - elapsed + 999) / 1000, status);
+                }
+            }
             uint32_t changed;
             if (!panel->drawIndexedFrameRgb888(wire, WireWidth, WireHeight, palette, xMap, yMap, changed))
                 abort();

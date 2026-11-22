@@ -12,8 +12,10 @@ public:
     static Rgb color(unsigned index);
 
     void advance();
+    void drawFire(uint8_t* wire) const;
     void draw(uint8_t* wire, const char* const* titles, int count, int selected,
               bool demo, unsigned seconds, Status status) const;
+    void drawEffects(uint8_t* wire, int selected, bool copying) const;
 
 private:
     uint32_t nextRandom();
