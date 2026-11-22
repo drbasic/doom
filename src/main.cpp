@@ -263,6 +263,7 @@ public:
 #endif
 #ifdef DOOM_DMA_COLOR_BITS
         config.setPixelColorDepthBits(DOOM_DMA_COLOR_BITS);
+        config.exact_pwm = DOOM_DMA_COLOR_BITS == 8 && kPanelWidth * kChainLength >= 132;
 #elif defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3
         config.setPixelColorDepthBits(6);
 #endif

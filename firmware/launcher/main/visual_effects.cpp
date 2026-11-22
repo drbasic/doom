@@ -19,17 +19,14 @@ constexpr struct {
     const char* title;
     const char* command;
 } Effects[] = {
-    {"FLAME", "flame"}, {"AURORA", "aurora"}, {"PLASMA", "plasma"},
-    {"STARFIELD", "starfield"}, {"NEON TUNNEL", "tunnel"},
-    {"LIQUID METAL", "metal"}, {"JELLYFISH", "jellyfish"}, {"MAGNETIC STORM", "magnetic"},
-    {"NEON SURF", "surf"}, {"KALEIDOSCOPE", "kaleidoscope"},
-    {"NEON RAIN", "rain"}, {"LUNAR ECLIPSE", "eclipse"},
-    {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"},
-    {"3D MORPH", "morph"},
+    {"FLAME", "flame"}, {"STARFIELD", "starfield"}, {"NEON RAIN", "rain"},
+    {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
+    {"MODEL DEMO", "models"},
 };
+constexpr int AnimationCount = int(VisualEffect::Models);
 static_assert(sizeof(Effects) / sizeof(Effects[0]) == EffectCount, "Effect metadata must match VisualEffect");
 
-using Rgb = LauncherScreen::Rgb;
+struct Rgb { float red, green, blue; };
 struct Stop { int at; Rgb color; };
 
 uint32_t randomStep(uint32_t& state) {
@@ -103,15 +100,13 @@ MorphColorLayout morphColorLayout(MorphPose pose) {
     return {targetTints, banks, 256 / banks - 1};
 }
 
-struct MorphTint { float red, green, blue; };
-
-MorphTint mixTint(const uint8_t* a, const uint8_t* b, float blend) {
+Rgb mixTint(const uint8_t* a, const uint8_t* b, float blend) {
     return {a[0] + (b[0] - a[0]) * blend,
             a[1] + (b[1] - a[1]) * blend,
             a[2] + (b[2] - a[2]) * blend};
 }
 
-uint32_t packMorphTint(MorphTint tint, float light, uint8_t brightness) {
+uint32_t packMorphTint(Rgb tint, float light, uint8_t brightness) {
     const float white = std::max(0.0f, light - 192) * 0.5f;
     const float scale = brightness * (1023.0f / (255 * 255));
     const auto channel = [&](float value) {
@@ -121,8 +116,11 @@ uint32_t packMorphTint(MorphTint tint, float light, uint8_t brightness) {
 }
 
 uint32_t packRgb(Rgb color, uint8_t brightness) {
-    return (uint32_t(color.red * brightness / 255) << 16) |
-           (uint32_t(color.green * brightness / 255) << 8) | (color.blue * brightness / 255);
+    const float scale = brightness * (1023.0f / (255 * 255));
+    const auto channel = [&](float value) {
+        return uint32_t(std::clamp(value * scale + 0.5f, 0.0f, 1023.0f));
+    };
+    return (channel(color.red) << 20) | (channel(color.green) << 10) | channel(color.blue);
 }
 
 uint8_t morphDepthValue(float depth) {
@@ -135,46 +133,13 @@ Rgb gradient(const Stop (&stops)[N], int index) {
     while (next < N - 1 && index > stops[next].at) ++next;
     const auto& a = stops[next - 1];
     const auto& b = stops[next];
-    const int p = index - a.at, span = b.at - a.at;
-    return {uint8_t(a.color.red + (b.color.red - a.color.red) * p / span),
-            uint8_t(a.color.green + (b.color.green - a.color.green) * p / span),
-            uint8_t(a.color.blue + (b.color.blue - a.color.blue) * p / span)};
+    const float p = index - a.at, span = b.at - a.at;
+    return {float(a.color.red + (b.color.red - a.color.red) * p / span),
+            float(a.color.green + (b.color.green - a.color.green) * p / span),
+            float(a.color.blue + (b.color.blue - a.color.blue) * p / span)};
 }
 
 Rgb effectColor(VisualEffect effect, int index) {
-    static constexpr Stop aurora[] = {
-        {0, {2, 5, 18}}, {30, {7, 46, 45}}, {85, {15, 196, 135}}, {127, {181, 255, 226}},
-    };
-    static constexpr Stop violet[] = {
-        {0, {2, 5, 18}}, {25, {22, 11, 66}}, {80, {95, 46, 221}}, {127, {233, 179, 255}},
-    };
-    static constexpr Stop plasma[] = {
-        {0, {12, 4, 27}}, {43, {93, 20, 137}}, {89, {245, 41, 122}},
-        {132, {255, 186, 69}}, {175, {33, 220, 198}}, {218, {17, 69, 166}}, {255, {12, 4, 27}},
-    };
-    static constexpr Stop tunnel[] = {
-        {0, {2, 1, 12}}, {60, {47, 13, 88}}, {110, {158, 28, 169}},
-        {163, {252, 67, 181}}, {214, {57, 206, 254}}, {255, {216, 250, 255}},
-    };
-    static constexpr Stop metal[] = {
-        {0, {2, 3, 10}}, {33, {12, 24, 52}}, {76, {29, 51, 103}},
-        {113, {103, 198, 228}}, {147, {223, 246, 245}}, {175, {42, 89, 167}},
-        {215, {255, 157, 76}}, {255, {255, 250, 231}},
-    };
-    static constexpr Stop magneticBlue[] = {
-        {0, {2, 3, 12}}, {45, {14, 48, 81}}, {96, {53, 204, 255}}, {127, {218, 254, 255}},
-    };
-    static constexpr Stop magneticPink[] = {
-        {0, {2, 3, 12}}, {45, {54, 17, 79}}, {96, {227, 45, 177}}, {127, {255, 218, 242}},
-    };
-    static constexpr Stop surf[] = {
-        {0, {1, 5, 17}}, {38, {9, 31, 79}}, {92, {5, 118, 153}}, {151, {16, 209, 176}},
-        {204, {100, 254, 214}}, {255, {226, 255, 246}},
-    };
-    static constexpr Stop crystal[] = {
-        {0, {6, 2, 18}}, {43, {59, 18, 118}}, {88, {170, 39, 213}}, {137, {249, 63, 125}},
-        {177, {255, 187, 70}}, {210, {40, 217, 184}}, {255, {213, 250, 255}},
-    };
     static constexpr Stop night[] = {
         {0, {1, 3, 9}}, {12, {13, 23, 49}}, {43, {61, 95, 144}}, {63, {171, 216, 247}},
     };
@@ -191,30 +156,13 @@ Rgb effectColor(VisualEffect effect, int index) {
         {0, {1, 7, 9}}, {19, {6, 58, 48}}, {43, {22, 179, 109}}, {63, {181, 255, 216}},
     };
     switch (effect) {
-        case VisualEffect::Flame: return LauncherScreen::color(index);
-        case VisualEffect::Aurora:
-            return index < 128 ? gradient(aurora, index) : gradient(violet, index - 128);
-        case VisualEffect::Plasma: return gradient(plasma, index);
         case VisualEffect::Starfield: {
             const int level = (index & 63) * 4;
-            if (index < 64) return {uint8_t(level / 3), uint8_t(level * 2 / 3), uint8_t(11 + level * 15 / 16)};
-            if (index < 128) return {uint8_t(level * 2 / 3), uint8_t(level * 7 / 8), uint8_t(level)};
-            if (index < 192) return {uint8_t(level), uint8_t(level * 3 / 4), uint8_t(level / 3)};
-            return {uint8_t(level), uint8_t(level), uint8_t(level)};
+            if (index < 64) return {float(level / 3.0f), float(level * 2 / 3.0f), float(11 + level * 15 / 16.0f)};
+            if (index < 128) return {float(level * 2 / 3.0f), float(level * 7 / 8.0f), float(level)};
+            if (index < 192) return {float(level), float(level * 3 / 4.0f), float(level / 3.0f)};
+            return {float(level), float(level), float(level)};
         }
-        case VisualEffect::Tunnel: return gradient(tunnel, index);
-        case VisualEffect::LiquidMetal: return gradient(metal, index);
-        case VisualEffect::Jellyfish: {
-            // The index packs independent cyan, violet and amber light levels.
-            const int cyan = index & 7, violet = (index >> 3) & 7, amber = index >> 6;
-            return {uint8_t(std::min(255, 2 + cyan * 10 + violet * 28 + amber * 79)),
-                    uint8_t(std::min(255, 5 + cyan * 33 + violet * 11 + amber * 60)),
-                    uint8_t(std::min(255, 17 + cyan * 33 + violet * 34 + amber * 30))};
-        }
-        case VisualEffect::MagneticStorm:
-            return index < 128 ? gradient(magneticBlue, index) : gradient(magneticPink, index - 128);
-        case VisualEffect::Surf: return gradient(surf, index);
-        case VisualEffect::Kaleidoscope: return gradient(crystal, index);
         case VisualEffect::NeonRain:
         case VisualEffect::Circuit: {
             const int level = index & 63;
@@ -225,25 +173,16 @@ Rgb effectColor(VisualEffect effect, int index) {
                 default: return gradient(amber, level);
             }
         }
-        case VisualEffect::LunarEclipse: {
-            if (index < 16) return gradient(night, index * 4);
-            if (index < 32) {
-                const int glow = index - 16;
-                return {uint8_t(3 + glow * 3), uint8_t(4 + glow), uint8_t(11 + glow)};
-            }
-            const int light = (index - 32) % 14, shadow = (index - 32) / 14;
-            return {uint8_t(8 + light * (270 - 3 * shadow) / 15),
-                    uint8_t(5 + light * (270 - 14 * shadow) / 15),
-                    uint8_t(8 + light * (280 - 16 * shadow) / 15)};
-        }
         case VisualEffect::Ink: {
             // The low and high nibbles carry the two dye concentrations.
             const int blue = index & 15, rose = index >> 4;
-            return {uint8_t(std::min(255, 2 + blue * 4 + rose * 16)),
-                    uint8_t(std::min(255, 3 + blue * 15 + rose * 4)),
-                    uint8_t(std::min(255, 9 + blue * 15 + rose * 12))};
+            return {float(std::min(255, 2 + blue * 4 + rose * 16)),
+                    float(std::min(255, 3 + blue * 15 + rose * 4)),
+                    float(std::min(255, 9 + blue * 15 + rose * 12))};
         }
         case VisualEffect::Morph:
+        case VisualEffect::Models:
+        case VisualEffect::Flame:
         case VisualEffect::Count: return {};
     }
     return {};
@@ -272,13 +211,13 @@ void EffectCycle::start(int option, uint32_t now, uint32_t seed) {
     random_ = option == 0;
     rng_ = seed ? seed : 1;
     started_ = now;
-    effect_ = static_cast<VisualEffect>(random_ ? int(randomStep(rng_) % EffectCount) : option - 1);
+    effect_ = static_cast<VisualEffect>(random_ ? int(randomStep(rng_) % AnimationCount) : option - 1);
 }
 
 bool EffectCycle::update(uint32_t now) {
     if (!random_ || age(now) < EffectMs) return false;
-    const int offset = 1 + randomStep(rng_) % (EffectCount - 1);
-    effect_ = static_cast<VisualEffect>((int(effect_) + offset) % EffectCount);
+    const int offset = 1 + randomStep(rng_) % (AnimationCount - 1);
+    effect_ = static_cast<VisualEffect>((int(effect_) + offset) % AnimationCount);
     started_ = now;
     return true;
 }
@@ -351,11 +290,16 @@ void VisualEffects::resumeMorph(uint32_t ageMs) {
 
 void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t brightness,
                                 uint32_t ageMs, uint32_t sequenceSeed) const {
+    if (effect == VisualEffect::Flame) {
+        for (int i = 0; i < 256; ++i)
+            palette[i] = LauncherScreen::colorRgb101010(i, brightness);
+        return;
+    }
     if (effect == VisualEffect::Morph) {
         const auto pose = morphPose(morphTime(ageMs), sequenceSeed);
         const auto layout = morphColorLayout(pose);
         const float blend = smootherStep(pose.progress);
-        MorphTint tints[MorphGeometry::MaxTints * MorphGeometry::MaxTints];
+        Rgb tints[MorphGeometry::MaxTints * MorphGeometry::MaxTints];
         for (int i = 0; i < layout.banks; ++i) {
             tints[i] = mixTint(MorphGeometry::Tints[pose.shape][i / layout.targetTints],
                                MorphGeometry::Tints[pose.next][i % layout.targetTints], blend);
@@ -372,54 +316,14 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
 
 void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uint32_t sequenceSeed) {
     switch (effect) {
-        case VisualEffect::Aurora: drawAurora(wire, ageMs); break;
-        case VisualEffect::Plasma: drawPlasma(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
-        case VisualEffect::Tunnel: drawTunnel(wire, ageMs); break;
-        case VisualEffect::LiquidMetal: drawMetal(wire, ageMs); break;
-        case VisualEffect::Jellyfish: drawJellyfish(wire, ageMs); break;
-        case VisualEffect::MagneticStorm: drawMagneticStorm(wire, ageMs); break;
-        case VisualEffect::Surf: drawSurf(wire, ageMs); break;
-        case VisualEffect::Kaleidoscope: drawKaleidoscope(wire, ageMs); break;
         case VisualEffect::NeonRain: drawRain(wire, ageMs); break;
-        case VisualEffect::LunarEclipse: drawEclipse(wire, ageMs); break;
         case VisualEffect::Ink: drawInk(wire, ageMs); break;
         case VisualEffect::Circuit: drawCircuit(wire, ageMs); break;
         case VisualEffect::Morph: drawMorph(wire, ageMs, sequenceSeed); break;
+        case VisualEffect::Models: break;
         case VisualEffect::Flame:
         case VisualEffect::Count: break;
-    }
-}
-
-void VisualEffects::drawAurora(uint8_t* wire, uint32_t ageMs) const {
-    const int phase = ageMs / 31 % 256;
-    uint32_t stars = 0x714293a1;
-    for (int x = 0; x < Width; ++x) {
-        const int fold = wave_[uint8_t(x * 9 + phase)] / 9;
-        const int greenBase = 37 + (wave_[uint8_t(x * 3 - phase)] - 128) / 15
-                                 + (wave_[uint8_t(x * 5 + phase)] - 128) / 24;
-        const int purpleBase = 48 + (wave_[uint8_t(x * 4 + phase)] - 128) / 17;
-        for (int y = 0; y < Height; ++y) {
-            const int dy = y - greenBase;
-            const int green = 107 + fold - std::abs(dy) * (dy > 0 ? 18 : 5);
-            const int purple = 76 + (32 - fold) - std::abs(y - purpleBase) * 11;
-            const int sky = randomStep(stars) % 79 == 0 ? 17 + wave_[uint8_t(x + y + phase)] / 12 : 0;
-            const int color = purple > std::max(sky, green) ? 128 + purple : std::clamp(green, sky, 127);
-            pixel2x(wire, x, y, color);
-        }
-    }
-}
-
-void VisualEffects::drawPlasma(uint8_t* wire, uint32_t ageMs) const {
-    const int phase = ageMs / 15 % 512;
-    for (int y = 0; y < Height; ++y) {
-        const int vertical = wave_[uint8_t(y * 7 - phase)];
-        for (int x = 0; x < Width; ++x) {
-            const int horizontal = wave_[uint8_t(x * 5 + phase)];
-            const int diagonal = wave_[uint8_t(x * 4 + y * 6 + phase / 2)];
-            const int cross = wave_[uint8_t((x - y) * 9 - phase + vertical / 3)];
-            pixel2x(wire, x, y, uint8_t((horizontal + vertical + diagonal + cross) / 3 + phase / 2));
-        }
     }
 }
 
@@ -442,212 +346,6 @@ void VisualEffects::drawStars(uint8_t* wire, uint32_t ageMs) const {
             if (trail == 0 && brightness > 58) pixel(wire, px + 1, py, hue + brightness / 2);
         }
     }
-}
-
-void VisualEffects::preparePolarMap() {
-    if (polarReady_) return;
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x) {
-            const float dx = x - Width / 2.0f, dy = y - Height / 2.0f;
-            const float radius = std::sqrt(dx * dx + dy * dy);
-            angle_[y][x] = int((std::atan2(dy, dx) + Pi) * (128 / Pi));
-            depth_[y][x] = unsigned(2750 / (radius + 5));
-            radius_[y][x] = int(radius + 0.5f);
-        }
-    polarReady_ = true;
-}
-
-void VisualEffects::drawTunnel(uint8_t* wire, uint32_t ageMs) {
-    preparePolarMap();
-    const int phase = ageMs / 13 % 256;
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x) {
-            const int angle = angle_[y][x], depth = depth_[y][x];
-            const int rim = wave_[uint8_t(depth * 3 - phase * 2)];
-            const int spiral = wave_[uint8_t(angle * 5 + depth + phase)];
-            const int brightRim = std::max(0, (rim - 172) * 2);
-            const int brightSpiral = std::max(0, (spiral - 205) * 2);
-            const int color = std::min(255, rim / 6 + brightRim + brightSpiral);
-            pixel2x(wire, x, y, color);
-        }
-}
-
-void VisualEffects::drawMetal(uint8_t* wire, uint32_t ageMs) {
-    struct Blob { int x, y, strength; };
-    Blob blobs[5];
-    const int phase = ageMs / 38 % 256;
-    constexpr int surface = 96;
-    for (int i = 0; i < 5; ++i) {
-        const int x = 12 + 18 * i + (wave_[uint8_t(phase * 2 + i * 53)] - 128) / 9;
-        const int y = 21 + (i % 2) * 19 + (wave_[uint8_t(phase * (i % 3 + 1) + i * 37)] - 128) / 9;
-        const int radius = 9 + (i * 3 % 5);
-        blobs[i] = {x, y, radius * radius * surface};
-    }
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x) {
-            int energy = 0;
-            for (const auto& blob : blobs) {
-                const int dx = x - blob.x, dy = y - blob.y;
-                energy += blob.strength / (dx * dx + dy * dy + 16);
-            }
-            field_[y][x] = energy;
-        }
-
-    for (int y = 0; y < Height; ++y) {
-        const auto* water = field_[y];
-        const auto* above = field_[std::max(0, y - 1)];
-        const auto* below = field_[std::min(y + 1, Height - 1)];
-        for (int x = 0; x < Width; ++x) {
-            const int energy = water[x];
-            int color = energy / 4;
-            if (energy >= surface) {
-                const int slopeX = water[std::max(0, x - 1)] - water[std::min(x + 1, Width - 1)];
-                const int slopeY = above[x] - below[x];
-                // Reflection bands bend with the local surface and brighten along the rim.
-                const int reflection = wave_[uint8_t(2 * slopeY + slopeX + 4 * y + phase)];
-                const int glint = std::max(0, int(wave_[uint8_t(slopeX - 4 * slopeY + x * 2 + phase)]) - 215);
-                const int rim = std::max(0, 21 - (energy - surface)) * 4;
-                color = std::min(255, 46 + reflection * reflection / 430 + glint + rim);
-            }
-            pixel2x(wire, x, y, color);
-        }
-    }
-}
-
-void VisualEffects::drawJellyfish(uint8_t* wire, uint32_t ageMs) {
-    std::memset(field_, 0, sizeof(field_));
-    const auto light = [&](int x, int y, unsigned channel, int amount) {
-        if (x < 0 || x >= Width || y < 0 || y >= Height) return;
-        auto& pixel = field_[y][x];
-        const unsigned shift = channel * 5;
-        const int combined = std::min(31, int((pixel >> shift) & 31) + amount);
-        pixel = (pixel & ~(31u << shift)) | (unsigned(combined) << shift);
-    };
-    uint32_t bubbles = 0xb9e45fb4;
-    const unsigned rise = ageMs / 115;
-    for (int i = 0; i < 75; ++i) {
-        const uint32_t seed = randomStep(bubbles);
-        const int x = (seed & 255) % Width;
-        const int y = (seed / 256 - rise * (1 + (seed & 1))) & (Height - 1);
-        light(x, y, 0, 3 + (seed & 3));
-    }
-
-    constexpr int anchorX[] = {17, 49, 77};
-    constexpr int anchorY[] = {22, 16, 30};
-    for (unsigned i = 0; i < 3; ++i) {
-        const int phase = ageMs / (25 + i * 4) % 256 + i * 83;
-        const int cx = anchorX[i] + (wave_[uint8_t(phase)] - 128) / 20;
-        const int cy = anchorY[i] + (wave_[uint8_t(phase + 64)] - 128) / 23;
-        const int radius = 9 + wave_[uint8_t(phase * 2)] / 57;
-        const int dome = 12 - (radius - 9);
-        const int radiusSquared = radius * radius;
-        for (int dx = -radius; dx <= radius; ++dx) {
-            const int belly = radiusSquared - dx * dx;
-            const int top = cy - dome * belly / radiusSquared;
-            const int bottom = cy + belly * 2 / radiusSquared;
-            for (int y = top; y <= bottom; ++y) {
-                const int edge = std::min(y - top, bottom - y);
-                const int stripe = wave_[uint8_t(dx * 14 + 6 * y + phase)] / 32;
-                const int opacity = std::max(0, 16 - edge * 5) + 6 + stripe;
-                light(cx + dx, y, i, opacity);
-                if (edge == 0) light(cx + dx, y - 1, i, 5);
-            }
-        }
-        for (int tentacle = -3; tentacle <= 3; ++tentacle) {
-            const int length = 22 + 2 * (3 - std::abs(tentacle));
-            const int base = cx + tentacle * (radius - 2) / 3;
-            for (int y = 0; y < length; ++y) {
-                const int swing = wave_[uint8_t(phase * 2 - y * 7 + tentacle * 17)] - 128;
-                const int dx = swing * (y + 3) / 350;
-                const int pulse = wave_[uint8_t(phase - y * 13)] / 48;
-                const int strength = 5 + (length - y) / 2 + pulse;
-                light(base + dx, cy + y, i, strength);
-                light(base + dx + 1, cy + y, i, strength / 3);
-            }
-        }
-    }
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x) {
-            const unsigned light = field_[y][x];
-            const unsigned cyan = (light >> 2) & 7;
-            const unsigned violet = (light >> 7) & 7;
-            const unsigned amber = (light >> 13) & 3;
-            pixel2x(wire, x, y, cyan | (violet << 3) | (amber << 6));
-        }
-}
-
-void VisualEffects::drawMagneticStorm(uint8_t* wire, uint32_t ageMs) const {
-    std::memset(wire, 0, LauncherScreen::Width * LauncherScreen::Height);
-    const int phase = ageMs / 17 % 256;
-    const int tilt = (wave_[uint8_t(phase)] - 128) / 7;
-    const int cosine = wave_[uint8_t(tilt + 64)] - 128;
-    const int sine = wave_[uint8_t(tilt)] - 128;
-    const int halfDistance = 52 + wave_[uint8_t(phase + 32)] / 32;
-    const int centerX = LauncherScreen::Width / 2;
-    const int centerY = LauncherScreen::Height / 2 + (wave_[uint8_t(phase + 80)] - 128) / 15;
-    const auto point = [&](int x, int y, uint8_t color) {
-        pixel(wire, centerX + (x * cosine - y * sine) / 127,
-              centerY + (x * sine + y * cosine) / 127, color);
-    };
-
-    // The arcs converge on the two poles. Bright heads pull fading trails along them.
-    for (int line = 0; line < 25; ++line) {
-        const int spread = 6 + 2 * line;
-        for (int particle = 0; particle < 20; ++particle) {
-            const int head = (particle * 256 / 20) + (phase * 3) + (line * 17);
-            for (int trail = 5; trail >= 0; --trail) {
-                const int angle = uint8_t(head - trail * 3);
-                const int x = (wave_[uint8_t(angle + 64)] - 128) * halfDistance / 127;
-                const int vertical = wave_[angle] - 128;
-                const int y = vertical * spread / 127;
-                const int hue = vertical < 0 ? 128 : 0;
-                const int value = 109 - trail * 13 - (line % 4) * 3;
-                point(x, y, hue + value);
-            }
-        }
-    }
-    for (int side : {-1, 1})
-        for (int y = -5; y <= 5; ++y)
-            for (int x = -5; x <= 5; ++x) {
-                const int distance = x * x + y * y;
-                if (distance <= 25) point(side * halfDistance + x, y, (side < 0 ? 128 : 0) + 127 - 3 * distance);
-            }
-}
-
-void VisualEffects::drawSurf(uint8_t* wire, uint32_t ageMs) const {
-    const int phase = ageMs / 15 % 256;
-    for (int x = 0; x < Width; ++x) {
-        const int swell = (wave_[uint8_t(x * 6 + phase)] - 128) / 3;
-        for (int y = 0; y < Height; ++y) {
-            const int front = uint8_t(y * 12 + x * 4 + swell - phase * 3);
-            const int wave = wave_[front];
-            const int ripples = wave_[uint8_t(y * 23 - x * 9 + phase * 2)];
-            const int widthVariation = (wave_[uint8_t(x * 11 + y * 7 - phase)] - 128) / 12;
-            const int lip = std::max(0, wave - 208 + widthVariation) * 3;
-            const int foam = std::max(0, lip - 85) * (ripples / 64);
-            const int color = std::min(255, 16 + wave / 5 + ripples / 10 + lip + foam);
-            pixel2x(wire, x, y, color);
-        }
-    }
-}
-
-void VisualEffects::drawKaleidoscope(uint8_t* wire, uint32_t ageMs) {
-    preparePolarMap();
-    const int phase = ageMs / 24 % 512;
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x) {
-            const int angle = (angle_[y][x] + phase / 2) & 63;
-            const int fold = std::min(angle, 63 - angle);
-            const int r = radius_[y][x];
-            const int a = uint8_t(r * 8 + fold * 9 + phase);
-            const int b = uint8_t(r * 10 - fold * 7 - phase);
-            const int cut = std::min(std::abs(a - 128), std::abs(b - 128));
-            const int facet = wave_[uint8_t((a ^ b) + phase / 2)];
-            const int edge = std::max(0, 29 - cut) * 6;
-            const int center = std::max(0, 14 - r) * 5;
-            const int color = std::min(255, facet * 3 / 5 + edge + center);
-            pixel2x(wire, x, y, color);
-        }
 }
 
 void VisualEffects::drawRain(uint8_t* wire, uint32_t ageMs) {
@@ -707,45 +405,6 @@ void VisualEffects::drawRain(uint8_t* wire, uint32_t ageMs) {
         pixel(wire, x, y, 64 + 25 + i % 11);
         pixel(wire, x, y - 1, 64 + 20);
         pixel(wire, x + 1, y - 2, 64 + 12);
-    }
-}
-
-void VisualEffects::drawEclipse(uint8_t* wire, uint32_t ageMs) const {
-    static constexpr struct Crater { int x, y, radius; } craters[] = {
-        {-9, -7, 7}, {10, 6, 8}, {4, -12, 5}, {-10, 11, 4},
-        {13, -5, 3}, {-1, 13, 3}, {-15, 4, 2}, {2, -3, 3},
-    };
-    constexpr int moonRadius = 23;
-    const int phase = ageMs / 75 % 256;
-    const int shadowX = (wave_[uint8_t(phase + 64)] - 128) * 70 / 127;
-    const int shadowY = 3 + (wave_[uint8_t(phase)] - 128) / 28;
-    uint32_t stars = 0x96463877;
-    for (int y = 0; y < Height; ++y) {
-        for (int x = 0; x < Width; ++x) {
-            const uint32_t star = randomStep(stars);
-            const int dx = x - Width / 2, dy = y - Height / 2;
-            const int radiusSquared = dx * dx + dy * dy;
-            const int sx = dx - shadowX, sy = dy - shadowY;
-            const int shadowSquared = sx * sx + sy * sy;
-            const int shadow = std::clamp((1160 - shadowSquared) / 37, 0, 15);
-            int color = 0;
-            if (radiusSquared <= moonRadius * moonRadius) {
-                int light = 12 - radiusSquared / 190 - (dx + dy) / 14;
-                light += int(star >> 30) / 2;
-                for (const auto& crater : craters) {
-                    const int cx = dx - crater.x, cy = dy - crater.y;
-                    const int distance = cx * cx + cy * cy;
-                    const int rim = crater.radius * crater.radius;
-                    if (distance <= rim) light += distance >= rim - crater.radius && cx + cy < 0 ? 1 : -3;
-                }
-                color = 32 + shadow * 14 + std::clamp(light, 0, 13);
-            } else if (radiusSquared < 750 && shadow > 5) {
-                color = 16 + (750 - radiusSquared) * (shadow - 5) / 160;
-            } else if (star % 53 == 0) {
-                color = 3 + wave_[uint8_t(phase * 5 + (star >> 16))] / 24;
-            }
-            pixel2x(wire, x, y, color);
-        }
     }
 }
 

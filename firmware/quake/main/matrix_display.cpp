@@ -16,6 +16,7 @@ extern "C" void displayInit(void) {
     cfg.i2sspeed = HUB75_I2S_CFG::HZ_10M;
     cfg.clkphase = false; cfg.double_buff = false;
     cfg.setPixelColorDepthBits(8);
+    cfg.exact_pwm = true;
     panel = new MatrixPanel_I2S_DMA(cfg);
     if (!panel->begin() || !panel->verifyIndexedFrame()) abort();
     panel->setBrightness8(255);

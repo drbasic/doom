@@ -86,7 +86,7 @@ void onConnected(ControllerPtr device) {
     controller = device;
     sampleValid = false;
     stateDue = true;
-    device->setColorLED(0, 40, 160);
+    device->setColorLED(0, 0, 0);
     digitalWrite(kStatusLed, HIGH);
     Serial.printf("CONNECTED: %s VID=%04x PID=%04x\n", device->getModelName().c_str(),
                   properties.vendor_id, properties.product_id);

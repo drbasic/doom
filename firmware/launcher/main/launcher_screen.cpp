@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include "portrait_panel_layout.h"
 #include "visual_effects.h"
 
@@ -10,10 +11,8 @@ extern "C" const uint8_t font8x8_basic[128][8];
 namespace {
 
 enum : uint8_t { Ink = 192, Copper, Muted, Cream, Amber, Highlight, FlameSwatch,
-                 AuroraSwatch, PlasmaSwatch, StarSwatch, TunnelSwatch,
-                 MetalSwatch, JellySwatch, MagneticSwatch, SurfSwatch, KaleidoscopeSwatch,
-                 RainSwatch, EclipseSwatch, InkSwatch, CircuitSwatch, MorphSwatch };
-static_assert(MorphSwatch - FlameSwatch + 1 == EffectCount);
+                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch };
+static_assert(ModelsSwatch - FlameSwatch + 1 == EffectCount);
 
 void rect(uint8_t* wire, int left, int top, int width, int height, uint8_t color) {
     for (int y = top; y < top + height; ++y)
@@ -38,7 +37,9 @@ void text(uint8_t* wire, int x, int y, const char* label, uint8_t color, int sca
         }
 }
 
-LauncherScreen::Rgb fireColor(unsigned index) {
+struct FireRgb { float red, green, blue; };
+
+FireRgb fireColor(float index) {
     static constexpr struct {
         unsigned index;
         LauncherScreen::Rgb rgb;
@@ -50,31 +51,57 @@ LauncherScreen::Rgb fireColor(unsigned index) {
     while (index > stops[next].index) ++next;
     const auto& a = stops[next - 1];
     const auto& b = stops[next];
-    const int offset = index - a.index, span = b.index - a.index;
-    return {
-        uint8_t(a.rgb.red + (b.rgb.red - a.rgb.red) * offset / span),
-        uint8_t(a.rgb.green + (b.rgb.green - a.rgb.green) * offset / span),
-        uint8_t(a.rgb.blue + (b.rgb.blue - a.rgb.blue) * offset / span),
+    const float fraction = (index - a.index) / (b.index - a.index);
+    const auto interpolate = [&](uint8_t LauncherScreen::Rgb::*channel) {
+        const auto slope = [&](unsigned left) {
+            return float(stops[left + 1].rgb.*channel - stops[left].rgb.*channel) /
+                   (stops[left + 1].index - stops[left].index);
+        };
+        const auto tangent = [](float left, float right) {
+            return left * right > 0 ? 2 * left * right / (left + right) : 0.0f;
+        };
+        const float span = b.index - a.index, segment = slope(next - 1);
+        const float start = next > 1 ? tangent(slope(next - 2), segment) : segment;
+        const float end = next + 1 < sizeof(stops) / sizeof(stops[0]) ? tangent(segment, slope(next)) : segment;
+        const float t = fraction, s = 1 - t;
+        return std::clamp((a.rgb.*channel) * s * s * (1 + 2 * t) + (b.rgb.*channel) * t * t * (3 - 2 * t)
+                          + span * t * s * (s * start - t * end), 0.0f, 255.0f);
     };
+    return {interpolate(&LauncherScreen::Rgb::red), interpolate(&LauncherScreen::Rgb::green),
+            interpolate(&LauncherScreen::Rgb::blue)};
+}
+
+uint32_t packFireColor(FireRgb color, uint8_t brightness) {
+    const float scale = brightness * (1023.0f / (255 * 255));
+    const auto channel = [&](float value) { return uint32_t(value * scale + 0.5f); };
+    return (channel(color.red) << 20) | (channel(color.green) << 10) | channel(color.blue);
 }
 
 }
 
-LauncherScreen::Rgb LauncherScreen::color(unsigned index) {
-    if (index < 128) return fireColor(index);
-    if (index < Ink) {
-        const auto fire = fireColor((index - 128) * 2);
-        return {uint8_t(9 + fire.red / 10), uint8_t(4 + fire.green / 16), uint8_t(8 + fire.blue / 16)};
-    }
+void LauncherScreen::fillFirePalette(uint32_t* palette, uint8_t brightness) {
+    for (int i = 0; i < 1024; ++i)
+        palette[i] = packFireColor(fireColor(i * (127.0f / 1023)), brightness);
+}
+
+uint32_t LauncherScreen::colorRgb101010(unsigned index, uint8_t brightness) {
     static constexpr Rgb ui[] = {
         {15, 5, 9}, {155, 68, 52}, {221, 196, 180},
         {255, 248, 230}, {255, 160, 40}, {255, 218, 111},
-        {255, 102, 37}, {37, 234, 161}, {240, 67, 157}, {137, 185, 255}, {160, 61, 255},
-        {159, 221, 241}, {160, 109, 250}, {76, 213, 255}, {69, 244, 200}, {255, 134, 133},
-        {255, 61, 171}, {231, 97, 68}, {107, 132, 255}, {71, 255, 169},
-        {133, 225, 255},
+        {255, 102, 37}, {137, 185, 255}, {255, 61, 171},
+        {107, 132, 255}, {71, 255, 169}, {133, 225, 255}, {211, 172, 111},
     };
-    return index - Ink < sizeof(ui) / sizeof(ui[0]) ? ui[index - Ink] : Rgb{};
+    FireRgb color{};
+    if (index < 128) {
+        color = fireColor(index);
+    } else if (index < Ink) {
+        const auto fire = fireColor((index - 128) * 2);
+        color = {9 + fire.red / 10, 4 + fire.green / 16, 8 + fire.blue / 16};
+    } else if (index - Ink < sizeof(ui) / sizeof(ui[0])) {
+        const auto entry = ui[index - Ink];
+        color = {float(entry.red), float(entry.green), float(entry.blue)};
+    }
+    return packFireColor(color, brightness);
 }
 
 uint32_t LauncherScreen::nextRandom() {
@@ -85,6 +112,7 @@ uint32_t LauncherScreen::nextRandom() {
 }
 
 void LauncherScreen::advance() {
+    std::memcpy(previousHeat_, heat_, sizeof(heat_));
     for (int i = 0; i < FuelPoints; ++i) {
         if ((steps_ + i * 3) % 19 == 0) targets_[i] = 64 + nextRandom() % 192;
         fuel_[i] = (3 * fuel_[i] + targets_[i]) / 4;
@@ -92,8 +120,10 @@ void LauncherScreen::advance() {
     ++steps_;
     for (int x = 0; x < HeatWidth; ++x) {
         const int point = x / FuelSpacing, part = x % FuelSpacing;
-        const int fuel = (fuel_[point] * (FuelSpacing - part) + fuel_[point + 1] * part) / FuelSpacing;
-        heat_[HeatHeight - 1][x] = std::min(255, fuel + int(nextRandom() & 63));
+        const int mix = part * part * (3 * FuelSpacing - 2 * part) * 256 /
+                        (FuelSpacing * FuelSpacing * FuelSpacing);
+        const int fuel = (fuel_[point] * (256 - mix) + fuel_[point + 1] * mix) / 256;
+        heat_[HeatHeight - 1][x] = std::min(255, fuel + 26);
     }
     // Advance from the top so every cell reads the previous heat from below.
     for (int y = 0; y < HeatHeight - 1; ++y) {
@@ -101,15 +131,46 @@ void LauncherScreen::advance() {
         const uint8_t* deep = heat_[std::min(y + 2, HeatHeight - 1)];
         for (int x = 0; x < HeatWidth; ++x) {
             const int energy = (next[std::max(x - 1, 0)] + next[x] + next[std::min(x + 1, HeatWidth - 1)] + deep[x]) / 4;
-            heat_[y][x] = std::max(0, energy - 2 - int(nextRandom() & 3));
+            heat_[y][x] = std::max(0, energy - 3);
+        }
+    }
+}
+
+void LauncherScreen::drawFire1024(uint16_t* wire, unsigned elapsedMs, unsigned intervalMs) const {
+    const int fraction = std::min(elapsedMs, intervalMs) * 256 / intervalMs;
+    for (int y = 0; y < Height; ++y) {
+        const int top = y / 2, bottom = std::min(top + 1, HeatHeight - 1), fy = y % 2;
+        for (int x = 0; x < Width; ++x) {
+            const int left = x / 2, right = std::min(left + 1, HeatWidth - 1), fx = x % 2;
+            const auto interpolate = [&](const auto& field) {
+                const int a = field[top][left] * (2 - fx) + field[top][right] * fx;
+                const int b = field[bottom][left] * (2 - fx) + field[bottom][right] * fx;
+                return a * (2 - fy) + b * fy;
+            };
+            const int heat = interpolate(previousHeat_) * (256 - fraction) + interpolate(heat_) * fraction;
+            wire[arcadePanelWireIndex(x, y)] = (heat * 1023 + 130560) / 261120;
         }
     }
 }
 
 void LauncherScreen::drawFire(uint8_t* wire) const {
-    for (int y = 0; y < Height; ++y)
-        for (int x = 0; x < Width; ++x)
-            wire[arcadePanelWireIndex(x, y)] = heat_[y / 2][x / 2] / 2;
+    // Interpolate the half-resolution heat field before quantizing to the fire palette.
+    static constexpr int threshold[4][4] = {
+        {0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5},
+    };
+    for (int y = 0; y < Height; ++y) {
+        const auto* top = heat_[y / 2];
+        const auto* bottom = heat_[std::min(y / 2 + 1, HeatHeight - 1)];
+        const int fy = y % 2;
+        for (int x = 0; x < Width; ++x) {
+            const int left = x / 2, right = std::min(left + 1, HeatWidth - 1), fx = x % 2;
+            const int upper = top[left] * (2 - fx) + top[right] * fx;
+            const int lower = bottom[left] * (2 - fx) + bottom[right] * fx;
+            const int heat = upper * (2 - fy) + lower * fy;
+            const int index = (heat * 2 + threshold[y % 4][x % 4]) / 16;
+            wire[arcadePanelWireIndex(x, y)] = std::min(127, index);
+        }
+    }
 }
 
 void LauncherScreen::draw(uint8_t* wire, const char* const* titles, int count, int selected,

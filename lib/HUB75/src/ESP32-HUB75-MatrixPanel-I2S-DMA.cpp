@@ -131,7 +131,9 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
 
     ESP_LOGW("I2S-DMA", "lsbMsbTransitionBit of %d gives %d Hz refresh rate.", lsbMsbTransitionBit, actualRefreshRate);
 
-    if (actualRefreshRate > m_cfg.min_refresh_rate)
+    const int depth = m_cfg.getPixelColorDepthBits();
+    const bool exactSchedule = m_cfg.exact_pwm && (depth == 8 || depth == 10);
+    if (exactSchedule ? lsbMsbTransitionBit == (depth == 8 ? 7 : 8) : actualRefreshRate > m_cfg.min_refresh_rate)
       break;
 
     if (lsbMsbTransitionBit < m_cfg.getPixelColorDepthBits() - 1)
@@ -691,15 +693,32 @@ void MatrixPanel_I2S_DMA::setBrightnessOE(uint8_t brt, const int _buff_id)
 
       char rightshift = std::max(bitplane - bitshift - 2, 0);
       // calculate the OE disable period by brightness, and also blanking
-      int brightness_in_x_pixels = ((_width - _blank) * brt) >> (7 + rightshift);
-      brightness_in_x_pixels = (brightness_in_x_pixels >> 1) | (brightness_in_x_pixels & 1);
+      int brightness_in_x_pixels;
+      const bool exact8 = _depth == 8 && lsbMsbTransitionBit == 7 && _width >= 128 + 2 * _blank;
+      const bool exact10 = _depth == 10 && lsbMsbTransitionBit == 8 && _width >= 256 + 2 * _blank;
+      const bool exactPwm = m_cfg.exact_pwm && (exact8 || exact10);
+      if (exactPwm)
+      {
+        // LAT updates at the end of a transfer. OE therefore lights the plane
+        // latched by the preceding transfer. The sequence ends in 8, 9, 9, 0:
+        // OE in both 9 slots lasts 256 clocks, and OE in slot 0 adds another
+        // 256 clocks to plane 9, giving it 512 in total.
+        const int clocks = colouridx == 0 ? (exact8 ? 128 : 256) : 1 << (colouridx - 1);
+        brightness_in_x_pixels = (clocks * brt + 127) / 255;
+      }
+      else
+      {
+        brightness_in_x_pixels = ((_width - _blank) * brt) >> (7 + rightshift);
+        brightness_in_x_pixels = (brightness_in_x_pixels >> 1) | (brightness_in_x_pixels & 1);
+      }
 
       // switch pointer to a row for a specific color index
       ESP32_I2S_DMA_STORAGE_TYPE *row = fb->rowBits[row_idx]->getDataPtr(colouridx);
 
       // define range of Output Enable on the center of the row
-      int x_coord_max = (_width + brightness_in_x_pixels + 1) >> 1;
       int x_coord_min = (_width - brightness_in_x_pixels + 0) >> 1;
+      int x_coord_max = exactPwm ? x_coord_min + brightness_in_x_pixels
+                                 : (_width + brightness_in_x_pixels + 1) >> 1;
       int x_coord = _width;
       do
       {
@@ -1025,35 +1044,47 @@ bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrame(
     const uint16_t* palette, const uint16_t* xMap, const uint16_t* yMap,
     uint16_t* previous, bool previousValid, uint32_t& changedPixels)
 {
-    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, palette, nullptr, false,
-                                xMap, yMap, previous, previousValid, changedPixels);
+    return drawIndexedFrameImpl<uint8_t, 256>(source, sourceWidth, sourceHeight, palette, nullptr, false,
+                                xMap, yMap, previous, previousValid, changedPixels, &indexedPaletteBits_[0][0]);
 }
 
 bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrameRgb888(
     const uint8_t* source, int sourceWidth, int sourceHeight,
     const uint32_t* palette, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels)
 {
-    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette, false,
-                                xMap, yMap, nullptr, false, changedPixels);
+    return drawIndexedFrameImpl<uint8_t, 256>(source, sourceWidth, sourceHeight, nullptr, palette, false,
+                                xMap, yMap, nullptr, false, changedPixels, &indexedPaletteBits_[0][0]);
 }
 
 bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrameRgb101010(
     const uint8_t* source, int sourceWidth, int sourceHeight,
     const uint32_t* palette, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels)
 {
-    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette, true,
-                                xMap, yMap, nullptr, false, changedPixels);
+    return drawIndexedFrameImpl<uint8_t, 256>(source, sourceWidth, sourceHeight, nullptr, palette, true,
+                                xMap, yMap, nullptr, false, changedPixels, &indexedPaletteBits_[0][0]);
 }
 
+bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrame1024(
+    const uint16_t* source, int sourceWidth, int sourceHeight, const uint32_t* palette,
+    uint8_t* scratch, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels, bool linearPwm)
+{
+    if (linearPwm)
+        return drawIndexedFrameImpl<uint16_t, 1024, true>(source, sourceWidth, sourceHeight, nullptr, palette, true,
+                                                         xMap, yMap, nullptr, false, changedPixels, scratch);
+    return drawIndexedFrameImpl<uint16_t, 1024>(source, sourceWidth, sourceHeight, nullptr, palette, true,
+                                               xMap, yMap, nullptr, false, changedPixels, scratch);
+}
+
+template <typename Index, int PaletteSize, bool LinearPwm>
 bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedFrameImpl(
-    const uint8_t* source, int sourceWidth, int sourceHeight,
+    const Index* source, int sourceWidth, int sourceHeight,
     const uint16_t* palette, const uint32_t* paletteRgb888, bool rgb101010, const uint16_t* xMap, const uint16_t* yMap,
-    uint16_t* previous, bool previousValid, uint32_t& changedPixels)
+    uint16_t* previous, bool previousValid, uint32_t& changedPixels, uint8_t* paletteBits)
 {
 #if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(NO_CIE1931)
     return false;
 #else
-    if (!initialized || !source || (!palette && !paletteRgb888) || !xMap || !yMap
+    if (!initialized || !source || !paletteBits || (!palette && !paletteRgb888) || !xMap || !yMap
         || sourceWidth <= 0 || sourceHeight <= 0 || getRotation() != 0
         || PIXELS_PER_ROW > 512) return false;
     for (int x = 0; x < PIXELS_PER_ROW; ++x)
@@ -1071,11 +1102,12 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
 #endif
     if (paletteRgb888 || !indexedPaletteValid_ || memcmp(indexedPalette565_, palette, sizeof(indexedPalette565_)))
     {
-        for (int index = 0; index < 256; ++index)
+        for (int index = 0; index < PaletteSize; ++index)
         {
             uint16_t red, green, blue;
             if (rgb101010) {
                 const auto linearize = [](uint32_t channel) {
+                    if (LinearPwm) return uint16_t((channel & 1023) << 6);
                     const uint32_t scaled = (channel & 1023) * 255;
                     const uint32_t lower = scaled / 1023, fraction = scaled % 1023;
                     if (!fraction) return lumConvTab[lower];
@@ -1103,7 +1135,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
             for (int bit = 0; bit < depth; ++bit)
             {
                 const uint16_t mask = PIXEL_COLOR_MASK_BIT(bit, MASK_OFFSET);
-                indexedPaletteBits_[bit][index] = ((red & mask) ? 1 : 0)
+                paletteBits[bit * PaletteSize + index] = ((red & mask) ? 1 : 0)
                     | ((green & mask) ? 2 : 0) | ((blue & mask) ? 4 : 0);
             }
         }
@@ -1114,20 +1146,20 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings.paletteUs = micros() - profileStarted;
 #endif
-    uint8_t upperIndex[512], lowerIndex[512];
+    Index upperIndex[512], lowerIndex[512];
     changedPixels = previous ? 0 : 2 * rows * width;
     for (int y = 0; y < rows; ++y)
     {
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         profileStarted = micros();
 #endif
-        const uint8_t* upper = source + yMap[y] * sourceWidth;
-        const uint8_t* lower = source + yMap[y + rows] * sourceWidth;
+        const Index* upper = source + yMap[y] * sourceWidth;
+        const Index* lower = source + yMap[y + rows] * sourceWidth;
         uint16_t* previousUpper = previous ? previous + y * width : nullptr;
         uint16_t* previousLower = previous ? previousUpper + rows * width : nullptr;
         for (int x = 0; x < width; ++x)
         {
-            const uint8_t top = upper[xMap[x]], bottom = lower[xMap[x]];
+            const Index top = upper[xMap[x]], bottom = lower[xMap[x]];
             upperIndex[x] = top;
             lowerIndex[x] = bottom;
             if (previous) {
@@ -1149,7 +1181,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
         uint16_t* row = fb->rowBits[y]->data;
         for (int bit = 0; bit < depth; ++bit)
         {
-            const uint8_t* colors = indexedPaletteBits_[bit];
+            const uint8_t* colors = paletteBits + bit * PaletteSize;
             uint16_t* destination = row + bit * width;
             int x = 0;
             if ((width & 1) == 0)

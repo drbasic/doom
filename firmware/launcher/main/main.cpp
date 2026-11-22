@@ -16,6 +16,7 @@
 #include <idle_demo_timer.h>
 #include "portrait_panel_layout.h"
 #include "launcher_screen.h"
+#include "model_demo.h"
 #include "menu_selection.h"
 #include "sd_transfer.h"
 #include "visual_effects.h"
@@ -76,6 +77,7 @@ extern "C" void app_main(void) {
     cfg.clkphase = false;
     cfg.double_buff = false;
     cfg.setPixelColorDepthBits(10);
+    cfg.exact_pwm = true;
     auto* panel = new MatrixPanel_I2S_DMA(cfg);
     panel->setBrightness8(0);
     if (!panel->begin()) abort();
@@ -87,9 +89,12 @@ extern "C" void app_main(void) {
     panel->setBrightness8(255);
 
     auto* wire = static_cast<uint8_t*>(heap_caps_malloc(WireWidth * WireHeight, MALLOC_CAP_SPIRAM));
+    auto* fireWire = static_cast<uint16_t*>(heap_caps_malloc(WireWidth * WireHeight * sizeof(uint16_t), MALLOC_CAP_SPIRAM));
+    auto* firePalette = static_cast<uint32_t*>(heap_caps_malloc(1024 * sizeof(uint32_t), MALLOC_CAP_SPIRAM));
+    auto* fireScratch = static_cast<uint8_t*>(heap_caps_malloc(1024 * cfg.getPixelColorDepthBits(), MALLOC_CAP_SPIRAM));
     void* screenMemory = heap_caps_malloc(sizeof(LauncherScreen), MALLOC_CAP_SPIRAM);
     void* effectMemory = heap_caps_malloc(sizeof(VisualEffects), MALLOC_CAP_SPIRAM);
-    if (!wire || !screenMemory || !effectMemory) abort();
+    if (!wire || !fireWire || !firePalette || !fireScratch || !screenMemory || !effectMemory) abort();
     auto& screen = *new (screenMemory) LauncherScreen;
     auto& effects = *new (effectMemory) VisualEffects;
     for (int x = 0; x < WireWidth; ++x) xMap[x] = x;
@@ -115,25 +120,37 @@ extern "C" void app_main(void) {
     usb_serial_jtag_vfs_use_driver();
 
     GamepadLink::Host host;
+    host.color(0, 0, 0);
     GamepadLink::Parser parser;
     MenuSelection selection;
     ArcadeExitHold exitHold;
     EffectCycle effectCycle;
+    ModelDemo modelDemo;
+    bool modelDemoOpen = false;
     const int gameCount = installedGameCount();
     const char* titles[sizeof(games) / sizeof(games[0])];
     for (int i = 0; i < gameCount; ++i) titles[i] = games[i].title;
     uint32_t lastActivity = esp_timer_get_time() / 1000;
     uint32_t lastDraw = 0, lastUsbCommand = lastActivity;
+    uint32_t lastFireStep = 0;
+    int firePaletteBrightness = -1;
     uint32_t lastLaunchError = lastActivity - LaunchErrorMs;
     char command[2300];
     size_t used = 0;
     bool overflow = false;
     const auto startEffect = [&](int option, uint32_t now) {
+        if (modelDemoOpen) modelDemo.stop();
+        modelDemoOpen = false;
+        if (option == int(VisualEffect::Models) + 1) {
+            if (!modelDemo.start()) return false;
+            modelDemoOpen = true;
+        }
         selection.showAnimation(gameCount, option);
         effectCycle.start(option, now, esp_random());
         effects.resetMorph();
         lastDraw = 0;
         printf("ARCADE: effect %s (%s)\n", effectCommand(effectCycle.effect()), effectCycle.random() ? "random" : "fixed");
+        return true;
     };
     const auto handleGamepad = [&](uint32_t now) {
         const bool ready = host.ready(now);
@@ -144,7 +161,8 @@ extern "C" void app_main(void) {
 
         const bool options = s.misc & 4;
         const auto previousPage = selection.page();
-        const auto action = selection.update(gameCount, ready, axis(s.ly, s.dpad, 1, 2),
+        const int vertical = axis(s.ly, s.dpad, 1, 2);
+        const auto action = selection.update(gameCount, ready, vertical,
             axis(s.lx, s.dpad, 8, 4), s.buttons & 1, (s.buttons & 2) || options, !sdTransferBusy());
         if (exitHold.update(ready && options, now)) selection.showGames();
         if (previousPage != selection.page()) {
@@ -156,6 +174,10 @@ extern "C" void app_main(void) {
             lastLaunchError = now;
         } else if (action == MenuSelection::Action::StartEffect) {
             startEffect(selection.effectOption(), now);
+        } else if (selection.page() == MenuSelection::Page::Animation && modelDemoOpen) {
+            if (action == MenuSelection::Action::AnimationUp) modelDemo.togglePoints();
+            if (action == MenuSelection::Action::AnimationLeft || action == MenuSelection::Action::AnimationRight)
+                modelDemo.next(action == MenuSelection::Action::AnimationLeft ? -1 : 1, effectCycle.age(now));
         } else if (selection.page() == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Morph) {
             effects.rotateMorph(ready ? s.rx : 0, ready ? s.ry : 0, effectCycle.age(now));
             if (action == MenuSelection::Action::AnimationLeft || action == MenuSelection::Action::AnimationRight) {
@@ -212,8 +234,7 @@ extern "C" void app_main(void) {
                             lastDraw = 0;
                             puts("FILE OK effects");
                         } else if (option >= 0) {
-                            startEffect(option, esp_timer_get_time() / 1000);
-                            puts("FILE OK effect");
+                            puts(startEffect(option, esp_timer_get_time() / 1000) ? "FILE OK effect" : "FILE ERROR model_data");
                         } else {
                             puts("FILE ERROR effect");
                         }
@@ -240,6 +261,10 @@ extern "C" void app_main(void) {
         if (copying) lastActivity = now;
         uint32_t elapsed = now - lastActivity;
         const auto page = selection.page();
+        if (modelDemoOpen && page != MenuSelection::Page::Animation) {
+            modelDemo.stop();
+            modelDemoOpen = false;
+        }
         if (page == MenuSelection::Page::Games && elapsed >= IdleDemoMs) {
             puts("ARCADE: idle -> Doom demos");
             requestLaunch(ArcadeBoot::Game::Doom, true);
@@ -250,18 +275,31 @@ extern "C" void app_main(void) {
             effects.resetMorph();
             printf("ARCADE: effect %s (random)\n", effectCommand(effectCycle.effect()));
         }
-        if (!lastDraw || uint32_t(now - lastDraw) >= (copying ? 160 : 40)) {
+        const bool fire = page == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Flame;
+        constexpr uint32_t fireStepMs = 40;
+        if (fire && (!lastFireStep || now - lastFireStep >= fireStepMs)) {
+            lastFireStep = now;
+            screen.advance();
+        }
+        if (!fire) lastFireStep = 0;
+        if (!lastDraw || uint32_t(now - lastDraw) >= (copying ? 160 : fire ? 20 : 40)) {
             lastDraw = now;
             if (page == MenuSelection::Page::Animation) {
                 const auto effect = effectCycle.effect();
                 const uint32_t age = effectCycle.age(now);
                 const uint32_t seed = effectCycle.sequenceSeed();
-                effects.fillPalette(palette, effect, effectCycle.brightness(now), age, seed);
                 menuPalette = false;
-                if (effect == VisualEffect::Flame) {
-                    screen.advance();
-                    screen.drawFire(wire);
+                if (modelDemoOpen) {
+                    modelDemo.draw(wire, palette, age);
+                } else if (fire) {
+                    const uint8_t brightness = effectCycle.brightness(now);
+                    if (firePaletteBrightness != brightness) {
+                        LauncherScreen::fillFirePalette(firePalette, brightness);
+                        firePaletteBrightness = brightness;
+                    }
+                    screen.drawFire1024(fireWire, now - lastFireStep, fireStepMs);
                 } else {
+                    effects.fillPalette(palette, effect, effectCycle.brightness(now), age, seed);
                     effects.draw(wire, effect, age, seed);
                 }
             } else {
@@ -280,10 +318,10 @@ extern "C" void app_main(void) {
                 }
             }
             uint32_t changed;
-            const bool morph = page == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Morph;
-            const bool drawn = morph
-                ? panel->drawIndexedFrameRgb101010(wire, WireWidth, WireHeight, palette, xMap, yMap, changed)
-                : panel->drawIndexedFrameRgb888(wire, WireWidth, WireHeight, palette, xMap, yMap, changed);
+            const bool drawn = fire
+                ? panel->drawIndexedFrame1024(fireWire, WireWidth, WireHeight, firePalette, fireScratch, xMap, yMap,
+                                              changed)
+                : panel->drawIndexedFrameRgb101010(wire, WireWidth, WireHeight, palette, xMap, yMap, changed);
             if (!drawn)
                 abort();
         }

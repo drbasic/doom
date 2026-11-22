@@ -321,6 +321,7 @@ struct HUB75_I2S_CFG
   // Minimum refresh / scan rate needs to be configured on start due to LSBMSB_TRANSITION_BIT calculation in allocateDMAmemory()
   // Set this to '1' to get all colour depths displayed with correct BCM time weighting.
   uint8_t min_refresh_rate;
+  bool exact_pwm = false;
 
   // Swap red and blue in this many columns from the start of the shift stream.
   uint16_t swap_red_blue_columns = 0;
@@ -524,6 +525,10 @@ public:
   bool drawIndexedFrameRgb101010(const uint8_t* source, int sourceWidth, int sourceHeight,
                                  const uint32_t* palette, const uint16_t* xMap,
                                  const uint16_t* yMap, uint32_t& changedPixels);
+  // Source indices must be below 1024. Scratch needs 1024 bytes per DMA plane.
+  bool drawIndexedFrame1024(const uint16_t* source, int sourceWidth, int sourceHeight,
+                            const uint32_t* palette, uint8_t* scratch, const uint16_t* xMap,
+                            const uint16_t* yMap, uint32_t& changedPixels, bool linearPwm = false);
   bool verifyIndexedFrame(bool useRgb888 = false);
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
   struct FrameTimings {
@@ -818,10 +823,11 @@ protected:
   // ------- PRIVATE -------
 private:
 
-  bool drawIndexedFrameImpl(const uint8_t* source, int sourceWidth, int sourceHeight,
+  template <typename Index, int PaletteSize, bool LinearPwm = false>
+  bool drawIndexedFrameImpl(const Index* source, int sourceWidth, int sourceHeight,
                             const uint16_t* palette, const uint32_t* paletteRgb888, bool rgb101010,
                             const uint16_t* xMap, const uint16_t* yMap, uint16_t* previous,
-                            bool previousValid, uint32_t& changedPixels);
+                            bool previousValid, uint32_t& changedPixels, uint8_t* paletteBits);
   uint8_t indexedPaletteBits_[PIXEL_COLOR_DEPTH_BITS_MAX][256] = {};
   uint16_t indexedPalette565_[256] = {};
   bool indexedPaletteValid_ = false;

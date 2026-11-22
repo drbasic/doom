@@ -3,8 +3,7 @@
 #include <stdint.h>
 
 enum class VisualEffect : uint8_t {
-    Flame, Aurora, Plasma, Starfield, Tunnel, LiquidMetal, Jellyfish, MagneticStorm, Surf, Kaleidoscope,
-    NeonRain, LunarEclipse, Ink, Circuit, Morph, Count,
+    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, Count,
 };
 constexpr int EffectCount = static_cast<int>(VisualEffect::Count);
 constexpr int EffectOptions = EffectCount + 1;
@@ -41,25 +40,14 @@ public:
 
 private:
     static constexpr int Width = 96, Height = 64;
-    void drawAurora(uint8_t* wire, uint32_t ageMs) const;
-    void drawPlasma(uint8_t* wire, uint32_t ageMs) const;
     void drawStars(uint8_t* wire, uint32_t ageMs) const;
-    void drawTunnel(uint8_t* wire, uint32_t ageMs);
-    void drawMetal(uint8_t* wire, uint32_t ageMs);
-    void drawJellyfish(uint8_t* wire, uint32_t ageMs);
-    void drawMagneticStorm(uint8_t* wire, uint32_t ageMs) const;
-    void drawSurf(uint8_t* wire, uint32_t ageMs) const;
-    void drawKaleidoscope(uint8_t* wire, uint32_t ageMs);
     void drawRain(uint8_t* wire, uint32_t ageMs);
-    void drawEclipse(uint8_t* wire, uint32_t ageMs) const;
     void drawInk(uint8_t* wire, uint32_t ageMs) const;
     void drawCircuit(uint8_t* wire, uint32_t ageMs) const;
     void drawMorph(uint8_t* wire, uint32_t ageMs, uint32_t sequenceSeed);
     int64_t morphTime(uint32_t ageMs) const;
-    void preparePolarMap();
 
     uint8_t wave_[256];
-    uint8_t angle_[Height][Width], depth_[Height][Width], radius_[Height][Width];
     uint16_t field_[Height][Width];
     static constexpr int MorphGroupCapacity = 768;
     struct MorphGroup { int x, y, z, count; };
@@ -80,5 +68,4 @@ private:
     bool morphManual_ = false;
     uint32_t morphRotatedAt_ = 0;
     float morphYaw_ = 0, morphPitch_ = 0;
-    bool polarReady_ = false;
 };
