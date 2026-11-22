@@ -4,6 +4,17 @@
 // Sprite_TM saves the day again...
 // https://www.esp32.com/viewtopic.php?f=2&t=30584
 #include "rom/cache.h"
+
+static void IRAM_ATTR flushDmaCache(const void* data, size_t size)
+{
+  // PSRAM DMA allocations are 64-byte aligned. The S3 ROM write-back needs
+  // complete cache lines, including for the single-pixel update path.
+  constexpr uintptr_t mask = 63;
+  const uintptr_t address = reinterpret_cast<uintptr_t>(data);
+  const uintptr_t start = address & ~mask;
+  const uintptr_t end = (address + size + mask) & ~mask;
+  Cache_WriteBack_Addr(start, end - start);
+}
 #endif
 
 /* This replicates same function in rowBitStruct, but due to induced inlining it might be MUCH faster
@@ -51,6 +62,15 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
   ESP_LOGI("I2S-DMA", "Free SPIRAM: %d", heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
 
   size_t allocated_fb_memory = 0;
+#if defined(SPIRAM_DMA_BUFFER)
+  constexpr size_t dmaPayloadLimit = DMA_MAX & ~size_t(63);
+  if ((PIXELS_PER_ROW * sizeof(ESP32_I2S_DMA_STORAGE_TYPE)) % 64 != 0) {
+    ESP_LOGE("I2S-DMA", "PSRAM DMA requires 64-byte aligned colour planes");
+    return false;
+  }
+#else
+  constexpr size_t dmaPayloadLimit = DMA_MAX;
+#endif
 
   int fbs_required = (m_cfg.double_buff) ? 2 : 1;
 
@@ -136,11 +156,12 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
    *          give this library's DMA output memory allocation approach is by the row.
    */
 	
-  int    dma_descs_per_row_1cdepth	 	= (frame_buffer[0].rowBits[0]->getColorDepthSize(true) + DMA_MAX - 1 ) / DMA_MAX;
-  size_t last_dma_desc_bytes_1cdepth    = (frame_buffer[0].rowBits[0]->getColorDepthSize(true) % DMA_MAX);
-  
-  int    dma_descs_per_row_all_cdepths	  = (frame_buffer[0].rowBits[0]->getColorDepthSize(false) + DMA_MAX - 1 ) / DMA_MAX;
-  size_t last_dma_desc_bytes_all_cdepths  = (frame_buffer[0].rowBits[0]->getColorDepthSize(false) % DMA_MAX);
+  const size_t planeBytes = frame_buffer[0].rowBits[0]->getColorDepthSize(true);
+  const size_t rowBytes = frame_buffer[0].rowBits[0]->getColorDepthSize(false);
+  const int dma_descs_per_row_1cdepth = (planeBytes + dmaPayloadLimit - 1) / dmaPayloadLimit;
+  const size_t last_dma_desc_bytes_1cdepth = planeBytes - (dma_descs_per_row_1cdepth - 1) * dmaPayloadLimit;
+  const int dma_descs_per_row_all_cdepths = (rowBytes + dmaPayloadLimit - 1) / dmaPayloadLimit;
+  const size_t last_dma_desc_bytes_all_cdepths = rowBytes - (dma_descs_per_row_all_cdepths - 1) * dmaPayloadLimit;
 
   // Logging the calculated values
   ESP_LOGV("I2S-DMA", "dma_descs_per_row_1cdepth: %d", dma_descs_per_row_1cdepth);
@@ -196,12 +217,12 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
 	  // Link and send all colour data, all passes of everything in one hit. 1 bit colour at least...
 	  for (int dma_desc_all = 0; dma_desc_all < dma_descs_per_row_all_cdepths; dma_desc_all++) 
 	  {
-			size_t payload_bytes = (dma_desc_all == (dma_descs_per_row_all_cdepths-1)) ? last_dma_desc_bytes_all_cdepths:DMA_MAX;
+			size_t payload_bytes = (dma_desc_all == (dma_descs_per_row_all_cdepths-1)) ? last_dma_desc_bytes_all_cdepths:dmaPayloadLimit;
 			
 			// Log the current descriptor number and the payload size being used.
 			//ESP_LOGV("I2S-DMA", "Processing dma_desc_all: %d, payload_bytes: %zu, memory location: %p", dma_desc_all, payload_bytes, (frame_buffer[fb].rowBits[row]->getDataPtr(0)+(dma_desc_all*(DMA_MAX/sizeof(ESP32_I2S_DMA_STORAGE_TYPE)))));
 				
-		    dma_bus.create_dma_desc_link(frame_buffer[fb].rowBits[row]->getDataPtr(0)+(dma_desc_all*(DMA_MAX/sizeof(ESP32_I2S_DMA_STORAGE_TYPE))), payload_bytes, (fb==1));
+		    dma_bus.create_dma_desc_link(frame_buffer[fb].rowBits[row]->getDataPtr(0)+(dma_desc_all*(dmaPayloadLimit/sizeof(ESP32_I2S_DMA_STORAGE_TYPE))), payload_bytes, (fb==1));
 			_dmadescriptor_count++;
 			
 			// Log the updated descriptor count after each operation.
@@ -220,12 +241,12 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
 			  // Link and send all colour data, all passes of everything in one hit.
 			  for (int dma_desc_1cdepth = 0; dma_desc_1cdepth < dma_descs_per_row_1cdepth; dma_desc_1cdepth++) 
 			  {		  
-				size_t payload_bytes = (dma_desc_1cdepth == (dma_descs_per_row_1cdepth-1)) ? last_dma_desc_bytes_1cdepth:DMA_MAX;
+				size_t payload_bytes = (dma_desc_1cdepth == (dma_descs_per_row_1cdepth-1)) ? last_dma_desc_bytes_1cdepth:dmaPayloadLimit;
 				
 				// Log the current bit and the corresponding payload size.
 				//ESP_LOGV("I2S-DMA", "Processing dma_desc_1cdepth: %d, payload_bytes: %zu, memory location: %p", dma_desc_1cdepth, payload_bytes, (frame_buffer[fb].rowBits[row]->getDataPtr(i)+(dma_desc_1cdepth*(DMA_MAX/sizeof(ESP32_I2S_DMA_STORAGE_TYPE)))));
 		
-				dma_bus.create_dma_desc_link(frame_buffer[fb].rowBits[row]->getDataPtr(i)+(dma_desc_1cdepth*(DMA_MAX/sizeof(ESP32_I2S_DMA_STORAGE_TYPE))), payload_bytes, (fb==1));
+				dma_bus.create_dma_desc_link(frame_buffer[fb].rowBits[row]->getDataPtr(i)+(dma_desc_1cdepth*(dmaPayloadLimit/sizeof(ESP32_I2S_DMA_STORAGE_TYPE))), payload_bytes, (fb==1));
 				_dmadescriptor_count++;
 				
 				// Log the updated descriptor count after each operation.
@@ -417,7 +438,7 @@ void IRAM_ATTR MatrixPanel_I2S_DMA::updateMatrixDMABuffer(uint16_t x_coord, uint
     p[x_coord] |= RGB_output_bits; // set new RGB bits
 
 #if defined(SPIRAM_DMA_BUFFER)
-    Cache_WriteBack_Addr((uint32_t)&p[x_coord], sizeof(ESP32_I2S_DMA_STORAGE_TYPE));
+    flushDmaCache(&p[x_coord], sizeof(ESP32_I2S_DMA_STORAGE_TYPE));
 #endif
 
   } while (colour_depth_idx); // end of colour depth loop (8)
@@ -485,7 +506,7 @@ void MatrixPanel_I2S_DMA::updateMatrixDMABuffer(uint8_t red, uint8_t green, uint
         p[x_coord] |= x_coord < m_cfg.swap_red_blue_columns ? swapped_rgb : RGB_output_bits;
 
 #if defined(SPIRAM_DMA_BUFFER)
-        Cache_WriteBack_Addr((uint32_t)&p[x_coord], sizeof(ESP32_I2S_DMA_STORAGE_TYPE));
+        flushDmaCache(&p[x_coord], sizeof(ESP32_I2S_DMA_STORAGE_TYPE));
 #endif
 
       } while (x_coord);
@@ -635,7 +656,7 @@ void MatrixPanel_I2S_DMA::clearFrameBuffer(bool _buff_id)
     } while (colouridx);
 
 #if defined(SPIRAM_DMA_BUFFER)
-    Cache_WriteBack_Addr((uint32_t)row, fb->rowBits[row_idx]->getColorDepthSize(false));
+    flushDmaCache(fb->rowBits[row_idx]->data, fb->rowBits[row_idx]->getColorDepthSize(false));
 #endif
 
   } while (row_idx);
@@ -702,7 +723,7 @@ void MatrixPanel_I2S_DMA::setBrightnessOE(uint8_t brt, const int _buff_id)
 	// Force the flush and update of the PSRAM for the memory address range of the 'row data' as
 	// data changes probably aren't being sent out via DMA as they're sitting in a hadrware 'cache' 
     ESP32_I2S_DMA_STORAGE_TYPE *row_ptr = fb->rowBits[row_idx]->getDataPtr(0);
-    Cache_WriteBack_Addr((uint32_t)row_ptr, fb->rowBits[row_idx]->getColorDepthSize(false));
+    flushDmaCache(fb->rowBits[row_idx]->data, fb->rowBits[row_idx]->getColorDepthSize(false));
 #endif
   } while (row_idx);
 }
@@ -999,15 +1020,32 @@ void MatrixPanel_I2S_DMA::fillRectDMA(int16_t x, int16_t y, int16_t w, int16_t h
 
 // Project addition: batch both simultaneously scanned rows, plane by plane.
 // This preserves control/address bits and the driver's original gamma conversion.
-bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedFrame(
+bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrame(
     const uint8_t* source, int sourceWidth, int sourceHeight,
     const uint16_t* palette, const uint16_t* xMap, const uint16_t* yMap,
     uint16_t* previous, bool previousValid, uint32_t& changedPixels)
 {
-#if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER) || defined(NO_CIE1931)
+    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, palette, nullptr,
+                                xMap, yMap, previous, previousValid, changedPixels);
+}
+
+bool IRAM_ATTR MatrixPanel_I2S_DMA::drawIndexedFrameRgb888(
+    const uint8_t* source, int sourceWidth, int sourceHeight,
+    const uint32_t* palette, const uint16_t* xMap, const uint16_t* yMap, uint32_t& changedPixels)
+{
+    return drawIndexedFrameImpl(source, sourceWidth, sourceHeight, nullptr, palette,
+                                xMap, yMap, nullptr, false, changedPixels);
+}
+
+bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedFrameImpl(
+    const uint8_t* source, int sourceWidth, int sourceHeight,
+    const uint16_t* palette, const uint32_t* paletteRgb888, const uint16_t* xMap, const uint16_t* yMap,
+    uint16_t* previous, bool previousValid, uint32_t& changedPixels)
+{
+#if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(NO_CIE1931)
     return false;
 #else
-    if (!initialized || !source || !palette || !xMap || !yMap
+    if (!initialized || !source || (!palette && !paletteRgb888) || !xMap || !yMap
         || sourceWidth <= 0 || sourceHeight <= 0 || getRotation() != 0
         || PIXELS_PER_ROW > 512) return false;
     for (int x = 0; x < PIXELS_PER_ROW; ++x)
@@ -1023,12 +1061,19 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     frameTimings = {};
     uint32_t profileStarted = micros();
 #endif
-    if (!indexedPaletteValid_ || memcmp(indexedPalette565_, palette, sizeof(indexedPalette565_)))
+    if (paletteRgb888 || !indexedPaletteValid_ || memcmp(indexedPalette565_, palette, sizeof(indexedPalette565_)))
     {
         for (int index = 0; index < 256; ++index)
         {
             uint8_t r, g, b;
-            color565to888(palette[index], r, g, b);
+            if (paletteRgb888) {
+                const uint32_t rgb = paletteRgb888[index];
+                r = rgb >> 16;
+                g = rgb >> 8;
+                b = rgb;
+            } else {
+                color565to888(palette[index], r, g, b);
+            }
             const uint16_t red = lumConvTab[r], green = lumConvTab[g], blue = lumConvTab[b];
             for (int bit = 0; bit < depth; ++bit)
             {
@@ -1037,15 +1082,15 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                     | ((green & mask) ? 2 : 0) | ((blue & mask) ? 4 : 0);
             }
         }
-        memcpy(indexedPalette565_, palette, sizeof(indexedPalette565_));
-        indexedPaletteValid_ = true;
+        if (palette) memcpy(indexedPalette565_, palette, sizeof(indexedPalette565_));
+        indexedPaletteValid_ = palette != nullptr;
     }
 
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
     frameTimings.paletteUs = micros() - profileStarted;
 #endif
     uint8_t upperIndex[512], lowerIndex[512];
-    changedPixels = 0;
+    changedPixels = previous ? 0 : 2 * rows * width;
     for (int y = 0; y < rows; ++y)
     {
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
@@ -1060,16 +1105,16 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
             const uint8_t top = upper[xMap[x]], bottom = lower[xMap[x]];
             upperIndex[x] = top;
             lowerIndex[x] = bottom;
-            const uint16_t topColor = palette[top], bottomColor = palette[bottom];
-            if (!previousValid || !previous || previousUpper[x] != topColor)
-            {
-                ++changedPixels;
-                if (previous) previousUpper[x] = topColor;
-            }
-            if (!previousValid || !previous || previousLower[x] != bottomColor)
-            {
-                ++changedPixels;
-                if (previous) previousLower[x] = bottomColor;
+            if (previous) {
+                const uint16_t topColor = palette[top], bottomColor = palette[bottom];
+                if (!previousValid || previousUpper[x] != topColor) {
+                    ++changedPixels;
+                    previousUpper[x] = topColor;
+                }
+                if (!previousValid || previousLower[x] != bottomColor) {
+                    ++changedPixels;
+                    previousLower[x] = bottomColor;
+                }
             }
         }
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
@@ -1111,6 +1156,9 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                 destination[x] = (destination[x] & BITMASK_RGB12_CLEAR) | rgb;
             }
         }
+#if defined(SPIRAM_DMA_BUFFER)
+        flushDmaCache(row, width * depth * sizeof(*row));
+#endif
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
         frameTimings.dmaUs += micros() - profileStarted;
 #endif
@@ -1119,9 +1167,9 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
 #endif
 }
 
-bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
+bool MatrixPanel_I2S_DMA::verifyIndexedFrame(bool useRgb888)
 {
-#if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(SPIRAM_DMA_BUFFER) || defined(NO_CIE1931)
+#if !defined(CONFIG_IDF_TARGET_ESP32S3) || defined(NO_CIE1931)
     return false;
 #else
     // Compare every DMA word, including OE/LAT/address bits, against drawPixel.
@@ -1134,6 +1182,7 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
         rowBytes * ROWS_PER_FRAME, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     if (!source || !reference) { free(source); free(reference); return false; }
     uint16_t palette[256], xMap[512], yMap[64];
+    uint32_t paletteRgb888[256];
     for (int y = 0; y < sourceHeight; ++y)
         for (int x = 0; x < sourceWidth; ++x)
             source[y * sourceWidth + x] = (x * 13 + y * 17) & 255;
@@ -1143,21 +1192,34 @@ bool MatrixPanel_I2S_DMA::verifyIndexedFrame()
     bool correct = true;
     for (int pass = 0; pass < 2 && correct; ++pass)
     {
-        for (int i = 0; i < 256; ++i)
-            palette[i] = color565((i * 37 + pass * 91) & 255,
-                                  (i * 71 + pass * 53) & 255,
-                                  (i * 19 + pass * 157) & 255);
+        for (int i = 0; i < 256; ++i) {
+            const uint8_t r = (i * 37 + pass * 91) & 255;
+            const uint8_t g = (i * 71 + pass * 53) & 255;
+            const uint8_t b = (i * 19 + pass * 157) & 255;
+            palette[i] = color565(r, g, b);
+            paletteRgb888[i] = (uint32_t(r) << 16) | (uint32_t(g) << 8) | b;
+        }
         palette[0] = 0; palette[1] = 0xffff;
         palette[2] = 0xf800; palette[3] = 0x07e0; palette[4] = 0x001f;
+        paletteRgb888[0] = 0; paletteRgb888[1] = 0xffffff;
+        paletteRgb888[2] = 0xff0000; paletteRgb888[3] = 0x00ff00; paletteRgb888[4] = 0x0000ff;
         for (int y = 0; y < 64; ++y)
-            for (int x = 0; x < PIXELS_PER_ROW; ++x)
-                drawPixel(x, y, palette[source[yMap[y] * sourceWidth + xMap[x]]]);
+            for (int x = 0; x < PIXELS_PER_ROW; ++x) {
+                const uint8_t index = source[yMap[y] * sourceWidth + xMap[x]];
+                if (useRgb888) {
+                    const uint32_t rgb = paletteRgb888[index];
+                    drawPixelRGB888(x, y, rgb >> 16, rgb >> 8, rgb);
+                } else {
+                    drawPixel(x, y, palette[index]);
+                }
+            }
         for (int y = 0; y < ROWS_PER_FRAME; ++y)
             memcpy(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes);
         clearScreen();
         uint32_t changed;
-        correct = drawIndexedFrame(source, sourceWidth, sourceHeight, palette,
-                                   xMap, yMap, nullptr, false, changed);
+        correct = useRgb888
+            ? drawIndexedFrameRgb888(source, sourceWidth, sourceHeight, paletteRgb888, xMap, yMap, changed)
+            : drawIndexedFrame(source, sourceWidth, sourceHeight, palette, xMap, yMap, nullptr, false, changed);
         for (int y = 0; y < ROWS_PER_FRAME && correct; ++y)
             correct = memcmp(reference + y * rowBytes, fb->rowBits[y]->data, rowBytes) == 0;
     }

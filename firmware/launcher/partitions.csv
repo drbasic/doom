@@ -1,7 +1,8 @@
-# The factory menu selects either engine; game resources live on microSD.
+# The factory menu selects a game; game resources live on microSD.
 nvs, data, nvs, 0x9000, 0x5000,
 otadata, data, ota, 0xe000, 0x2000,
 launcher, app, factory, 0x10000, 0x200000,
 doom, app, ota_0, 0x210000, 0x200000,
 quake, app, ota_1, 0x410000, 0x200000,
 quakenvm, data, 0x40, 0x610000, 0x90000,
+stunts, app, ota_2, 0x6a0000, 0x200000,

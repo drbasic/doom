@@ -26,6 +26,7 @@ int main() {
     assert(!v.update(2, true, 20100));
     assert(VolumeControl::gainQ15(0) == 0);
     assert(VolumeControl::gainQ15(1) >= 32 && VolumeControl::gainQ15(1) <= 34);
+    assert(VolumeControl::gainQ15(kDefaultAudioVolume) == kDefaultAudioGainQ15);
     assert(VolumeControl::gainQ15(20) == 32767);
     assert(VolumeControl::gainQ15(100) == 32767);
     for (unsigned level = 1; level <= 20; ++level)

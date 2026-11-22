@@ -35,7 +35,7 @@ extern "C" void matrixPresent(int) {
     for(int y=0;y<128;++y) {
         const uint8_t *src=matrixFrameLine(world ? y : y*200/128);
         for(int x=0;x<192;++x)
-            wire[portraitPanelChainWireIndex(x,y,3)]=src[world ? x : x*320/192];
+            wire[arcadePanelWireIndex(x,y)]=src[world ? x : x*320/192];
     }
     uint32_t changed;
     if(!panel->drawIndexedFrame(wire,384,64,palette,xMap,yMap,nullptr,false,changed)) abort();

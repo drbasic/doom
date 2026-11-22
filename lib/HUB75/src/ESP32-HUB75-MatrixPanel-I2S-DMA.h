@@ -488,7 +488,7 @@ public:
     ESP_LOGV("being()", "Completed flipDMABuffer()");		
 
 	// Start output output
-	dma_bus.init();
+	if (!dma_bus.init()) return false;
     ESP_LOGV("being()", "Completed dma_bus.init()");	
 	
 	dma_bus.dma_transfer_start();
@@ -516,7 +516,11 @@ public:
                         const uint16_t* palette, const uint16_t* xMap,
                         const uint16_t* yMap, uint16_t* previous, bool previousValid,
                         uint32_t& changedPixels);
-  bool verifyIndexedFrame();
+  // The palette entries are packed as 0x00RRGGBB.
+  bool drawIndexedFrameRgb888(const uint8_t* source, int sourceWidth, int sourceHeight,
+                              const uint32_t* palette, const uint16_t* xMap,
+                              const uint16_t* yMap, uint32_t& changedPixels);
+  bool verifyIndexedFrame(bool useRgb888 = false);
 #if defined(DOOM_RENDER_PROFILE) || defined(DOOM_PIPELINE_PROFILE)
   struct FrameTimings {
     uint32_t paletteUs = 0, sampleUs = 0, reduceUs = 0, packUs = 0, dmaUs = 0;
@@ -810,6 +814,10 @@ protected:
   // ------- PRIVATE -------
 private:
 
+  bool drawIndexedFrameImpl(const uint8_t* source, int sourceWidth, int sourceHeight,
+                            const uint16_t* palette, const uint32_t* paletteRgb888,
+                            const uint16_t* xMap, const uint16_t* yMap, uint16_t* previous,
+                            bool previousValid, uint32_t& changedPixels);
   uint8_t indexedPaletteBits_[PIXEL_COLOR_DEPTH_BITS_MAX][256] = {};
   uint16_t indexedPalette565_[256] = {};
   bool indexedPaletteValid_ = false;
@@ -904,6 +912,9 @@ public:
   int calculated_refresh_rate = 0;
 
   int getLsbMsbTransitionBit() const { return lsbMsbTransitionBit; }
+#ifdef DOOM_HUB75_DMA_BENCH
+  uint32_t completedDmaFrames() const { return dma_bus.completedFrames(); }
+#endif
 
 protected:
   Bus_Parallel16 dma_bus;

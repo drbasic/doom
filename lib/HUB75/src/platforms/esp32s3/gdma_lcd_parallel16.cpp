@@ -72,6 +72,14 @@
     _dev = getDev();
   }
 
+#ifdef DOOM_HUB75_DMA_BENCH
+  bool IRAM_ATTR Bus_Parallel16::onFrameComplete(gdma_channel_handle_t, gdma_event_data_t*, void* context)
+  {
+    auto* bus = static_cast<Bus_Parallel16*>(context);
+    bus->_completedFrames.fetch_add(1, std::memory_order_relaxed);
+    return false;
+  }
+#endif
 
  //https://github.com/adafruit/Adafruit_Protomatter/blob/master/src/arch/esp32-s3.h
  bool Bus_Parallel16::init(void)
@@ -132,7 +140,7 @@
         // https://github.com/mrfaptastic/ESP32-HUB75-MatrixPanel-DMA/issues/441#issuecomment-1513631890
 		// and 
 		// https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA/issues/442
-        LCD_CAM.lcd_clock.lcd_clkm_div_num = 12; // 13Mhz is the fastest output from PSRAM if we want to be able to service other peripherals as well.
+        LCD_CAM.lcd_clock.lcd_clkm_div_num = _cfg.bus_freq <= 10000000L ? 16 : 12;
     }
     else
     {
@@ -263,6 +271,13 @@
         .psram_trans_align = 64,
     };
     gdma_set_transfer_ability(dma_chan, &ability);
+#endif
+
+#ifdef DOOM_HUB75_DMA_BENCH
+    gdma_tx_event_callbacks_t callbacks = {};
+    callbacks.on_trans_eof = onFrameComplete;
+    if (gdma_register_tx_event_callbacks(dma_chan, &callbacks, this) != ESP_OK)
+      return false;
 #endif
 
 /*

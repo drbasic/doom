@@ -8,12 +8,24 @@ inline int portraitPanelSlotWireIndex(int wireX, int wireY, int panelCount, int 
     return wireY * (panelCount * tileHeight) + slot * tileHeight + wireX;
 }
 
-// Send the left tile last, so the panel nearest the controller retains it.
+enum class PortraitChainOrder { LeftToRight, RightToLeft };
+
+// The panel nearest the controller retains the last tile sent.
 // On the installed panels portrait Y follows wire X and portrait X reverses wire Y.
-inline int portraitPanelChainWireIndex(int x, int y, int panelCount, int scale = 1) {
+inline int portraitPanelChainWireIndex(int x, int y, int panelCount, int scale = 1,
+                                       PortraitChainOrder order = PortraitChainOrder::LeftToRight,
+                                       int rotatedTile = -1) {
     const int tileWidth = 64 * scale;
-    const int slot = panelCount - 1 - x / tileWidth;
-    return portraitPanelSlotWireIndex(y, tileWidth - 1 - x % tileWidth, panelCount, slot, scale);
+    const int tile = x / tileWidth;
+    const int slot = order == PortraitChainOrder::LeftToRight ? panelCount - 1 - tile : tile;
+    const int localX = x % tileWidth;
+    if (tile == rotatedTile)
+        return portraitPanelSlotWireIndex(128 * scale - 1 - y, localX, panelCount, slot, scale);
+    return portraitPanelSlotWireIndex(y, tileWidth - 1 - localX, panelCount, slot, scale);
+}
+
+inline int arcadePanelWireIndex(int x, int y, int scale = 1) {
+    return portraitPanelChainWireIndex(x, y, 3, scale, PortraitChainOrder::RightToLeft, 2);
 }
 
 // Portrait 64x128 tiles form a horizontal canvas. The first physical HUB75

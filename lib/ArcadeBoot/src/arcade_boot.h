@@ -6,13 +6,21 @@
 #include "nvs_flash.h"
 
 namespace ArcadeBoot {
-enum class Game : uint8_t { Doom = 1, Quake = 2 };
-inline const char *label(Game g) { return g == Game::Doom ? "doom" : "quake"; }
+enum class Game : uint8_t { Doom = 1, Quake = 2, Stunts = 3 };
+inline const char *label(Game game) {
+    switch (game) {
+        case Game::Doom: return "doom";
+        case Game::Quake: return "quake";
+        case Game::Stunts: return "stunts";
+    }
+    return nullptr;
+}
 inline const esp_partition_t *partition(const char *name) {
     return esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_ANY, name);
 }
 inline bool launch(Game game, bool demo) {
-    const auto *app = partition(label(game));
+    const auto *name = label(game);
+    const auto *app = name ? partition(name) : nullptr;
     if (!app || nvs_flash_init() != ESP_OK) return false;
     nvs_handle_t h;
     if (nvs_open("arcade", NVS_READWRITE, &h) != ESP_OK) return false;

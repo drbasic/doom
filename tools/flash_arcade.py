@@ -9,10 +9,11 @@ def main():
     for f in manifest['files']:
         p=image/f['file'];assert p.stat().st_size==f['size'] and hashlib.sha256(p.read_bytes()).hexdigest()==f['sha256']
         assert f['offset']+f['size']<=manifest['backup_bytes']
-    esptool=Path.home()/'.platformio/packages/tool-esptoolpy/esptool.py'
+    esptool=ROOT/'.tools/platformio/packages/tool-esptoolpy/esptool.py'
+    if not esptool.is_file():esptool=Path.home()/'.platformio/packages/tool-esptoolpy/esptool.py'
     base=[sys.executable,str(esptool),'--chip','esp32s3','--port',args.port,'--baud','921600','--after','no_reset']
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    backup=ROOT/f'.tools/backups/s3-before-arcade-{stamp}-first-7mb.bin'
+    backup=ROOT/f'.tools/backups/s3-before-arcade-{stamp}-first-{manifest["backup_bytes"]:x}.bin'
     backup.parent.mkdir(parents=True,exist_ok=True)
     subprocess.run(base+['read_flash','0',hex(manifest['backup_bytes']),str(backup)],check=True)
     data=backup.read_bytes();assert len(data)==manifest['backup_bytes']

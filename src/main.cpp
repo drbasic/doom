@@ -75,8 +75,9 @@ constexpr int kChainLength = DOOM_STACKED_PANELS;
 #elif defined(DOOM_PORTRAIT_PANELS)
 constexpr int kChainLength = DOOM_PORTRAIT_PANELS;
 inline int mapPortraitPixel(int x, int y, int scale = 1) {
-#ifdef DOOM_PORTRAIT_LEFT_TO_RIGHT
-    return portraitPanelChainWireIndex(x, y, kChainLength, scale);
+#ifdef DOOM_PORTRAIT_RIGHT_TO_LEFT
+    static_assert(kChainLength == 3, "The arcade layout uses three panels");
+    return arcadePanelWireIndex(x, y, scale);
 #else
     return portraitPanelWireIndex(x, y, kChainLength, DOOM_CONNECTED_TILE, scale);
 #endif
@@ -87,6 +88,22 @@ constexpr int kChainLength = 1;
 constexpr int kWidth = kPanelWidth * kChainLength;
 constexpr int kHeight = 64;
 constexpr uint8_t kBrightness = 255;
+#ifdef DOOM_HUB75_DMA_BENCH
+uint32_t dmaSampleStarted;
+uint32_t dmaSampleFrames;
+
+void pollDmaProbe(const MatrixPanel_I2S_DMA& display) {
+    const uint32_t now = micros();
+    const uint32_t elapsed = now - dmaSampleStarted;
+    if (elapsed < 500000) return;
+    const uint32_t frames = display.completedDmaFrames();
+    if (demoplayback)
+        Serial.printf("HUB75 GDMA: %.2f scans/s, gametic=%d\n",
+                      (frames - dmaSampleFrames) * 1000000.0 / elapsed, gametic);
+    dmaSampleFrames = frames;
+    dmaSampleStarted = now;
+}
+#endif
 #ifdef DOOM_RENDER_AB
 bool supersampleEnabled = true;
 #endif
@@ -153,6 +170,32 @@ void loadPlaylist() {
     }
 }
 MatrixPanel_I2S_DMA* panel = nullptr;
+
+#ifdef DOOM_PORTRAIT_PANELS
+class PortraitText : public Adafruit_GFX {
+public:
+    PortraitText() : Adafruit_GFX(DOOM_VIEWPORT_W, DOOM_VIEWPORT_H) {}
+
+    void drawPixel(int16_t x, int16_t y, uint16_t color) override {
+        if (x < 0 || x >= width() || y < 0 || y >= height()) return;
+        const int index = mapPortraitPixel(x, y);
+        panel->drawPixel(index % kWidth, index / kWidth, color);
+    }
+};
+#endif
+
+void drawPanelText(const char* text, uint16_t color, int16_t x, int16_t y) {
+#ifdef DOOM_PORTRAIT_PANELS
+    PortraitText surface;
+#else
+    auto& surface = *panel;
+#endif
+    surface.setTextWrap(true);
+    surface.setTextColor(color);
+    surface.setCursor(x, y);
+    surface.print(text);
+}
+
 int usbWrite(void*, const char* data, int length) {
     Serial.write(reinterpret_cast<const uint8_t*>(data), length);
     return length;
@@ -162,9 +205,7 @@ int usbWrite(void*, const char* data, int length) {
     Serial.println(message);
     if (panel) {
         panel->clearScreen();
-        panel->setTextColor(panel->color565(255, 0, 0));
-        panel->setCursor(0, 8);
-        panel->print(message);
+        drawPanelText(message, panel->color565(255, 0, 0), 0, 8);
     }
     while (true) delay(1000);
 }
@@ -217,7 +258,7 @@ public:
         config.clkphase = false;
         config.driver = HUB75_I2S_CFG::SHIFTREG;
         config.double_buff = false;
-#ifdef DOOM_PORTRAIT_LEFT_TO_RIGHT
+#ifdef DOOM_PORTRAIT_RIGHT_TO_LEFT
         config.swap_red_blue_columns = kPortraitSwapRedBlueColumns;
 #endif
 #ifdef DOOM_DMA_COLOR_BITS
@@ -232,6 +273,12 @@ public:
         panel = new MatrixPanel_I2S_DMA(config);
         panel->setBrightness8(0);
         if (!panel->begin()) return false;
+#ifdef DOOM_HUB75_DMA_BENCH
+        Serial.printf("After HUB75: internal free=%u, DMA free=%u, PSRAM free=%u\n",
+                      heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                      heap_caps_get_free_size(MALLOC_CAP_DMA),
+                      heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+#endif
         if (!panel->verifyIndexedFrame()) {
             Serial.println("HUB75 bulk output differs from drawPixel");
             return false;
@@ -241,9 +288,18 @@ public:
                       kChainLength, kWidth, kHeight, config.getPixelColorDepthBits(),
                       panel->calculated_refresh_rate);
 #ifdef DOOM_PSRAM_TABLES
-        Serial.printf("HUB75 DMA: %u bytes in internal RAM, BCM transition=%d\n",
+#ifdef SPIRAM_DMA_BUFFER
+        const char* dmaMemory = "PSRAM";
+#else
+        const char* dmaMemory = "internal RAM";
+#endif
+        Serial.printf("HUB75 DMA: %u bytes in %s, BCM transition=%d\n",
                       unsigned(kWidth * kHeight / 2 * config.getPixelColorDepthBits() * sizeof(uint16_t)),
-                      panel->getLsbMsbTransitionBit());
+                      dmaMemory, panel->getLsbMsbTransitionBit());
+#endif
+#ifdef DOOM_HUB75_DMA_BENCH
+        dmaSampleStarted = micros();
+        dmaSampleFrames = panel->completedDmaFrames();
 #endif
 #ifdef DOOM_PORTRAIT_PANELS
         wireFrame_ = static_cast<uint8_t*>(heap_caps_malloc(
@@ -283,10 +339,15 @@ public:
         if (!previousFrame_) Serial.println("Frame cache unavailable; using full redraw");
 #endif
         panel->clearScreen();
-        panel->setTextWrap(true);
-        panel->setTextColor(panel->color565(255, 128, 0));
-        panel->setCursor(10, 20);
-        panel->print("DOOM loading...");
+        const uint16_t loadingColor = panel->color565(255, 128, 0);
+#ifdef DOOM_PORTRAIT_PANELS
+        constexpr int centerX = DOOM_CONNECTED_TILE * 64 + 32;
+        constexpr int centerY = DOOM_VIEWPORT_H / 2;
+        drawPanelText("DOOM", loadingColor, centerX - 12, centerY - 11);
+        drawPanelText("loading...", loadingColor, centerX - 30, centerY + 1);
+#else
+        drawPanelText("DOOM loading...", loadingColor, 10, 20);
+#endif
         return true;
     }
 
@@ -446,6 +507,9 @@ public:
         drawOverlayGlyph(0b111001111100111, 65);
 #endif
         outputTimeUs_ += micros() - frameStartUs_;
+#ifdef DOOM_HUB75_DMA_BENCH
+        pollDmaProbe(*panel);
+#endif
         frameValid_ = true;
         ++frames_;
         if (frameChanged_) ++uniqueFrames_;
@@ -674,6 +738,10 @@ private:
         }
         // Bulk output redraws the game underneath each frame. Paint only the
         // glyph pixels, keeping the background transparent and avoiding trails.
+#ifdef DOOM_PORTRAIT_RIGHT_TO_LEFT
+        if (fpsValue_ >= 10) drawOverlayGlyph(digits[fpsValue_ / 10], 1);
+        drawOverlayGlyph(digits[fpsValue_ % 10], fpsValue_ >= 10 ? 5 : 1);
+#else
         for (int column = 0; column < 2; ++column) {
             if (column == 0 && fpsValue_ < 10) continue;
             const uint16_t glyph = digits[column == 0 ? fpsValue_ / 10 : fpsValue_ % 10];
@@ -688,19 +756,30 @@ private:
 #endif
 #endif
         }
+#endif
         if (frameInfo_.level) {
             char kills[12];
             snprintf(kills, sizeof(kills), "%d", max(0, frameInfo_.kills));
+#ifdef DOOM_PORTRAIT_RIGHT_TO_LEFT
+            const int killLeft = DOOM_VIEWPORT_W - static_cast<int>(strlen(kills)) * 4;
+#else
+            const int killLeft = 0;
+#endif
             for (int i = 0; kills[i]; ++i)
-                drawOverlayGlyph(digits[kills[i] - '0'], i * 4, 255, 0, 0);
+                drawOverlayGlyph(digits[kills[i] - '0'], killLeft + i * 4, 255, 0, 0);
         }
 #if defined(DOOM_UART_DUALSENSE) && defined(DOOM_BOARD_AUDIO)
         if (frameInfo_.volume >= 0) {
-            drawOverlayGlyph(0b101101101101010, 16, 180, 180, 180); // V
+#ifdef DOOM_PORTRAIT_RIGHT_TO_LEFT
+            constexpr int volumeOrigin = DOOM_CONNECTED_TILE * 64;
+#else
+            constexpr int volumeOrigin = 0;
+#endif
+            drawOverlayGlyph(0b101101101101010, volumeOrigin + 16, 180, 180, 180); // V
             for (int x = 0; x < 20; ++x)
                 for (int y = 1; y < 4; ++y) {
                     const uint8_t value = x < frameInfo_.volume ? 160 : 12;
-                    overlayPixel(21 + x, y, value, value, value);
+                    overlayPixel(volumeOrigin + 21 + x, y, value, value, value);
                 }
         }
 #endif
@@ -733,8 +812,11 @@ private:
         }
 #endif
 #ifdef DOOM_PORTRAIT_PANELS
-                    const int index = mapPortraitPixel(DOOM_CONNECTED_TILE * 64 + x, y);
-                    panel->drawPixelRGB888(index % kWidth, index / kWidth, red, green, blue);
+#ifndef DOOM_PORTRAIT_RIGHT_TO_LEFT
+        x += DOOM_CONNECTED_TILE * 64;
+#endif
+        const int index = mapPortraitPixel(x, y);
+        panel->drawPixelRGB888(index % kWidth, index / kWidth, red, green, blue);
 #else
                     panel->drawPixelRGB888(x, y, red, green, blue);
 #endif
@@ -794,7 +876,11 @@ void startDemoMode() {
     advancedemo = false;
     singledemo = false;
     if (demoCount) {
+#ifdef DOOM_BENCH_FIXED_DEMO
+        demoStart = 0;
+#else
         demoStart = esp_random() % demoCount;
+#endif
         for (unsigned i = 0; i < demoCount; ++i)
             playlistNames[i] = demoNames[(demoStart + i) % demoCount];
         D_SetDemoPlaylist(playlistNames, demoCount);
@@ -822,7 +908,7 @@ void updateGamepadFeedback() {
     static uint32_t damageTime = 0;
     const uint32_t now = millis();
 #ifdef DOOM_BOARD_AUDIO
-    static unsigned volumeLevel = 1;
+    static unsigned volumeLevel = kDefaultAudioVolume;
     if (volumeLevel != controller.volumeLevel()) {
         volumeLevel = controller.volumeLevel();
         audio.setVolume(volumeLevel);

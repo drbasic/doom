@@ -6,6 +6,7 @@
 #include <IDoomPCMOutput.h>
 #include <atomic>
 #include "volume_control.h"
+#include "waveshare_audio.h"
 
 // Pinout and ES8311 clock settings from Waveshare's 09_Music_Player:
 // https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/example/arduino_v3.3.7/09_Music_Player
@@ -15,26 +16,17 @@ public:
     bool begin(uint32_t rate) override {
         if (ready_) return rate == 11025;
         if (rate != 11025) return false;
-        pinMode(11, OUTPUT);
-        digitalWrite(11, LOW);
-        if (!Wire.begin(47, 48, 400000)) return false;
+        pinMode(WaveshareAudioAmp, OUTPUT);
+        digitalWrite(WaveshareAudioAmp, LOW);
+        if (!Wire.begin(WaveshareAudioSda, WaveshareAudioScl, 400000)) return false;
         if (!reg(0x00, 0x1f)) return false;
         delay(20);
-        // Slave, MCLK=256*44100; 16-bit I2S, BCLK=MCLK/8.
-        static const uint8_t settings[][2] = {
-            {0x00, 0x00}, {0x00, 0x80}, {0x01, 0x3f},
-            {0x02, 0x00}, {0x03, 0x10}, {0x04, 0x10},
-            {0x05, 0x00}, {0x06, 0x03}, {0x07, 0x00}, {0x08, 0xff},
-            {0x09, 0x0c}, {0x0a, 0x0c}, {0x0d, 0x01}, {0x0e, 0x02},
-            {0x12, 0x00}, {0x13, 0x10}, {0x1c, 0x6a}, {0x37, 0x08},
-            {0x32, 0xff} // DAC unity; master attenuation is applied to PCM below.
-        };
-        for (const auto& setting : settings)
+        for (const auto& setting : kWaveshareAudioSettings)
             if (!reg(setting[0], setting[1])) return false;
 
         i2s_config_t config = {};
         config.mode = static_cast<i2s_mode_t>(I2S_MODE_MASTER | I2S_MODE_TX);
-        config.sample_rate = 44100;
+        config.sample_rate = WaveshareAudioRate;
         config.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
         config.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
         config.communication_format = I2S_COMM_FORMAT_STAND_I2S;
@@ -45,10 +37,10 @@ public:
         config.mclk_multiple = I2S_MCLK_MULTIPLE_256;
         if (i2s_driver_install(I2S_NUM_0, &config, 0, nullptr) != ESP_OK) return false;
         i2s_pin_config_t pins = {};
-        pins.mck_io_num = 12;
-        pins.bck_io_num = 43;
-        pins.ws_io_num = 38;
-        pins.data_out_num = 21;
+        pins.mck_io_num = WaveshareAudioMclk;
+        pins.bck_io_num = WaveshareAudioBclk;
+        pins.ws_io_num = WaveshareAudioWs;
+        pins.data_out_num = WaveshareAudioData;
         pins.data_in_num = I2S_PIN_NO_CHANGE;
         if (i2s_set_pin(I2S_NUM_0, &pins) != ESP_OK) {
             i2s_driver_uninstall(I2S_NUM_0);
@@ -56,7 +48,7 @@ public:
         }
         i2s_zero_dma_buffer(I2S_NUM_0);
         ready_ = true;
-        digitalWrite(11, HIGH);
+        digitalWrite(WaveshareAudioAmp, HIGH);
         Serial.println("AUDIO: ES8311 ready, 44100 Hz, mono, master volume 1/20");
         return true;
     }
@@ -98,7 +90,7 @@ public:
     }
 
     void end() override {
-        digitalWrite(11, LOW);
+        digitalWrite(WaveshareAudioAmp, LOW);
         if (ready_) i2s_driver_uninstall(I2S_NUM_0);
         ready_ = false;
         previous_ = 0;
@@ -106,12 +98,12 @@ public:
 
 private:
     static bool reg(uint8_t address, uint8_t value) {
-        Wire.beginTransmission(0x18);
+        Wire.beginTransmission(WaveshareAudioAddress);
         Wire.write(address);
         Wire.write(value);
         return Wire.endTransmission() == 0;
     }
     bool ready_ = false;
     int32_t previous_ = 0;
-    std::atomic<int32_t> gain_{33};
+    std::atomic<int32_t> gain_{kDefaultAudioGainQ15};
 };

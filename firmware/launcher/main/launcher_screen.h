@@ -1,0 +1,29 @@
+#pragma once
+
+#include <stdint.h>
+
+class LauncherScreen {
+public:
+    enum class Status { Ready, Copying, NoCard, LaunchFailed };
+    struct Rgb { uint8_t red, green, blue; };
+
+    static constexpr int Width = 192;
+    static constexpr int Height = 128;
+    static Rgb color(unsigned index);
+
+    void advance();
+    void draw(uint8_t* wire, const char* const* titles, int count, int selected,
+              bool demo, unsigned seconds, Status status) const;
+
+private:
+    uint32_t nextRandom();
+
+    static constexpr int HeatWidth = Width / 2;
+    static constexpr int HeatHeight = Height / 2;
+    static constexpr int FuelSpacing = 8;
+    static constexpr int FuelPoints = HeatWidth / FuelSpacing + 1;
+    uint8_t heat_[HeatHeight][HeatWidth] = {};
+    uint8_t fuel_[FuelPoints] = {}, targets_[FuelPoints] = {};
+    uint32_t random_ = 0x1ae27f9b;
+    unsigned steps_ = 0;
+};

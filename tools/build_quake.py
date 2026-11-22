@@ -11,21 +11,30 @@ CORE=ROOT/'.tools/quake-platformio'
 PROJECT=ROOT/'firmware/quake'
 BUILD=PROJECT/'.pio/build/matrix'
 
+def find_pio():
+    candidates = (ROOT / '.tools/venv/bin/pio', Path.home() / '.platformio/penv/bin/pio')
+    return next((str(path) for path in candidates if path.is_file()), shutil.which('pio'))
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--pio',default=str(Path.home()/'.platformio/penv/bin/pio') if (Path.home()/'.platformio/penv/bin/pio').exists() else shutil.which('pio'))
+    ap.add_argument('--pio',default=find_pio())
     ap.add_argument('--project',type=Path,default=PROJECT)
     args=ap.parse_args()
-    project=args.project.resolve()
-    build=project/'.pio/build/matrix'
     subprocess.run([sys.executable,str(ROOT/'tools/prepare_quake.py')],check=True)
+    build_project(args.project, args.pio)
+
+def build_project(project, pio):
+    project=project.resolve()
+    build=project/'.pio/build/matrix'
     env=os.environ.copy();env['PLATFORMIO_CORE_DIR']=str(CORE)
     if not (build/'build.ninja').exists():
-        log=ROOT/'.tools/quake-bootstrap.log'
+        if not pio:
+            raise SystemExit('Set --pio to the PlatformIO executable')
+        log=ROOT/f'.tools/{project.name}-bootstrap.log'
         with log.open('w') as f:
-            result=subprocess.run([args.pio,'run','-d',str(project)],env=env,stdout=f,stderr=subprocess.STDOUT)
+            result=subprocess.run([pio,'run','-d',str(project)],env=env,stdout=f,stderr=subprocess.STDOUT)
         if result.returncode and not ('SCons.Tool.FortranCommon' in log.read_text() and (build/'build.ninja').exists()):
-            raise SystemExit(f'Quake SDK bootstrap failed; see {log}')
+            raise SystemExit(f'ESP-IDF bootstrap failed; see {log}')
         if result.returncode:print('PlatformIO configured IDF; using native Ninja after its SCons import error.')
     packages=CORE/'packages'
     python=CORE/'penv/.espidf-5.5.5/bin/python'

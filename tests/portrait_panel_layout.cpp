@@ -46,6 +46,13 @@ int main() {
             assert(2 - (index % 384) / 128 == x / 64);
             assert(index % 128 == y);
             assert(index / 384 == 63 - x % 64);
+            const int reversed = portraitPanelChainWireIndex(x, y, 3, 1, PortraitChainOrder::RightToLeft);
+            // Swap the outside slots while preserving every tile's orientation.
+            assert(reversed == index + (2 * (x / 64) - 2) * 128);
+            const int oneRotated = arcadePanelWireIndex(x, y);
+            // Rotating the right tile reverses both local axes in the same slot.
+            const int expected = x < 128 ? reversed : (x - 128) * 384 + 256 + (127 - y);
+            assert(oneRotated == expected);
         }
     for (bool pixel : chainVisited) assert(pixel);
     bool pairVisited[256 * 64] = {};

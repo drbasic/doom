@@ -49,6 +49,9 @@
 #include <math.h>
 
 #include <stdint.h>
+#ifdef DOOM_HUB75_DMA_BENCH
+#include <atomic>
+#endif
 
 /*
 #if (ESP_IDF_VERSION_MAJOR == 5)
@@ -150,7 +153,16 @@
 
      void flip_dma_output_buffer(int back_buffer_id);
 
+#ifdef DOOM_HUB75_DMA_BENCH
+    uint32_t completedFrames() const { return _completedFrames.load(std::memory_order_relaxed); }
+#endif
+
   private:
+
+#ifdef DOOM_HUB75_DMA_BENCH
+    static bool onFrameComplete(gdma_channel_handle_t, gdma_event_data_t*, void* context);
+    std::atomic<uint32_t> _completedFrames{0};
+#endif
 
     config_t _cfg;
 

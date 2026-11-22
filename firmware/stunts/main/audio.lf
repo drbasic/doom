@@ -1,0 +1,4 @@
+[mapping:stunts_opl2]
+archive: libmain.a
+entries:
+    opl2 (noflash)

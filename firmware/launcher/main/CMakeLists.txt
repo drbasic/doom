@@ -1,6 +1,6 @@
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
 set(HUB "${ROOT}/lib/HUB75/src")
-idf_component_register(SRCS main.cpp sd_transfer.cpp
+idf_component_register(SRCS main.cpp launcher_screen.cpp sd_transfer.cpp
     "${ROOT}/.tools/quake-matrix-src/main/font8x8.c"
     "${HUB}/ESP32-HUB75-MatrixPanel-I2S-DMA.cpp"
     "${HUB}/ESP32-HUB75-MatrixPanel-leddrivers.cpp"
