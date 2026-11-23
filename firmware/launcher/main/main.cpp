@@ -17,6 +17,7 @@
 #include "portrait_panel_layout.h"
 #include "launcher_screen.h"
 #include "model_demo.h"
+#include "ray_demo.h"
 #include "menu_selection.h"
 #include "sd_transfer.h"
 #include "visual_effects.h"
@@ -126,7 +127,9 @@ extern "C" void app_main(void) {
     ArcadeExitHold exitHold;
     EffectCycle effectCycle;
     ModelDemo modelDemo;
+    RayDemo rayDemo;
     bool modelDemoOpen = false;
+    bool rayDemoOpen = false;
     const int gameCount = installedGameCount();
     const char* titles[sizeof(games) / sizeof(games[0])];
     for (int i = 0; i < gameCount; ++i) titles[i] = games[i].title;
@@ -140,10 +143,15 @@ extern "C" void app_main(void) {
     bool overflow = false;
     const auto startEffect = [&](int option, uint32_t now) {
         if (modelDemoOpen) modelDemo.stop();
+        if (rayDemoOpen) rayDemo.stop();
         modelDemoOpen = false;
+        rayDemoOpen = false;
         if (option == int(VisualEffect::Models) + 1) {
             if (!modelDemo.start()) return false;
             modelDemoOpen = true;
+        } else if (option == int(VisualEffect::RayScene) + 1) {
+            if (!rayDemo.start()) return false;
+            rayDemoOpen = true;
         }
         selection.showAnimation(gameCount, option);
         effectCycle.start(option, now, esp_random());
@@ -265,6 +273,10 @@ extern "C" void app_main(void) {
             modelDemo.stop();
             modelDemoOpen = false;
         }
+        if (rayDemoOpen && page != MenuSelection::Page::Animation) {
+            rayDemo.stop();
+            rayDemoOpen = false;
+        }
         if (page == MenuSelection::Page::Games && elapsed >= IdleDemoMs) {
             puts("ARCADE: idle -> Doom demos");
             requestLaunch(ArcadeBoot::Game::Doom, true);
@@ -289,7 +301,10 @@ extern "C" void app_main(void) {
                 const uint32_t age = effectCycle.age(now);
                 const uint32_t seed = effectCycle.sequenceSeed();
                 menuPalette = false;
-                if (modelDemoOpen) {
+                if (rayDemoOpen) {
+                    rayDemo.draw(fireWire, firePalette);
+                    firePaletteBrightness = -1;
+                } else if (modelDemoOpen) {
                     modelDemo.draw(wire, palette, age);
                 } else if (fire) {
                     const uint8_t brightness = effectCycle.brightness(now);
@@ -318,7 +333,7 @@ extern "C" void app_main(void) {
                 }
             }
             uint32_t changed;
-            const bool drawn = fire
+            const bool drawn = fire || rayDemoOpen
                 ? panel->drawIndexedFrame1024(fireWire, WireWidth, WireHeight, firePalette, fireScratch, xMap, yMap,
                                               changed)
                 : panel->drawIndexedFrameRgb101010(wire, WireWidth, WireHeight, palette, xMap, yMap, changed);

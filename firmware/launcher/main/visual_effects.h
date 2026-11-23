@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 enum class VisualEffect : uint8_t {
-    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, Count,
+    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, RayScene, Count,
 };
 constexpr int EffectCount = static_cast<int>(VisualEffect::Count);
 constexpr int EffectOptions = EffectCount + 1;

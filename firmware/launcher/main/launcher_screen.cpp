@@ -11,8 +11,8 @@ extern "C" const uint8_t font8x8_basic[128][8];
 namespace {
 
 enum : uint8_t { Ink = 192, Copper, Muted, Cream, Amber, Highlight, FlameSwatch,
-                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch };
-static_assert(ModelsSwatch - FlameSwatch + 1 == EffectCount);
+                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch, RaySwatch };
+static_assert(RaySwatch - FlameSwatch + 1 == EffectCount);
 
 void rect(uint8_t* wire, int left, int top, int width, int height, uint8_t color) {
     for (int y = top; y < top + height; ++y)
@@ -89,7 +89,7 @@ uint32_t LauncherScreen::colorRgb101010(unsigned index, uint8_t brightness) {
         {15, 5, 9}, {155, 68, 52}, {221, 196, 180},
         {255, 248, 230}, {255, 160, 40}, {255, 218, 111},
         {255, 102, 37}, {137, 185, 255}, {255, 61, 171},
-        {107, 132, 255}, {71, 255, 169}, {133, 225, 255}, {211, 172, 111},
+        {107, 132, 255}, {71, 255, 169}, {133, 225, 255}, {211, 172, 111}, {255, 115, 74},
     };
     FireRgb color{};
     if (index < 128) {

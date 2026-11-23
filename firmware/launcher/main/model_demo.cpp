@@ -158,6 +158,41 @@ struct ModelDemo::Asset {
 
 ModelDemo::~ModelDemo() { stop(); }
 
+bool ModelDemo::readPose(const char* name, unsigned frame, TriangleSink sink, void* context) {
+    auto* mesh = new (std::nothrow) Asset;
+    uint32_t length = 0;
+    uint8_t* colors = readEntry("gfx/palette.lmp", length);
+    const bool loaded = mesh && colors && length >= 768 && mesh->load(name);
+    if (loaded) {
+        for (unsigned i = 0; i < mesh->faces; ++i) {
+            const auto* triangle = mesh->triangles + i * 8;
+            const uint32_t packed = word(triangle);
+            const unsigned ids[] = {(packed >> 14) & 511, packed >> 23, word(triangle + 4) & 511};
+            float vertices[3][3];
+            int u = 0, v = 0;
+            for (int j = 0; j < 3; ++j) {
+                const auto p = mesh->raw(frame % mesh->frameCount, ids[j]);
+                vertices[j][0] = p.x;
+                vertices[j][1] = p.y;
+                vertices[j][2] = p.z;
+                const uint32_t uv = word(mesh->texcoords + ids[j] * 4);
+                u += int((uv >> 1) & 32767) + ((uv & 1) && !(packed & 1) ? mesh->skinWidth / 2 : 0);
+                v += int16_t(uv >> 16);
+            }
+            uint8_t rgb[3] = {150, 130, 105};
+            if (mesh->skin) {
+                const int x = std::clamp(u / 3, 0, int(mesh->skinWidth) - 1);
+                const int y = std::clamp(v / 3, 0, int(mesh->skinHeight) - 1);
+                std::memcpy(rgb, colors + 3 * mesh->skin[y * mesh->skinWidth + x], 3);
+            }
+            sink(context, vertices, rgb);
+        }
+    }
+    if (colors) heap_caps_free(colors);
+    delete mesh;
+    return loaded;
+}
+
 void ModelDemo::stop() {
     delete current_;
     delete next_;

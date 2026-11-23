@@ -11,6 +11,8 @@ public:
     void next(int direction, uint32_t age);
     void togglePoints() { points_ = !points_; }
     void draw(uint8_t* wire, uint32_t* palette, uint32_t age);
+    using TriangleSink = void (*)(void*, const float (&vertices)[3][3], const uint8_t (&rgb)[3]);
+    static bool readPose(const char* name, unsigned frame, TriangleSink sink, void* context);
 
 private:
     struct Asset;
