@@ -64,6 +64,42 @@ def prepare():
     change('quake/d_iface.h', '#define ycenter (DRAW_BUFFER_HEIGHT / 2 - 0.5f)', '#define ycenter (128 / 2 - 0.5f)')
     change('quake/d_iface.h', '#define xscale (SCREEN_WIDTH / 2)', '#define xscale (192 / 2)')
     change('quake/d_iface.h', '#define pixelAspect (((float)SCREEN_HEIGHT / (float)SCREEN_WIDTH) * (320.0f / 240.0f))', '#define pixelAspect 1.0f')
+    change('quake/host.c', '    Sys_SendKeyEvents();', '    Sys_SendKeyEvents();\n    extern int matrixPhotoActive(void);\n    if (matrixPhotoActive()) return;')
+    change('main/esp_main.c', '        Host_Frame(time);', '        extern int matrixPhotoFrame(void);\n        if (matrixPhotoFrame()) {\n            oldtime = Sys_FloatTime();\n            vTaskDelay(1);\n            continue;\n        }\n        Host_Frame(time);')
+    player_loop = """    for (i = 0; i < _g->cl_numvisedicts; i++)
+    {
+
+#if POINTER_CL_VISEDICT
+		currententity = cl_visedicts[i];
+#else
+        _g->currententity = &cl_entities[_g->cl_visedicts[i]];
+#endif
+        if (_g->currententity == &cl_entities[_g->cl.viewentity])
+            continue;	// don't draw the player
+"""
+    change('quake/r_main.c', player_loop, """    extern int matrixPhotoActive(void);
+    const int showPlayer = matrixPhotoActive();
+    entity_t *player = &cl_entities[_g->cl.viewentity];
+    for (i = 0; i < _g->cl_numvisedicts + showPlayer; i++)
+    {
+        if (i == _g->cl_numvisedicts)
+        {
+            _g->currententity = player;
+            if (!getEntityModel(player)) continue;
+        }
+        else
+        {
+#if POINTER_CL_VISEDICT
+            currententity = cl_visedicts[i];
+#else
+            _g->currententity = &cl_entities[_g->cl_visedicts[i]];
+#endif
+            if (_g->currententity == player) continue;
+        }
+""")
+    change('quake/r_main.c', '    R_DrawViewModel();', '    extern int matrixPhotoActive(void);\n    if (!matrixPhotoActive()) R_DrawViewModel();')
+    change('quake/r_misc.c', '    r_dowarp = r_waterwarp && (r_viewleaf->contents <= CONTENTS_WATER);', '    extern int matrixPhotoActive(void);\n    r_dowarp = !matrixPhotoActive() && r_waterwarp && (r_viewleaf->contents <= CONTENTS_WATER);')
+    change('quake/r_part.c', '        D_DrawParticle(p);', '        D_DrawParticle(p);\n        extern int matrixPhotoActive(void);\n        if (matrixPhotoActive()) continue;')
     change('quake/r_main.c', 'void R_RenderView(void)\n{', 'extern int matrix_world_rendered;\nvoid R_RenderView(void)\n{\n    matrix_world_rendered = 1;')
     change('main/esp_graphics.c', 'displayData_t displayData;', 'EXT_RAM_BSS_ATTR displayData_t displayData;')
     p = dest / 'main/esp_graphics.c';s = p.read_text();a = s.index('        int srcLines =');b = s.index('        displayData.displayDmaLineBuffersSent = NUMBER_OF_DMA_LINES + 1;', a)

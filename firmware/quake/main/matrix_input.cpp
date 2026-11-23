@@ -50,6 +50,34 @@ extern "C" void matrixReadInput(void) {
     const bool active = (s.flags & 3)==3 && (s.buttons || s.misc || s.dpad || s.l2>=256 || s.r2>=256 ||
         std::abs(s.lx)>=160 || std::abs(s.ly)>=160 || std::abs(s.rx)>64 || std::abs(s.ry)>128);
     if(exitHold.update(host.ready(now)&&(s.misc&4),now)) ArcadeBoot::menu();
+    static bool previousPhoto, leftArmed, rightArmed;
+    static uint32_t releasedAt;
+    constexpr uint32_t rightStickButton = 1u << 9;
+    constexpr int photoDeadzone = 160;
+    const bool photo = host.ready(now) && (s.buttons & rightStickButton);
+    if (photo && !previousPhoto && matrixPhotoToggle()) {
+        idle.start(now);
+        leftArmed = rightArmed = false;
+    }
+    if (previousPhoto && !photo) releasedAt = now;
+    previousPhoto = photo;
+    if (matrixPhotoActive()) {
+        const bool settled = host.ready(now) && !photo && now - releasedAt >= 120;
+        const int lx = axis(s.lx, photoDeadzone), ly = axis(s.ly, photoDeadzone);
+        const int rx = axis(s.rx, photoDeadzone), ry = axis(s.ry, photoDeadzone);
+        if (!host.ready(now)) leftArmed = rightArmed = false;
+        // A stick click can deflect the axes. Arm each stick only after it returns to center.
+        if (settled && lx == 0 && ly == 0) leftArmed = true;
+        if (settled && rx == 0 && ry == 0) rightArmed = true;
+        const bool move = settled && leftArmed;
+        const bool look = settled && rightArmed;
+        const bool up = (s.buttons & (1u << 7)) && s.r2 >= 256;
+        const bool down = (s.buttons & (1u << 6)) && s.l2 >= 256;
+        matrixPhotoInput(move ? lx : 0, move ? ly : 0, look ? rx : 0, look ? ry : 0,
+                         settled ? int(up) - int(down) : 0);
+        matrixSetInput(0, 0, 0, 0, 0);
+        return;
+    }
     if(gameStarted && idle.poll(now,active,matrixDemoShowing())) matrixStartDemos();
 
     const auto set=[&](int gp,bool on){if(on)buttons|=1u<<gp;};

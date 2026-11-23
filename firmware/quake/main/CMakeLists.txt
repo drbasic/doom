@@ -10,7 +10,7 @@ idf_component_register(SRCS ${ENGINE}
     "${PORT}/esp_main.c" "${PORT}/esp_graphics.c" "${PORT}/esp_extmem.c"
     "${PORT}/esp_audio.c" "${PORT}/esp_input.c" "${PORT}/esp_hid_parser.c"
     "${PORT}/esp_parallel.c" "${PORT}/esp_printf.c" "${PORT}/font8x8.c"
-    matrix_display.cpp matrix_input.cpp matrix_frame.c matrix_board.c matrix_pak.c matrix_arcade.c
+    matrix_display.cpp matrix_input.cpp matrix_photo.cpp matrix_frame.c matrix_board.c matrix_pak.c matrix_arcade.c
     "${HUB}/ESP32-HUB75-MatrixPanel-I2S-DMA.cpp"
     "${HUB}/ESP32-HUB75-MatrixPanel-leddrivers.cpp"
     "${HUB}/platforms/esp32s3/gdma_lcd_parallel16.cpp"

@@ -20,7 +20,7 @@ extern "C" void displayInit(void) {
     panel = new MatrixPanel_I2S_DMA(cfg);
     if (!panel->begin() || !panel->verifyIndexedFrame()) abort();
     panel->setBrightness8(255);
-    wire = static_cast<uint8_t*>(heap_caps_calloc(384*64,1,MALLOC_CAP_SPIRAM));
+    wire = static_cast<uint8_t*>(heap_caps_calloc(384*64,sizeof(uint16_t),MALLOC_CAP_SPIRAM));
     if (!wire) abort();
     for (int x=0;x<384;++x) xMap[x]=x;
     for (int y=0;y<64;++y) yMap[y]=y;
@@ -40,6 +40,15 @@ extern "C" void matrixPresent(int) {
     }
     uint32_t changed;
     if(!panel->drawIndexedFrame(wire,384,64,palette,xMap,yMap,nullptr,false,changed)) abort();
+}
+extern "C" void matrixPhotoPresent(const uint16_t *image, const uint32_t *palette, uint8_t *scratch) {
+    auto *indices = reinterpret_cast<uint16_t *>(wire);
+    for (int y = 0; y < 128; ++y) {
+        for (int x = 0; x < 192; ++x)
+            indices[arcadePanelWireIndex(x, y)] = image[y * 192 + x];
+    }
+    uint32_t changed;
+    if (!panel->drawIndexedFrame1024(indices, 384, 64, palette, scratch, xMap, yMap, changed)) abort();
 }
 // The SPI-specific display functions are unused by the matrix graphics path.
 extern "C" void displaySetWindow(int,int) {}
