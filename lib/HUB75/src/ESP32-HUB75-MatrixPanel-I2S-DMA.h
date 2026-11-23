@@ -338,7 +338,7 @@ struct HUB75_I2S_CFG
   // Set this to '1' to get all colour depths displayed with correct BCM time weighting.
   uint8_t min_refresh_rate;
   bool exact_pwm = false;
-  // Round corrected RGB101010 channels and keep the first nonzero PWM step.
+  // Round corrected indexed colors and keep the first nonzero PWM step.
   bool cie_minimum_pwm = false;
 
   // Swap red and blue in this many columns from the start of the shift stream.
@@ -535,6 +535,11 @@ public:
                         const uint16_t* palette, const uint16_t* xMap,
                         const uint16_t* yMap, uint16_t* previous, bool previousValid,
                         uint32_t& changedPixels);
+  void setIndexedCieMinimumPwm(bool enabled) {
+    if (m_cfg.cie_minimum_pwm == enabled) return;
+    m_cfg.cie_minimum_pwm = enabled;
+    indexedPaletteValid_ = false;
+  }
   // The palette entries are packed as 0x00RRGGBB.
   bool drawIndexedFrameRgb888(const uint8_t* source, int sourceWidth, int sourceHeight,
                               const uint32_t* palette, const uint16_t* xMap,

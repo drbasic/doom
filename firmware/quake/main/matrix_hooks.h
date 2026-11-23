@@ -7,10 +7,13 @@ extern "C" {
 uint32_t matrixPakSize(void);
 int matrixPakRead(uint32_t offset, void *data, size_t size);
 void matrixPresent(int updateAll);
+void matrixToggleColorCurve(void);
+int matrixColorCurveNotice(void);
 void matrixReadInput(void);
 void matrixSetInput(uint32_t buttons, int lx, int ly, int rx, int ry);
 const uint8_t *matrixFrameLine(int y);
-const volatile uint16_t *matrixFramePalette(void);
+void matrixStorePaletteRgb888(const uint8_t *rgb);
+void matrixCopyPaletteRgb888(uint32_t colors[256]);
 int matrixWorldView(void);
 int matrixPhotoActive(void);
 int matrixPhotoFrame(void);

@@ -2,12 +2,42 @@
 #include "graphics.h"
 #include "matrix_hooks.h"
 #include "r_local.h"
+#include "freertos/FreeRTOS.h"
 int matrix_world_rendered;
 const uint8_t *matrixFrameLine(int y) {
     if (y < DRAW_BUFFER_HEIGHT) return displayData.displayFrameBuffer[0] + y * SCREEN_WIDTH;
     return (const uint8_t *)aux_buffer + (y - DRAW_BUFFER_HEIGHT) * SCREEN_WIDTH;
 }
-const volatile uint16_t *matrixFramePalette(void) { return displayData.pPalette; }
+static portMUX_TYPE paletteLock = portMUX_INITIALIZER_UNLOCKED;
+static uint32_t paletteRgb888[256];
+static bool quakePaletteReady;
+
+void matrixStorePaletteRgb888(const uint8_t *rgb) {
+    portENTER_CRITICAL(&paletteLock);
+    for (int i = 0; i < 256; ++i, rgb += 3)
+        paletteRgb888[i] = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | rgb[2];
+    quakePaletteReady = true;
+    portEXIT_CRITICAL(&paletteLock);
+}
+
+void matrixCopyPaletteRgb888(uint32_t colors[256]) {
+    portENTER_CRITICAL(&paletteLock);
+    if (quakePaletteReady) {
+        memcpy(colors, paletteRgb888, sizeof(paletteRgb888));
+        portEXIT_CRITICAL(&paletteLock);
+        return;
+    }
+    portEXIT_CRITICAL(&paletteLock);
+
+    // Until Quake sets its palette, the port supplies a built-in RGB565 console palette.
+    const volatile uint16_t *bootPalette = displayData.pPalette;
+    for (int i = 0; i < 256; ++i) {
+        const uint16_t swapped = bootPalette[i];
+        const uint16_t value = (swapped >> 8) | (swapped << 8);
+        const uint32_t r = (value >> 8) & 0xf8, g = (value >> 3) & 0xfc, b = (value << 3) & 0xf8;
+        colors[i] = ((r | (r >> 5)) << 16) | ((g | (g >> 6)) << 8) | (b | (b >> 5));
+    }
+}
 int matrixWorldView(void) { return matrix_world_rendered && key_dest == key_game && !_g->cl.intermission; }
 int matrixInputInMenu(void) { return key_dest != key_game; }
 

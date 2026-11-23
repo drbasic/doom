@@ -1100,6 +1100,10 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
     frameTimings = {};
     uint32_t profileStarted = micros();
 #endif
+    const auto quantize = [&](uint16_t cie) {
+        if (!m_cfg.cie_minimum_pwm) return cie;
+        return uint16_t(hub75QuantizeCie(cie, depth, true) << (16 - depth));
+    };
     if (paletteRgb888 || !indexedPaletteValid_ || memcmp(indexedPalette565_, palette, sizeof(indexedPalette565_)))
     {
         for (int index = 0; index < PaletteSize; ++index)
@@ -1108,9 +1112,7 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
             if (rgb101010) {
                 const auto linearize = [&](uint32_t channel) {
                     if (LinearPwm) return uint16_t((channel & 1023) << 6);
-                    const uint16_t cie = hub75CieFrom10Bit(channel);
-                    if (!m_cfg.cie_minimum_pwm) return cie;
-                    return uint16_t(hub75QuantizeCie(cie, depth, true) << (16 - depth));
+                    return quantize(hub75CieFrom10Bit(channel));
                 };
                 const uint32_t rgb = paletteRgb888[index];
                 red = linearize(rgb >> 20);
@@ -1126,9 +1128,9 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
                 } else {
                     color565to888(palette[index], r, g, b);
                 }
-                red = lumConvTab[r];
-                green = lumConvTab[g];
-                blue = lumConvTab[b];
+                red = quantize(lumConvTab[r]);
+                green = quantize(lumConvTab[g]);
+                blue = quantize(lumConvTab[b]);
             }
             for (int bit = 0; bit < depth; ++bit)
             {

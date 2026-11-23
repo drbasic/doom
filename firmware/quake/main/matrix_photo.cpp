@@ -41,6 +41,7 @@ int leftX, leftY, rightX, rightY, vertical;
 float origin[3], angles[3], projection[4];
 Vec forward, right, up;
 unsigned cursor, samples;
+int lastCurveNotice;
 uint32_t randomState = 0x4de2b391u;
 
 Vec readVec(const float v[3]) { return {v[0], v[1], v[2]}; }
@@ -98,17 +99,17 @@ void capture() {
             image->light[i] = 0;
         }
     }
-    const auto *palette = matrixFramePalette();
+    uint32_t palette[256];
+    matrixCopyPaletteRgb888(palette);
     constexpr unsigned brightness[] = {580, 728, 875, 1023};
     for (unsigned color = 0; color < 256; ++color) {
-        const uint16_t p = palette[color];
-        const uint16_t rgb = (p >> 8) | (p << 8);
+        const uint32_t rgb = palette[color];
         for (unsigned shade = 0; shade < 4; ++shade) {
             const unsigned gain = brightness[shade];
             image->palette[shade * 256 + color] =
-                ((((rgb >> 11) & 31) * gain / 31) << 20) |
-                ((((rgb >> 5) & 63) * gain / 63) << 10) |
-                ((rgb & 31) * gain / 31);
+                ((((rgb >> 16) & 255) * gain / 255) << 20) |
+                ((((rgb >> 8) & 255) * gain / 255) << 10) |
+                ((rgb & 255) * gain / 255);
         }
     }
     cursor = samples = 0;
@@ -183,6 +184,7 @@ extern "C" int matrixPhotoToggle() {
     preview = true;
     lastFrame = lastMove = esp_timer_get_time();
     lastPresent = 0;
+    lastCurveNotice = 0;
     puts("QUAKE PHOTO: paused, positioning camera");
     return 1;
 }
@@ -205,12 +207,15 @@ extern "C" int matrixPhotoFrame() {
     if (now - lastFrame < 16000) return 1;
     const float seconds = std::min(0.06f, (now - lastFrame) * 1.e-6f);
     lastFrame = now;
+    const int notice = matrixColorCurveNotice();
+    const bool noticeChanged = notice != lastCurveNotice;
+    lastCurveNotice = notice;
     const bool moved = moveCamera(seconds);
     if (moved) {
         lastMove = now;
         preview = true;
     }
-    if (preview && (moved || lastPresent == 0)) {
+    if (preview && (moved || noticeChanged || lastPresent == 0)) {
         matrixPhotoPreview(origin, angles);
         lastPresent = esp_timer_get_time();
     }
@@ -219,7 +224,11 @@ extern "C" int matrixPhotoFrame() {
         preview = false;
         puts("QUAKE PHOTO: tracing map lighting");
     }
-    if (preview || samples >= MaxSamples) return 1;
+    if (preview) return 1;
+    if (samples >= MaxSamples) {
+        if (noticeChanged) matrixPhotoPresent(image->shaded, image->palette, image->scratch);
+        return 1;
+    }
 
     // 1619 is coprime with 192*128 and spreads partial passes across the whole frame.
     const int64_t deadline = esp_timer_get_time() + 7000;
@@ -233,7 +242,7 @@ extern "C" int matrixPhotoFrame() {
         }
     } while (samples < MaxSamples && esp_timer_get_time() < deadline);
 
-    if (now - lastPresent >= 100000 || samples == MaxSamples) {
+    if (noticeChanged || now - lastPresent >= 100000 || samples == MaxSamples) {
         matrixPhotoPresent(image->shaded, image->palette, image->scratch);
         lastPresent = esp_timer_get_time();
     }

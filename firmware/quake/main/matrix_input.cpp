@@ -43,7 +43,17 @@ extern "C" void matrixReadInput(void) {
     }
     uint32_t now=esp_timer_get_time()/1000;
     uint8_t bytes[512];int n=uart_read_bytes(UART_NUM_1,bytes,sizeof(bytes),0);
-    for(int i=0;i<n;++i) { GamepadLink::Frame f;if(parser.feed(bytes[i],f))host.receive(f,now); }
+    static bool previousColorButton;
+    for (int i = 0; i < n; ++i) {
+        GamepadLink::Frame received;
+        if (!parser.feed(bytes[i], received)) continue;
+        host.receive(received, now);
+        if (received.type != GamepadLink::State) continue;
+        const bool pressed = host.input(now).buttons & (1u << 8);
+        if (pressed && !previousColorButton) matrixToggleColorCurve();
+        previousColorButton = pressed;
+    }
+    if (!host.ready(now)) previousColorButton = false;
     GamepadLink::Frame f;
     if(host.poll(now,f)) { uint8_t wire[GamepadLink::kMaxWire];size_t count=GamepadLink::encode(f,wire,sizeof(wire));uart_write_bytes(UART_NUM_1,wire,count); }
     auto s=host.input(now);uint32_t buttons=0;

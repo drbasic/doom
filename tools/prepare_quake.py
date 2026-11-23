@@ -38,6 +38,10 @@ def prepare():
     change('quake/cvar.h', 'CVARDECLEXT(scr_conspeed, "300", false, false, CV_SHORT);', 'CVARDECLEXT(scr_conspeed, "300", false, false, CV_FLOAT);')
     change('quake/cvar.c', 'CVARDECL(scr_conspeed, "300", false, false, CV_SHORT);', 'CVARDECL(scr_conspeed, "300", false, false, CV_FLOAT);')
     change('quake/cvar.c', 'CVARDEF( scr_conspeed ,"300", false, false, CV_SHORT)', 'CVARDEF( scr_conspeed ,"300", false, false, CV_FLOAT)')
+    # The embedded port brightens the palette for an LCD. HUB75 already applies CIE at output.
+    change('quake/quakedef.h', '#define MAX_GAMMA       0.5f', '#define MAX_GAMMA       1.0f')
+    change('quake/cvar.c', 'CVARDEFDIFF(v_gamma, "gamma", "0.4", true, false, CV_FLOAT)', 'CVARDEFDIFF(v_gamma, "gamma", "1", true, false, CV_FLOAT)')
+    change('quake/view.c', '    BuildGammaTable(v_gamma);', '    BuildGammaTable(v_gamma);\n    printf("QUAKE COLOR: palette gamma=%.2f\\n", (double)v_gamma);')
     # Console animation and its public drawing entry points must stay on screen.
     change('quake/screen.c', '    if (clearconsole++ < VID_NUMPAGES)', '    if (!(scr_con_current >= 0)) scr_con_current=0;\n    if (scr_con_current > VID_HEIGHT) scr_con_current=VID_HEIGHT;\n    if (clearconsole++ < VID_NUMPAGES)')
     change('quake/console.c', '    Draw_ConsoleBackground(lines);', '    if (lines > VID_HEIGHT) lines=VID_HEIGHT;\n    Draw_ConsoleBackground(lines);')
@@ -101,6 +105,7 @@ def prepare():
     change('quake/r_misc.c', '    r_dowarp = r_waterwarp && (r_viewleaf->contents <= CONTENTS_WATER);', '    extern int matrixPhotoActive(void);\n    r_dowarp = !matrixPhotoActive() && r_waterwarp && (r_viewleaf->contents <= CONTENTS_WATER);')
     change('quake/r_part.c', '        D_DrawParticle(p);', '        D_DrawParticle(p);\n        extern int matrixPhotoActive(void);\n        if (matrixPhotoActive()) continue;')
     change('quake/r_main.c', 'void R_RenderView(void)\n{', 'extern int matrix_world_rendered;\nvoid R_RenderView(void)\n{\n    matrix_world_rendered = 1;')
+    change('quake/vid_sdl.c', 'uint16_t g_palette[256];\nvoid VID_ShiftPalette(unsigned char *palette)\n{', 'uint16_t g_palette[256];\nvoid VID_ShiftPalette(unsigned char *palette)\n{\n    extern void matrixStorePaletteRgb888(const unsigned char *);\n    matrixStorePaletteRgb888(palette);')
     change('main/esp_graphics.c', 'displayData_t displayData;', 'EXT_RAM_BSS_ATTR displayData_t displayData;')
     p = dest / 'main/esp_graphics.c';s = p.read_text();a = s.index('        int srcLines =');b = s.index('        displayData.displayDmaLineBuffersSent = NUMBER_OF_DMA_LINES + 1;', a)
     s = s[:a] + '        extern void matrixPresent(int updateAll);\n        matrixPresent(displayData.updateAll);\n' + s[b:]
