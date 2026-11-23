@@ -22,7 +22,7 @@ constexpr struct {
     {"FLAME", "flame"}, {"STARFIELD", "starfield"}, {"NEON RAIN", "rain"},
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
-    {"RAY SCENE", "ray"},
+    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"},
 };
 constexpr int AnimationCount = int(VisualEffect::Models);
 static_assert(sizeof(Effects) / sizeof(Effects[0]) == EffectCount, "Effect metadata must match VisualEffect");
@@ -183,6 +183,7 @@ Rgb effectColor(VisualEffect effect, int index) {
         }
         case VisualEffect::Morph:
         case VisualEffect::Models:
+        case VisualEffect::Hub75Scan:
         case VisualEffect::RayScene:
         case VisualEffect::Flame:
         case VisualEffect::Count: return {};
@@ -324,6 +325,7 @@ void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uin
         case VisualEffect::Circuit: drawCircuit(wire, ageMs); break;
         case VisualEffect::Morph: drawMorph(wire, ageMs, sequenceSeed); break;
         case VisualEffect::Models:
+        case VisualEffect::Hub75Scan:
         case VisualEffect::RayScene: break;
         case VisualEffect::Flame:
         case VisualEffect::Count: break;

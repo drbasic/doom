@@ -234,6 +234,22 @@ static const uint16_t lumConvTab[] = {
 47015, 47549, 48088, 48631, 49178, 49728, 50283, 50843, 51406, 51973, 52545, 53120, 53700, 54284, 54873, 55465,
 56062, 56663, 57269, 57878, 58492, 59111, 59733, 60360, 60992, 61627, 62268, 62912, 63561, 64215, 64873, 65535,
 };
+
+// Interpolate the common CIE table for a 10-bit input channel.
+static inline uint16_t hub75CieFrom10Bit(uint32_t channel) {
+  const uint32_t scaled = (channel & 1023) * 255;
+  const uint32_t lower = scaled / 1023, fraction = scaled % 1023;
+  if (!fraction) return lumConvTab[lower];
+  return (lumConvTab[lower] * (1023 - fraction) + lumConvTab[lower + 1] * fraction + 511) / 1023;
+}
+
+static inline uint16_t hub75QuantizeCie(uint16_t cie, int bits, bool minimumPwm) {
+  const int shift = 16 - bits;
+  if (!minimumPwm || !cie) return cie >> shift;
+  const unsigned rounded = (cie + (1u << (shift - 1))) >> shift;
+  const unsigned maximum = (1u << bits) - 1;
+  return rounded == 0 ? 1 : rounded > maximum ? maximum : rounded;
+}
 #endif
 
 /** @brief - configuration values for HUB75_I2S driver
@@ -322,6 +338,8 @@ struct HUB75_I2S_CFG
   // Set this to '1' to get all colour depths displayed with correct BCM time weighting.
   uint8_t min_refresh_rate;
   bool exact_pwm = false;
+  // Round corrected RGB101010 channels and keep the first nonzero PWM step.
+  bool cie_minimum_pwm = false;
 
   // Swap red and blue in this many columns from the start of the shift stream.
   uint16_t swap_red_blue_columns = 0;

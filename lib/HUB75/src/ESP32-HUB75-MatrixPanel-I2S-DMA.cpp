@@ -1106,13 +1106,11 @@ bool IRAM_ATTR __attribute__((optimize("O3"))) MatrixPanel_I2S_DMA::drawIndexedF
         {
             uint16_t red, green, blue;
             if (rgb101010) {
-                const auto linearize = [](uint32_t channel) {
+                const auto linearize = [&](uint32_t channel) {
                     if (LinearPwm) return uint16_t((channel & 1023) << 6);
-                    const uint32_t scaled = (channel & 1023) * 255;
-                    const uint32_t lower = scaled / 1023, fraction = scaled % 1023;
-                    if (!fraction) return lumConvTab[lower];
-                    return uint16_t((lumConvTab[lower] * (1023 - fraction)
-                                    + lumConvTab[lower + 1] * fraction + 511) / 1023);
+                    const uint16_t cie = hub75CieFrom10Bit(channel);
+                    if (!m_cfg.cie_minimum_pwm) return cie;
+                    return uint16_t(hub75QuantizeCie(cie, depth, true) << (16 - depth));
                 };
                 const uint32_t rgb = paletteRgb888[index];
                 red = linearize(rgb >> 20);

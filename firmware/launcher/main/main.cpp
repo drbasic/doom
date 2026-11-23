@@ -74,11 +74,12 @@ extern "C" void app_main(void) {
     HUB75_I2S_CFG cfg(128, WireHeight, 3);
     cfg.gpio = {4, 5, 6, 7, 15, 16, 18, 8, 3, 42, 9, 40, 2, 41};
     cfg.swap_red_blue_columns = kPortraitSwapRedBlueColumns;
-    cfg.i2sspeed = HUB75_I2S_CFG::HZ_10M;
+    cfg.i2sspeed = HUB75_I2S_CFG::HZ_16M;
     cfg.clkphase = false;
     cfg.double_buff = false;
     cfg.setPixelColorDepthBits(10);
     cfg.exact_pwm = true;
+    cfg.cie_minimum_pwm = true;
     auto* panel = new MatrixPanel_I2S_DMA(cfg);
     panel->setBrightness8(0);
     if (!panel->begin()) abort();
@@ -87,6 +88,7 @@ extern "C" void app_main(void) {
         abort();
     }
     puts("ARCADE: RGB888 DMA verified");
+    puts("ARCADE: effects 10-bit CIE+MIN, clock=16 MHz");
     panel->setBrightness8(255);
 
     auto* wire = static_cast<uint8_t*>(heap_caps_malloc(WireWidth * WireHeight, MALLOC_CAP_SPIRAM));
@@ -141,7 +143,19 @@ extern "C" void app_main(void) {
     char command[2300];
     size_t used = 0;
     bool overflow = false;
+    int scanStep = 0;
+    bool scanPlaying = true, previousRowLeft = true, previousRowRight = true;
+    uint32_t lastScanStep = 0;
+    const auto advanceScan = [&](int steps, uint32_t now) {
+        scanStep = (scanStep + steps + LauncherScreen::ScanSteps) % LauncherScreen::ScanSteps;
+        lastScanStep = now;
+        lastDraw = 0;
+    };
     const auto startEffect = [&](int option, uint32_t now) {
+        scanStep = 0;
+        scanPlaying = true;
+        lastScanStep = now;
+        previousRowLeft = previousRowRight = true;
         if (modelDemoOpen) modelDemo.stop();
         if (rayDemoOpen) rayDemo.stop();
         modelDemoOpen = false;
@@ -168,10 +182,11 @@ extern "C" void app_main(void) {
         if (active) lastActivity = now;
 
         const bool options = s.misc & 4;
-        const auto previousPage = selection.page();
         const int vertical = axis(s.ly, s.dpad, 1, 2);
+        const int horizontal = axis(s.lx, s.dpad, 8, 4);
+        const auto previousPage = selection.page();
         const auto action = selection.update(gameCount, ready, vertical,
-            axis(s.lx, s.dpad, 8, 4), s.buttons & 1, (s.buttons & 2) || options, !sdTransferBusy());
+            horizontal, s.buttons & 1, (s.buttons & 2) || options, !sdTransferBusy());
         if (exitHold.update(ready && options, now)) selection.showGames();
         if (previousPage != selection.page()) {
             lastDraw = 0;
@@ -182,6 +197,28 @@ extern "C" void app_main(void) {
             lastLaunchError = now;
         } else if (action == MenuSelection::Action::StartEffect) {
             startEffect(selection.effectOption(), now);
+        } else if (selection.page() == MenuSelection::Page::Animation &&
+                   effectCycle.effect() == VisualEffect::Hub75Scan) {
+            if (!ready) return;
+            if (action == MenuSelection::Action::AnimationUp) {
+                scanPlaying = !scanPlaying;
+                advanceScan(0, now);
+            }
+            if (action == MenuSelection::Action::AnimationLeft ||
+                action == MenuSelection::Action::AnimationRight) {
+                scanPlaying = false;
+                advanceScan(action == MenuSelection::Action::AnimationLeft ? -1 : 1, now);
+            }
+            const bool rowLeft = s.buttons & (1u << 4);
+            const bool rowRight = s.buttons & (1u << 5);
+            if ((rowLeft && !previousRowLeft) || (rowRight && !previousRowRight)) {
+                scanPlaying = false;
+                const int rowStart = scanStep % LauncherScreen::ScanStepsPerRow;
+                advanceScan((rowRight ? LauncherScreen::ScanStepsPerRow : -LauncherScreen::ScanStepsPerRow)
+                            - rowStart, now);
+            }
+            previousRowLeft = rowLeft;
+            previousRowRight = rowRight;
         } else if (selection.page() == MenuSelection::Page::Animation && modelDemoOpen) {
             if (action == MenuSelection::Action::AnimationUp) modelDemo.togglePoints();
             if (action == MenuSelection::Action::AnimationLeft || action == MenuSelection::Action::AnimationRight)
@@ -287,6 +324,9 @@ extern "C" void app_main(void) {
             effects.resetMorph();
             printf("ARCADE: effect %s (random)\n", effectCommand(effectCycle.effect()));
         }
+        const bool scan = page == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Hub75Scan;
+        if (scan && scanPlaying && now - lastScanStep >= uint32_t(LauncherScreen::scanHoldMs(scanStep)))
+            advanceScan(1, now);
         const bool fire = page == MenuSelection::Page::Animation && effectCycle.effect() == VisualEffect::Flame;
         constexpr uint32_t fireStepMs = 40;
         if (fire && (!lastFireStep || now - lastFireStep >= fireStepMs)) {
@@ -294,14 +334,16 @@ extern "C" void app_main(void) {
             screen.advance();
         }
         if (!fire) lastFireStep = 0;
-        if (!lastDraw || uint32_t(now - lastDraw) >= (copying ? 160 : fire ? 20 : 40)) {
+        if (!lastDraw || (!scan && uint32_t(now - lastDraw) >= (copying ? 160 : fire ? 20 : 40))) {
             lastDraw = now;
             if (page == MenuSelection::Page::Animation) {
                 const auto effect = effectCycle.effect();
                 const uint32_t age = effectCycle.age(now);
                 const uint32_t seed = effectCycle.sequenceSeed();
                 menuPalette = false;
-                if (rayDemoOpen) {
+                if (scan) {
+                    LauncherScreen::drawHub75Scan(wire, palette, scanStep, scanPlaying);
+                } else if (rayDemoOpen) {
                     rayDemo.draw(fireWire, firePalette);
                     firePaletteBrightness = -1;
                 } else if (modelDemoOpen) {

@@ -17,6 +17,24 @@ public:
     void drawFire1024(uint16_t* wire, unsigned elapsedMs, unsigned intervalMs) const;
     void draw(uint8_t* wire, const char* const* titles, int count, int selected,
               bool demo, unsigned seconds, Status status) const;
+    static constexpr int ScanPhases = 2;
+    static constexpr int ScanSlots = 11;
+    static constexpr int ScanStepsPerRow = ScanSlots * ScanPhases;
+    static constexpr int ScanSteps = 32 * ScanStepsPerRow;
+    static constexpr int scanBit(int step) {
+        const int slot = (step / ScanPhases) % ScanSlots;
+        return slot < 9 ? slot : 9;
+    }
+    static constexpr int scanClocks(int step) {
+        const int bit = scanBit(step);
+        return 1 << (bit < 8 ? bit : 8);
+    }
+    static constexpr int scanHoldMs(int step) {
+        if (step % ScanPhases) return 150;
+        const int bit = scanBit(step);
+        return 100 + 70 * (bit < 8 ? bit : 8);
+    }
+    static void drawHub75Scan(uint8_t* wire, uint32_t* palette, int step, bool playing);
     void drawEffects(uint8_t* wire, int selected, bool copying) const;
 
 private:
