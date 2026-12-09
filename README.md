@@ -401,4 +401,4 @@ ASAN_OPTIONS=detect_leaks=0 /tmp/doom-palette-test
 
 ## Выбор Doom и Quake при включении
 
-Новый набор описан в [firmware/launcher](firmware/launcher/README.md): меню выбора игр, обе программы во flash, данные обеих игр на microSD и передача файлов на карту по USB. Сборка выполняется `python3 tools/build_arcade.py`, первая установка — `tools/flash_arcade.py`. Старые профили остаются отдельными конфигурациями; установка набора меняет прежнюю разметку LittleFS после копирования данных и резервного сохранения затрагиваемой flash.
+Меню выбора игр и первая установка описаны в [инструкции лаунчера](firmware/launcher/README.md). Повторные обновления лаунчера и игр, загрузка ресурсов на microSD и чтение журнала доступны [по Wi‑Fi](firmware/launcher/README.md#обновление-по-wi-fi).

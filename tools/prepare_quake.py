@@ -106,6 +106,7 @@ def prepare():
     change('quake/r_part.c', '        D_DrawParticle(p);', '        D_DrawParticle(p);\n        extern int matrixPhotoActive(void);\n        if (matrixPhotoActive()) continue;')
     change('quake/r_main.c', 'void R_RenderView(void)\n{', 'extern int matrix_world_rendered;\nvoid R_RenderView(void)\n{\n    matrix_world_rendered = 1;')
     change('quake/vid_sdl.c', 'uint16_t g_palette[256];\nvoid VID_ShiftPalette(unsigned char *palette)\n{', 'uint16_t g_palette[256];\nvoid VID_ShiftPalette(unsigned char *palette)\n{\n    extern void matrixStorePaletteRgb888(const unsigned char *);\n    matrixStorePaletteRgb888(palette);')
+    change('main/esp_printf.c', '    putchar(character);', '    extern void arcadeLogBytes(const char *, size_t);\n    arcadeLogBytes(&character, 1);\n    putchar(character);')
     change('main/esp_graphics.c', 'displayData_t displayData;', 'EXT_RAM_BSS_ATTR displayData_t displayData;')
     p = dest / 'main/esp_graphics.c';s = p.read_text();a = s.index('        int srcLines =');b = s.index('        displayData.displayDmaLineBuffersSent = NUMBER_OF_DMA_LINES + 1;', a)
     s = s[:a] + '        extern void matrixPresent(int updateAll);\n        matrixPresent(displayData.updateAll);\n' + s[b:]

@@ -14,6 +14,8 @@ Link::InputState sample;
 uint32_t bootId, lastState = 0, lastHello = 0, lastPrint = 0, lastUartByte = 0;
 uint32_t receivedFrames = 0, sentFrames = 0, appliedActions = 0, droppedFrames = 0;
 uint16_t txSequence = 0;
+uint8_t battery = Link::kBatteryUnknown, lastBattery = Link::kBatteryUnknown;
+uint32_t lastBatteryTime = 0;
 bool sampleValid = false, stateDue = true;
 char consoleLine[128];
 size_t consoleLength = 0;
@@ -42,10 +44,10 @@ void sendFrame(const Link::Frame& frame, bool console = false) {
 Link::Frame helloFrame() {
     Link::Frame frame;
     frame.type = Link::Hello; frame.sequence = txSequence++; frame.length = 10;
-    frame.payload[0] = 1; frame.payload[1] = 0; frame.payload[2] = 0; // receiver firmware 1.0.0
+    frame.payload[0] = 1; frame.payload[1] = 1; frame.payload[2] = 0; // receiver firmware 1.1.0
     frame.payload[3] = Link::kMaxPayload;
     Link::write32(frame.payload + 4, bootId);
-    Link::write16(frame.payload + 8, 7); // input, rumble, RGB capabilities
+    Link::write16(frame.payload + 8, 15); // input, rumble, RGB, battery
     return frame;
 }
 
@@ -110,6 +112,9 @@ void captureInput(uint32_t now) {
     sample.lx = controller->axisX(); sample.ly = controller->axisY();
     sample.rx = controller->axisRX(); sample.ry = controller->axisRY();
     sample.l2 = controller->brake(); sample.r2 = controller->throttle();
+    // Bluepad32 stores a DualSense's battery step as 25 * step + 1, from 0 to 10.
+    const uint8_t reported = controller->battery();
+    battery = reported == 0 ? Link::kBatteryUnknown : uint8_t((reported - 1) / 25 * 10);
     sample.sampleMs = now;
     ++sample.sampleSequence;
     sampleValid = true;
@@ -176,7 +181,7 @@ void setup() {
     gameUart.setRxBufferSize(512);
     gameUart.begin(115200, SERIAL_8N1, kUartRx, kUartTx);
     bootId = esp_random();
-    Serial.printf("\nDUALSENSE RECEIVER 1.0.0: %s\n", BP32.firmwareVersion());
+    Serial.printf("\nDUALSENSE RECEIVER 1.1.0: %s\n", BP32.firmwareVersion());
     Serial.println("GAMEPAD LINK v1: UART2 RX=16 TX=17, 115200 8N1, COBS/CRC16");
     BP32.setup(onConnected, onDisconnected);
     BP32.enableVirtualDevice(false);
@@ -207,6 +212,12 @@ void loop() {
         lastState = now; stateDue = false;
     }
     if (uint32_t(now - lastHello) >= 1000) { sendFrame(helloFrame()); lastHello = now; }
+    const uint8_t charge = fresh(now) ? battery : Link::kBatteryUnknown;
+    if (charge != lastBattery || uint32_t(now - lastBatteryTime) >= 1000) {
+        sendFrame(Link::batteryFrame(charge, txSequence++));
+        lastBattery = charge;
+        lastBatteryTime = now;
+    }
     if (fresh(now) && uint32_t(now - lastPrint) >= 500) {
         lastPrint = now;
         Serial.printf("INPUT: L=%d,%d R=%d,%d L2=%u R2=%u dpad=%02x buttons=%04x misc=%04x\n",

@@ -5,7 +5,7 @@
 class MenuSelection {
 public:
     enum class Page { Games, Effects, Animation };
-    enum class Action { None, LaunchGame, StartEffect, AnimationLeft, AnimationRight, AnimationUp };
+    enum class Action { None, LaunchGame, OpenUpdate, StartEffect, AnimationLeft, AnimationRight, AnimationUp };
 
     int game() const { return game_; }
     bool demo() const { return demo_; }
@@ -46,9 +46,10 @@ public:
             return Action::None;
         }
         if (page_ == Page::Games) {
-            game_ = (game_ + move + gameCount + 1) % (gameCount + 1);
+            game_ = (game_ + move + gameCount + 2) % (gameCount + 2);
             if (mode && game_ < gameCount) demo_ = horizontal > 0;
             if (launch && game_ == gameCount) showEffects(gameCount);
+            else if (launch && game_ == gameCount + 1) return Action::OpenUpdate;
             else if (launch) return Action::LaunchGame;
         } else if (page_ == Page::Effects) {
             effectOption_ = (effectOption_ + move + EffectOptions) % EffectOptions;

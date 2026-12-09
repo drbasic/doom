@@ -15,10 +15,11 @@ constexpr uint32_t kHostTimeoutMs = 500;
 constexpr uint32_t kCommandLifetimeMs = 2000;
 constexpr uint16_t kMaxRumbleMs = 2000;
 
-enum Type : uint8_t { Hello = 1, State = 2, Ping = 0x10, Rumble = 0x11, Color = 0x12, Ack = 0x80 };
+enum Type : uint8_t { Hello = 1, State = 2, Battery = 3, Ping = 0x10, Rumble = 0x11, Color = 0x12, Ack = 0x80 };
 enum Result : uint8_t { Ok = 0, Unsupported = 1, BadLength = 2, NotConnected = 3,
                         BadValue = 4, SequenceConflict = 5 };
 enum StateFlags : uint8_t { Connected = 1, Fresh = 2 };
+constexpr uint8_t kBatteryUnknown = 255;
 
 inline uint16_t read16(const uint8_t* p) { return uint16_t(p[0]) | uint16_t(p[1]) << 8; }
 inline uint32_t read32(const uint8_t* p) { return uint32_t(read16(p)) | uint32_t(read16(p + 2)) << 16; }
@@ -144,6 +145,15 @@ inline bool readState(const Frame& f, InputState& state) {
     state.l2 = read16(p + 14); state.r2 = read16(p + 16);
     state.sampleMs = read32(p + 18); state.sampleSequence = read16(p + 22);
     return true;
+}
+
+inline Frame batteryFrame(uint8_t percent, uint16_t sequence) {
+    Frame f;
+    f.type = Battery;
+    f.sequence = sequence;
+    f.length = 1;
+    f.payload[0] = percent;
+    return f;
 }
 
 struct Action {

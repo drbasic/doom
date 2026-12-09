@@ -16,7 +16,7 @@ public:
     void drawFire(uint8_t* wire) const;
     void drawFire1024(uint16_t* wire, unsigned elapsedMs, unsigned intervalMs) const;
     void draw(uint8_t* wire, const char* const* titles, int count, int selected,
-              bool demo, unsigned seconds, Status status) const;
+              bool demo, unsigned seconds, Status status, int batteryPercent) const;
     static constexpr int ScanPhases = 2;
     static constexpr int ScanSlots = 11;
     static constexpr int ScanStepsPerRow = ScanSlots * ScanPhases;
@@ -35,6 +35,7 @@ public:
         return 100 + 70 * (bit < 8 ? bit : 8);
     }
     static void drawHub75Scan(uint8_t* wire, uint32_t* palette, int step, bool playing);
+    static void drawWifiUpdate(uint8_t* wire, const char* label, unsigned progress);
     void drawEffects(uint8_t* wire, int selected, bool copying) const;
 
 private:

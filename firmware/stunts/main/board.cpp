@@ -1,4 +1,6 @@
 #include "board.h"
+#include "arcade_log.h"
+#include "arcade_log_network.h"
 #include "audio_output.h"
 
 #include <cstdio>
@@ -70,7 +72,7 @@ bool initDisplay()
     for (int y = 0; y < WireHeight; ++y)
         y_map[y] = y;
     panel->setBrightness8(255);
-    printf("STUNTS HUB75: 3 panels, 8 planes, refresh=%d Hz\n", panel->calculated_refresh_rate);
+    ArcadeLog::print("STUNTS HUB75: 3 panels, 8 planes, refresh=%d Hz\n", panel->calculated_refresh_rate);
     return true;
 }
 
@@ -143,7 +145,7 @@ uint16_t stuntsReadButtons()
     if (volume.update(s.dpad, volume_enabled, now)) {
         stuntsAudioSetGain(VolumeControl::gainQ15(volume.level()));
         volume_changed = now;
-        printf("VOLUME: %u/20\n", volume.level());
+        ArcadeLog::print("VOLUME: %u/20\n", volume.level());
     }
     if (volume_enabled) s.dpad &= ~uint8_t(3);
     uint16_t result = 0;
@@ -178,7 +180,7 @@ void stuntsPresent(const uint8_t *pixels, const uint8_t *colors)
 
 void stuntsExit(int status)
 {
-    printf("STUNTS: exit status %d\n", status);
+    ArcadeLog::print("STUNTS: exit status %d\n", status);
     fflush(stdout);
     ArcadeBoot::menu();
     vTaskDelete(nullptr);
@@ -187,15 +189,17 @@ void stuntsExit(int status)
 extern "C" void app_main()
 {
     const bool demo = ArcadeBoot::enterGame(ArcadeBoot::Game::Stunts);
+    ArcadeLog::init();
     const auto amp = static_cast<gpio_num_t>(WaveshareAudioAmp);
     gpio_set_direction(amp, GPIO_MODE_OUTPUT);
     gpio_set_level(amp, 0);
     if (!initDisplay() || !mountCard() || !initPad()) {
-        puts("STUNTS: display, microSD or DualSense UART initialization failed");
+        ArcadeLog::line("STUNTS: display, microSD or DualSense UART initialization failed");
         stuntsExit(1);
         return;
     }
-    printf("STUNTS: data directory %s\n", stunts_data_directory);
+    ArcadeLogNetwork::startGame("stunts");
+    ArcadeLog::print("STUNTS: data directory %s\n", stunts_data_directory);
     char program[] = "stunts", skip_intro[] = "--nointro", start_demo[] = "--demo";
     char *args[] = {program, skip_intro, start_demo, nullptr};
     stuntsExit(stuntsRun(demo ? 3 : 2, args));

@@ -6,12 +6,16 @@
 #include "nvs_flash.h"
 
 namespace ArcadeBoot {
-enum class Game : uint8_t { Doom = 1, Quake = 2, Stunts = 3 };
+enum class Game : uint8_t { Doom = 1, Quake = 2, Stunts = 3, Nfs = 4, Game1 = 5, Game2 = 6, Game3 = 7 };
 inline const char *label(Game game) {
     switch (game) {
         case Game::Doom: return "doom";
         case Game::Quake: return "quake";
         case Game::Stunts: return "stunts";
+        case Game::Nfs: return "nfs";
+        case Game::Game1: return "game1";
+        case Game::Game2: return "game2";
+        case Game::Game3: return "game3";
     }
     return nullptr;
 }

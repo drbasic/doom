@@ -1,4 +1,5 @@
 #include <cstdio>
+#include "arcade_log.h"
 #include <algorithm>
 #include <atomic>
 #include "driver/uart.h"
@@ -21,11 +22,11 @@ static ArcadeExitHold exitHold;
 static bool bootDemo, gameStarted;
 extern "C" int matrixDemoShowing(void);
 extern "C" void matrixStartDemos(void);
-extern "C" void matrixArcadeBoot(void) { bootDemo=ArcadeBoot::enterGame(ArcadeBoot::Game::Quake); }
+extern "C" void matrixArcadeBoot(void) { bootDemo=ArcadeBoot::enterGame(ArcadeBoot::Game::Quake); ArcadeLog::init(); }
 extern "C" int matrixBootWantsDemo(void) { return bootDemo; }
 extern "C" void matrixIdleStarted(void) { idle.start(esp_timer_get_time()/1000);gameStarted=true; }
 
-static std::atomic<int32_t> gain{33};
+static std::atomic<int32_t> gain{kDefaultAudioGainQ15};
 extern "C" int32_t matrixAudioGain(void) { return gain.load(std::memory_order_relaxed); }
 static int axis(int x, int dead=64) {
     int a=std::min(512,std::abs(x));
@@ -97,11 +98,11 @@ extern "C" void matrixReadInput(void) {
     bool menu=matrixInputInMenu();
     if(volume.update(s.dpad,!menu&&host.ready(now),now)) {
         gain.store(VolumeControl::gainQ15(volume.level()),std::memory_order_relaxed);
-        printf("VOLUME: %u/20\n",volume.level());
+        ArcadeLog::print("VOLUME: %u/20\n",volume.level());
     }
     set(GP_UP,menu&&(s.dpad&1));set(GP_DOWN,menu&&(s.dpad&2));
     set(GP_LEFT,s.dpad&8);set(GP_RIGHT,s.dpad&4);
     matrixSetInput(buttons,axis(s.lx),axis(s.ly),axis(s.rx),axis(s.ry,128));
     static uint32_t report;
-    if(now-report>=5000){report=now;printf("GAMEPAD: ready=%u states=%u ack=%u bad=%u\n",host.ready(now),host.states,host.acknowledged,parser.rejected);}
+    if(now-report>=5000){report=now;ArcadeLog::print("GAMEPAD: ready=%u states=%u ack=%u bad=%u\n",host.ready(now),host.states,host.acknowledged,parser.rejected);}
 }

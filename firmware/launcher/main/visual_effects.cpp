@@ -22,9 +22,13 @@ constexpr struct {
     {"FLAME", "flame"}, {"STARFIELD", "starfield"}, {"NEON RAIN", "rain"},
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
-    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"},
+    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"},
 };
-constexpr int AnimationCount = int(VisualEffect::Models);
+constexpr int AnimationCount = int(VisualEffect::Models) + 1;
+
+VisualEffect animationAt(int index) {
+    return index == AnimationCount - 1 ? VisualEffect::Tree : static_cast<VisualEffect>(index);
+}
 static_assert(sizeof(Effects) / sizeof(Effects[0]) == EffectCount, "Effect metadata must match VisualEffect");
 
 struct Rgb { float red, green, blue; };
@@ -183,6 +187,7 @@ Rgb effectColor(VisualEffect effect, int index) {
         }
         case VisualEffect::Morph:
         case VisualEffect::Models:
+        case VisualEffect::Tree:
         case VisualEffect::Hub75Scan:
         case VisualEffect::RayScene:
         case VisualEffect::Flame:
@@ -196,14 +201,6 @@ void pixel(uint8_t* wire, int x, int y, uint8_t color) {
         wire[arcadePanelWireIndex(x, y)] = color;
 }
 
-void pixel2x(uint8_t* wire, int x, int y, uint8_t color) {
-    x *= 2;
-    y *= 2;
-    wire[arcadePanelWireIndex(x, y)] = color;
-    wire[arcadePanelWireIndex(x + 1, y)] = color;
-    wire[arcadePanelWireIndex(x, y + 1)] = color;
-    wire[arcadePanelWireIndex(x + 1, y + 1)] = color;
-}
 
 }
 
@@ -214,13 +211,14 @@ void EffectCycle::start(int option, uint32_t now, uint32_t seed) {
     random_ = option == 0;
     rng_ = seed ? seed : 1;
     started_ = now;
-    effect_ = static_cast<VisualEffect>(random_ ? int(randomStep(rng_) % AnimationCount) : option - 1);
+    effect_ = random_ ? animationAt(randomStep(rng_) % AnimationCount) : static_cast<VisualEffect>(option - 1);
 }
 
 bool EffectCycle::update(uint32_t now) {
     if (!random_ || age(now) < EffectMs) return false;
     const int offset = 1 + randomStep(rng_) % (AnimationCount - 1);
-    effect_ = static_cast<VisualEffect>((int(effect_) + offset) % AnimationCount);
+    const int index = effect_ == VisualEffect::Tree ? AnimationCount - 1 : int(effect_);
+    effect_ = animationAt((index + offset) % AnimationCount);
     started_ = now;
     return true;
 }
@@ -298,6 +296,16 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
             palette[i] = LauncherScreen::colorRgb101010(i, brightness);
         return;
     }
+    if (effect == VisualEffect::Tree) {
+        constexpr Rgb colors[] = {{42, 200, 72}, {152, 87, 44}, {255, 47, 62}, {51, 158, 255},
+                                 {255, 207, 76}, {224, 77, 238}, {202, 231, 255}, {124, 178, 255}};
+        for (int i = 0; i < 256; ++i) {
+            const auto tint = colors[i / 32];
+            const float level = (i % 32) / 31.f;
+            palette[i] = packRgb({tint.red * level, tint.green * level, tint.blue * level}, brightness);
+        }
+        return;
+    }
     if (effect == VisualEffect::Morph) {
         const auto pose = morphPose(morphTime(ageMs), sequenceSeed);
         const auto layout = morphColorLayout(pose);
@@ -319,6 +327,7 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
 
 void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uint32_t sequenceSeed) {
     switch (effect) {
+        case VisualEffect::Tree: drawTree(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
         case VisualEffect::NeonRain: drawRain(wire, ageMs); break;
         case VisualEffect::Ink: drawInk(wire, ageMs); break;
@@ -330,6 +339,106 @@ void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uin
         case VisualEffect::Flame:
         case VisualEffect::Count: break;
     }
+}
+
+void VisualEffects::drawTree(uint8_t* wire, uint32_t ageMs) {
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
+    std::memset(wire, 0, width * height);
+    std::memset(treeDepth_, 0, sizeof(treeDepth_));
+    uint32_t snow = 0x7f41b9u;
+    for (int i = 0; i < 92; ++i) {
+        const auto seed = randomStep(snow);
+        const int x = seed % width;
+        const int y = ((seed >> 9) + ageMs / (85 + i % 5 * 23)) % height;
+        pixel(wire, x, y, 224 + 3 + (seed >> 28));
+    }
+
+    const float angle = 2 * Pi * (ageMs % 24000) / 24000.f;
+    const auto plot = [&](int x, int y, int depth, uint8_t color) {
+        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        auto& previous = treeDepth_[y * width + x];
+        if (depth < previous) return;
+        previous = depth;
+        pixel(wire, x, y, color);
+    };
+    const auto project = [&](float x, float y, float z, int& px, int& py) {
+        const float scale = 155.f / (155.f - z);
+        px = std::lround(width / 2.f + x * scale);
+        py = std::lround(73.f + (y + z * 0.15f) * scale);
+    };
+    const auto surface = [&](float radius, float y, float nx, float nz, int bank, int shade) {
+        const float z = radius * nz;
+        int px, py;
+        project(radius * nx, y, z, px, py);
+        const int depth = std::clamp(int(110 + z * 2), 1, 250);
+        const uint8_t color = bank + std::clamp(shade + int(7 * nz - 6 * nx), 1, 31);
+        for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx)
+                plot(px + dx, py + dy, depth, color);
+    };
+    float ringX[64], ringZ[64];
+    for (int i = 0; i < 64; ++i) {
+        const float a = angle + i * (2 * Pi / 64);
+        ringX[i] = std::cos(a);
+        ringZ[i] = std::sin(a);
+    }
+    for (int y = 28; y <= 43; ++y)
+        for (int spoke = 0; spoke < 32; ++spoke)
+            surface(4.f, y, ringX[spoke * 2], ringZ[spoke * 2], 32, 14);
+
+    constexpr int tiers = 4;
+    for (int tier = 0; tier < tiers; ++tier) {
+        const float top = -55.f + tier * 18.f;
+        const float radius = 13.f + tier * 7.f;
+        for (int spoke = 0; spoke < 64; ++spoke) {
+            const float a = spoke * (2 * Pi / 64);
+            const float fringe = std::cos(7 * a + tier) + .45f * std::sin(13 * a);
+            for (int row = 0; row <= 32; ++row) {
+                const float t = row / 32.f;
+                surface(radius * t * (.93f + .08f * t * fringe),
+                        top + 27.f * t + 2.f * t * t * fringe, ringX[spoke], ringZ[spoke], 0,
+                        18 + int(4 * fringe) - row / 9);
+            }
+        }
+    }
+    const auto ornament = [&](float radius, float y, float a, int size, int bank, int light) {
+        const float z = radius * std::sin(a);
+        int px, py;
+        project(radius * std::cos(a), y, z, px, py);
+        for (int dy = -size; dy <= size; ++dy) {
+            for (int dx = -size; dx <= size; ++dx) {
+                const int squared = dx * dx + dy * dy;
+                if (squared > size * size) continue;
+                const int roundness = int(std::sqrt(float(size * size - squared)));
+                const int depth = std::clamp(int(111 + (z + roundness) * 2), 1, 255);
+                const int shade = std::clamp(light + 3 * (roundness - dx - dy - size / 2), 1, 31);
+                plot(px + dx, py + dy, depth, bank + shade);
+            }
+        }
+    };
+    for (int tier = 0; tier < tiers; ++tier) {
+        const float top = -55.f + tier * 18.f, radius = 13.f + tier * 7.f;
+        const int balls = 4 + tier * 2;
+        for (int i = 0; i < balls; ++i) {
+            const float a = angle + i * (2 * Pi / balls) + tier * 1.11f;
+            ornament(radius * .78f + 3.f, top + 21.f + (i % 3 - 1) * 2.f,
+                     a, 2 + (i + tier) % 2, 64 + 32 * ((i + tier) % 4), 22);
+        }
+        for (int i = 0; i < 16; ++i) {
+            const float a = angle + i * (2 * Pi / 16);
+            const float t = .48f + .012f * i;
+            const int phase = (ageMs / 110 + i * 3 + tier * 7) % 24;
+            ornament(radius * t + 3.5f, top + 27.f * t, a, 1, 128,
+                     30 - std::abs(12 - phase));
+        }
+    }
+    const int glint = int(ageMs / 180 % 12);
+    for (int dy = -7; dy <= 7; ++dy)
+        for (int dx = -7; dx <= 7; ++dx)
+            if (std::abs(dx) + std::abs(dy) <= 3 || dx == 0 || dy == 0 ||
+                (std::abs(dx) == std::abs(dy) && std::abs(dx) <= 4))
+                pixel(wire, width / 2 + dx, 13 + dy,
+                      128 + std::clamp(34 - 2 * (std::abs(dx) + std::abs(dy)) - glint / 3, 1, 31));
 }
 
 void VisualEffects::drawStars(uint8_t* wire, uint32_t ageMs) const {
@@ -358,47 +467,46 @@ void VisualEffects::drawRain(uint8_t* wire, uint32_t ageMs) {
         {0, 10, 26, 64}, {12, 23, 19, 128}, {25, 34, 27, 192}, {36, 49, 12, 64},
         {51, 59, 22, 128}, {61, 71, 29, 192}, {73, 84, 16, 128}, {86, 96, 23, 64},
     };
-    constexpr int shore = 44;
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
+    constexpr int shore = 88;
     const int phase = ageMs / 22 % 256;
-    for (int x = 0; x < Width; ++x) {
-        const int distantRoof = 22 + (x / 5 * 13 % 14);
+    for (int x = 0; x < width; ++x) {
+        const int distantRoof = 44 + (x / 10 * 13 % 14) * 2;
         for (int y = 0; y < shore; ++y) {
-            const int haze = 3 + y / 5 + wave_[uint8_t(x * 3 + y * 5 - phase / 2)] / 36;
-            field_[y][x] = y < distantRoof ? haze : 5 + ((y % 5 == 0 && x % 5 == 1) ? 18 : 0);
+            const int haze = 3 + y / 10 + wave_[uint8_t((x * 3 + y * 5 - phase) / 2)] / 36;
+            pixel(wire, x, y, y < distantRoof ? haze : 5 + (y % 10 == 0 && x % 10 == 2 ? 18 : 0));
         }
     }
     for (const auto& b : skyline) {
-        for (int y = b.roof; y < shore; ++y) {
-            for (int x = b.left; x < b.right; ++x) {
-                const int column = x - b.left, floor = y - b.roof;
+        const int left = b.left * 2, right = b.right * 2, roof = b.roof * 2;
+        for (int y = roof; y < shore; ++y) {
+            for (int x = left; x < right; ++x) {
+                const int column = x - left, floor = y - roof;
                 int brightness = 6;
-                if (floor == 0 || column == 0 || x == b.right - 1) brightness = 14;
-                if (column % 3 == 2 && floor % 4 < 2 && floor > 2) {
-                    const int window = ((column / 3) * 17 + (floor / 4) * 11 + b.left) % 13;
+                if (floor == 0 || x == left || x == right - 1) brightness = 14;
+                if (column % 6 == 4 && floor % 8 < 4 && floor > 5) {
+                    const int window = (column / 6 * 17 + floor / 8 * 11 + b.left) % 13;
                     brightness = window < 4 ? 9 : 30 + window + wave_[uint8_t(phase + window * 19)] / 32;
                 }
-                if (column == 1 && floor >= 2 && floor <= 12) brightness = 59 - floor / 4;
-                if (y >= shore - 2) brightness = (x + b.roof) % 4 == 0 ? 61 : 39;
-                field_[y][x] = b.hue + brightness;
+                if (column == 2 && floor >= 4 && floor <= 24) brightness = 59 - floor / 8;
+                if (y >= shore - 3) brightness = (x + b.roof * 2) % 8 < 2 ? 61 : 39;
+                pixel(wire, x, y, b.hue + brightness);
             }
         }
-        const int antenna = (b.left + b.right) / 2;
-        for (int y = b.roof - 5; y < b.roof; ++y) field_[y][antenna] = 21;
-        field_[b.roof - 5][antenna] = 128 + 18 + wave_[uint8_t(phase + b.left * 7)] / 7;
+        const int antenna = (left + right) / 2;
+        for (int y = roof - 10; y < roof; ++y) pixel(wire, antenna, y, 21);
+        pixel(wire, antenna, roof - 10, 128 + 18 + wave_[uint8_t(phase + b.left * 7)] / 7);
     }
-    for (int y = 0; y < Height; ++y) {
+    for (int y = shore; y < height; ++y) {
         const int depth = y - shore;
-        for (int x = 0; x < Width; ++x) {
-            if (depth < 0) {
-                pixel2x(wire, x, y, field_[y][x]);
-            } else {
-                const int wave = wave_[uint8_t(y * 23 + x * 4 - phase * 3)];
-                const int shift = (wave - 128) * (depth + 4) / 640;
-                const int sourceX = std::clamp(x + shift, 0, Width - 1);
-                const int reflected = field_[shore - 1 - depth * 2][sourceX];
-                const int light = (reflected & 63) * (23 - depth) / 30;
-                pixel2x(wire, x, y, (reflected & 192) + light * (100 + wave / 2) / 220);
-            }
+        const int sourceY = shore - 1 - depth * 2;
+        for (int x = 0; x < width; ++x) {
+            const int wave = wave_[uint8_t((y * 23 + x * 4) / 2 - phase * 3)];
+            const int shift = (wave - 128) * (depth + 8) / 640;
+            const int sourceX = std::clamp(x + shift, 0, width - 1);
+            const int reflected = wire[arcadePanelWireIndex(sourceX, sourceY)];
+            const int light = (reflected & 63) * (46 - depth) / 60;
+            pixel(wire, x, y, (reflected & 192) + light * (100 + wave / 2) / 220);
         }
     }
     uint32_t seed = 0x3bc4e633;
@@ -414,25 +522,26 @@ void VisualEffects::drawRain(uint8_t* wire, uint32_t ageMs) {
 }
 
 void VisualEffects::drawInk(uint8_t* wire, uint32_t ageMs) const {
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
     const int phase = ageMs / 31 % 256;
-    for (int y = 0; y < Height; ++y) {
-        const int blueDepth = Height - 1 - y, roseDepth = y;
-        const int blueCenter = 27 + blueDepth * 3 / 5 +
-                               (wave_[uint8_t(blueDepth * 7 - phase)] - 128) * (blueDepth + 12) / 650;
-        const int roseCenter = 69 - roseDepth * 3 / 5 +
-                               (wave_[uint8_t(roseDepth * 6 - phase + 71)] - 128) * (roseDepth + 12) / 590;
-        for (int x = 0; x < Width; ++x) {
-            const int blueCurl = wave_[uint8_t(x * 8 - y * 5 + phase * 2)] - 128;
-            const int roseCurl = wave_[uint8_t(x * 7 + y * 6 - phase * 2)] - 128;
-            const int blueDistance = std::abs(x - blueCenter + blueCurl * (blueDepth + 8) / 850);
-            const int roseDistance = std::abs(x - roseCenter + roseCurl * (roseDepth + 8) / 910);
-            const int blueBody = std::max(0, 18 + blueDepth / 7 - 2 * blueDistance);
-            const int roseBody = std::max(0, 18 + roseDepth / 7 - 2 * roseDistance);
-            const int blueFold = wave_[uint8_t(blueDistance * 25 + y * 7 + blueCurl / 2 - phase)] / 22;
-            const int roseFold = wave_[uint8_t(roseDistance * 27 - y * 9 + roseCurl / 2 + phase)] / 22;
-            const int blue = std::min(15, blueBody * (4 + blueFold) / 21);
-            const int rose = std::min(15, roseBody * (4 + roseFold) / 21);
-            pixel2x(wire, x, y, (rose << 4) | blue);
+    for (int y = 0; y < height; ++y) {
+        const int blueDepth = height - 1 - y, roseDepth = y;
+        const int blueCenter = 54 + blueDepth * 3 / 5 +
+                               (wave_[uint8_t(blueDepth * 7 / 2 - phase)] - 128) * (blueDepth + 24) / 650;
+        const int roseCenter = 138 - roseDepth * 3 / 5 +
+                               (wave_[uint8_t(roseDepth * 3 - phase + 71)] - 128) * (roseDepth + 24) / 590;
+        for (int x = 0; x < width; ++x) {
+            const int blueCurl = wave_[uint8_t((x * 8 - y * 5) / 2 + phase * 2)] - 128;
+            const int roseCurl = wave_[uint8_t((x * 7 + y * 6) / 2 - phase * 2)] - 128;
+            const int blueDistance = std::abs(x - blueCenter + blueCurl * (blueDepth + 16) / 850);
+            const int roseDistance = std::abs(x - roseCenter + roseCurl * (roseDepth + 16) / 910);
+            const int blueBody = std::max(0, 36 + blueDepth / 7 - 2 * blueDistance);
+            const int roseBody = std::max(0, 36 + roseDepth / 7 - 2 * roseDistance);
+            const int blueFold = wave_[uint8_t((blueDistance * 25 + y * 7 + blueCurl) / 2 - phase)] / 22;
+            const int roseFold = wave_[uint8_t((roseDistance * 27 - y * 9 + roseCurl) / 2 + phase)] / 22;
+            const int blue = std::min(15, blueBody * (4 + blueFold) / 42);
+            const int rose = std::min(15, roseBody * (4 + roseFold) / 42);
+            pixel(wire, x, y, (rose << 4) | blue);
         }
     }
 }

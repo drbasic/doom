@@ -18,3 +18,6 @@ firmware/launcher/sdkconfig.matrix
 firmware/launcher/sdkconfig.matrix.old
 firmware/stunts/sdkconfig.matrix
 firmware/stunts/sdkconfig.matrix.old
+
+firmware/renfs-probe/sdkconfig.matrix
+firmware/renfs-probe/sdkconfig.matrix.old

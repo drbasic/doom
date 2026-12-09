@@ -1,3 +1,10 @@
+#ifdef DOOM_WIFI_LOG
+#include "arcade_log.h"
+#include "arcade_log_network.h"
+#define DOOM_LOGF(...) do { Serial.printf(__VA_ARGS__); ArcadeLog::record(__VA_ARGS__); } while (0)
+#else
+#define DOOM_LOGF(...) Serial.printf(__VA_ARGS__)
+#endif
 #include <Arduino.h>
 #include <DoomGlue.h>
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
@@ -98,7 +105,7 @@ void pollDmaProbe(const MatrixPanel_I2S_DMA& display) {
     if (elapsed < 500000) return;
     const uint32_t frames = display.completedDmaFrames();
     if (demoplayback)
-        Serial.printf("HUB75 GDMA: %.2f scans/s, gametic=%d\n",
+        DOOM_LOGF("HUB75 GDMA: %.2f scans/s, gametic=%d\n",
                       (frames - dmaSampleFrames) * 1000000.0 / elapsed, gametic);
     dmaSampleFrames = frames;
     dmaSampleStarted = now;
@@ -125,7 +132,7 @@ void reportProfile() {
         const uint64_t accounted = p.render + p.rotate + p.sample + p.reduce + p.pack + p.dma + p.palette;
         const double cpuMs = p.tick / divisor;
         const double frameMs = p.intervalCount ? p.intervals / (p.intervalCount * 1000.0) : cpuMs;
-        Serial.printf("PROFILE x%d: n=%u, render=%.3f, rotate=%.3f, sample=%.3f, reduce=%.3f, "
+        DOOM_LOGF("PROFILE x%d: n=%u, render=%.3f, rotate=%.3f, sample=%.3f, reduce=%.3f, "
                       "pack=%.3f, dma_write=%.3f, palette=%.3f, other=%.3f, "
                       "cpu=%.3f, frame=%.3f, wait=%.3f ms\n",
                       supersampleEnabled ? 2 : 1, p.frames,
@@ -197,6 +204,9 @@ void drawPanelText(const char* text, uint16_t color, int16_t x, int16_t y) {
 }
 
 int usbWrite(void*, const char* data, int length) {
+#ifdef DOOM_WIFI_LOG
+    if (length > 0) ArcadeLog::bytes(data, length);
+#endif
     Serial.write(reinterpret_cast<const uint8_t*>(data), length);
     return length;
 }
@@ -267,7 +277,7 @@ public:
 #elif defined(DOOM_PORTRAIT_PANELS) && DOOM_PORTRAIT_PANELS == 3
         config.setPixelColorDepthBits(6);
 #endif
-        Serial.printf("Before HUB75: internal free=%u, DMA free=%u, largest=%u\n",
+        DOOM_LOGF("Before HUB75: internal free=%u, DMA free=%u, largest=%u\n",
                       heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                       heap_caps_get_free_size(MALLOC_CAP_DMA),
                       heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
@@ -275,7 +285,7 @@ public:
         panel->setBrightness8(0);
         if (!panel->begin()) return false;
 #ifdef DOOM_HUB75_DMA_BENCH
-        Serial.printf("After HUB75: internal free=%u, DMA free=%u, PSRAM free=%u\n",
+        DOOM_LOGF("After HUB75: internal free=%u, DMA free=%u, PSRAM free=%u\n",
                       heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                       heap_caps_get_free_size(MALLOC_CAP_DMA),
                       heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
@@ -285,7 +295,7 @@ public:
             return false;
         }
         Serial.println("HUB75 bulk output verified: DMA words match drawPixel");
-        Serial.printf("HUB75: %d panels, wire=%dx%d, depth=%u, refresh=%d Hz\n",
+        DOOM_LOGF("HUB75: %d panels, wire=%dx%d, depth=%u, refresh=%d Hz\n",
                       kChainLength, kWidth, kHeight, config.getPixelColorDepthBits(),
                       panel->calculated_refresh_rate);
 #ifdef DOOM_PSRAM_TABLES
@@ -294,7 +304,7 @@ public:
 #else
         const char* dmaMemory = "internal RAM";
 #endif
-        Serial.printf("HUB75 DMA: %u bytes in %s, BCM transition=%d\n",
+        DOOM_LOGF("HUB75 DMA: %u bytes in %s, BCM transition=%d\n",
                       unsigned(kWidth * kHeight / 2 * config.getPixelColorDepthBits() * sizeof(uint16_t)),
                       dmaMemory, panel->getLsbMsbTransitionBit());
 #endif
@@ -370,9 +380,9 @@ public:
         FrameSlot* available = &frameSlots_[1];
         xQueueSend(freeFrames_, &available, 0);
         const int renderCore = xPortGetCoreID(), outputCore = 1 - renderCore;
-        Serial.printf("Pipeline reserve: render core=%d, output core=%d, 2 render buffers x %u bytes, no frame copy, shared palette ID\n",
+        DOOM_LOGF("Pipeline reserve: render core=%d, output core=%d, 2 render buffers x %u bytes, no frame copy, shared palette ID\n",
                       renderCore, outputCore, DOOMGENERIC_RESX * DOOMGENERIC_RESY);
-        Serial.printf("Before output task: internal=%u, largest=%u\n",
+        DOOM_LOGF("Before output task: internal=%u, largest=%u\n",
                       heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                       heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
         if (xTaskCreatePinnedToCore(outputTask, "matrix-output", 10240, this, 1,
@@ -496,7 +506,7 @@ public:
 #endif
 #ifdef DOOM_RENDER_AB
         if (gamestate == GS_LEVEL && lastRenderWidth_ != viewwidth) {
-            Serial.printf("Render active: %dx%d, buffer pitch=%d\n",
+            DOOM_LOGF("Render active: %dx%d, buffer pitch=%d\n",
                           viewwidth, viewheight, DOOMGENERIC_RESX);
             lastRenderWidth_ = viewwidth;
         }
@@ -535,7 +545,7 @@ public:
 #endif
         const uint32_t now = millis();
         if (now - lastReport_ >= 5000) {
-            Serial.printf("DOOM: %.1f FPS, unique=%.1f FPS, logic=%.1f TPS, demo=%d, gametic=%d, output=%.2f ms, "
+            DOOM_LOGF("DOOM: %.1f FPS, unique=%.1f FPS, logic=%.1f TPS, demo=%d, gametic=%d, output=%.2f ms, "
                           "pixels=%.0f%%, smooth=%u, PSRAM free=%u, sprite_cache=%u KiB, cache_miss=%u, cache_fail=%u\n",
                           frames_ * 1000.0f / (now - lastReport_),
                           uniqueFrames_ * 1000.0f / (now - lastReport_),
@@ -549,7 +559,7 @@ public:
             const auto& p = pipelineTotals_;
             if (p.frames) {
                 const double divisor = p.frames * 1000.0;
-                Serial.printf("PIPE: mode=%s, render_core=%d, output_core=%d, E%dM%d, n=%u, "
+                DOOM_LOGF("PIPE: mode=%s, render_core=%d, output_core=%d, E%dM%d, n=%u, "
                               "render=%.3f, copy=%.3f, wait=%.3f, reduce=%.3f, pack=%.3f, dma=%.3f, palette=%.3f, output=%.3f ms, verified=%u\n",
 #ifdef DOOM_DUAL_CORE_OUTPUT
                               pipelineActive_ ? "dual" : "startup",
@@ -565,7 +575,7 @@ public:
                               0u
 #endif
                               );
-                Serial.printf("ASSET: E%dM%d, render_max=%.1f ms, read=%.3f, inflate=%.3f, crc=%.3f ms/frame, loads=%u, slots=%u/%u, used=%u KiB, evictions=%u, reloads=%u\n",
+                DOOM_LOGF("ASSET: E%dM%d, render_max=%.1f ms, read=%.3f, inflate=%.3f, crc=%.3f ms/frame, loads=%u, slots=%u/%u, used=%u KiB, evictions=%u, reloads=%u\n",
                               p.episode, p.map, p.maxRender / 1000.0,
                               (p.assetEnd.readUs - p.assetStart.readUs) / divisor,
                               (p.assetEnd.inflateUs - p.assetStart.inflateUs) / divisor,
@@ -629,7 +639,7 @@ public:
         supersampleEnabled = enabled;
         frameValid_ = false;
         R_SetRenderDivisor(enabled ? 1 : 2);
-        Serial.printf("Render: x%d, %dx%d -> 128x128, millis=%lu\n", enabled ? 2 : 1,
+        DOOM_LOGF("Render: x%d, %dx%d -> 128x128, millis=%lu\n", enabled ? 2 : 1,
                       enabled ? 256 : 128, enabled ? 256 : 128,
                       static_cast<unsigned long>(millis()));
     }
@@ -663,7 +673,7 @@ public:
             }
         }
 #endif
-        Serial.printf("Internal RAM free: %u bytes\n", ESP.getFreeHeap());
+        DOOM_LOGF("Internal RAM free: %u bytes\n", ESP.getFreeHeap());
     }
 
 private:
@@ -886,7 +896,7 @@ void startDemoMode() {
             playlistNames[i] = demoNames[(demoStart + i) % demoCount];
         D_SetDemoPlaylist(playlistNames, demoCount);
         G_DeferedPlayDemo(demoNames[demoStart]);
-        Serial.printf("DEMO MODE: playlist=%u first=%s\n", demoCount, demoNames[demoStart]);
+        DOOM_LOGF("DEMO MODE: playlist=%u first=%s\n", demoCount, demoNames[demoStart]);
     } else {
         D_ClearDemoPlaylist();
         D_StartTitle();
@@ -914,7 +924,7 @@ void updateGamepadFeedback() {
         volumeLevel = controller.volumeLevel();
         audio.setVolume(volumeLevel);
         volumeOverlayLevel = volumeLevel; volumeOverlayTime = now;
-        Serial.printf("VOLUME: %u/20\n", volumeLevel);
+        DOOM_LOGF("VOLUME: %u/20\n", volumeLevel);
     }
 #endif
     if (gamestate != GS_LEVEL || demoplayback || paused || menuactive) {
@@ -933,7 +943,7 @@ void updateGamepadFeedback() {
         controller.rumble(pulse.durationMs, pulse.weak, pulse.strong);
         damageFlash = true; damageTime = now;
         if (pulse.newHit)
-            Serial.printf("HIT: hp_lost=%u left=%u right=%u duration=%u ms\n",
+            DOOM_LOGF("HIT: hp_lost=%u left=%u right=%u duration=%u ms\n",
                           pulse.damage, pulse.strong, pulse.weak, pulse.durationMs);
     }
     if (pickupHaptics.poll(now, controller.ready() && !pulse.send && !damageHaptics.active(now))) {
@@ -957,6 +967,9 @@ void setup() {
     digitalWrite(11, LOW); // Keep the speaker amplifier disabled in silent modes.
 #endif
     Serial.begin(115200);
+#ifdef DOOM_WIFI_LOG
+    ArcadeLog::init();
+#endif
     delay(1500);
     // Route Doom's C stdio to Serial (UART0 in the USB host profile).
     FILE* console = funopen(nullptr, nullptr, usbWrite, nullptr, nullptr);
@@ -965,7 +978,7 @@ void setup() {
         stdout = console;
         stderr = console;
     }
-    Serial.printf("\nDOOM HUB75: render %dx%d, HUD off, brightness 100%%, flash=%u, PSRAM=%u\n",
+    DOOM_LOGF("\nDOOM HUB75: render %dx%d, HUD off, brightness 100%%, flash=%u, PSRAM=%u\n",
                   DOOMGENERIC_RESX, DOOMGENERIC_RESY,
                   ESP.getFlashChipSize(), ESP.getPsramSize());
     if (!psramFound() || ESP.getFreePsram() < 7 * 1024 * 1024) {
@@ -988,6 +1001,9 @@ void setup() {
     else Serial.println("AUDIO: codec init failed, continuing silently");
 #endif
     // Never format automatically: a missing WAD needs uploadfs, not data loss.
+#ifdef DOOM_WIFI_LOG
+    ArcadeLogNetwork::startGame("doom");
+#endif
     if (!GameStorage::begin(kMaxDemos + 4)) fail("Game storage missing");
 #ifndef DOOM_GAMEPLAY_INPUT
     if (GameStorage::fs().exists("/doom.wad")) loadPlaylist();
@@ -1104,7 +1120,7 @@ void setup() {
         // instead of quitting or returning to the built-in attract demos.
         singledemo = false;
         D_SetDemoPlaylist(playlistNames, demoCount);
-        Serial.printf("Playing playlist: %u demos in a loop, first=%s\n",
+        DOOM_LOGF("Playing playlist: %u demos in a loop, first=%s\n",
                       demoCount, demoNames[demoStart]);
     } else {
         demosequence = 1;
@@ -1142,7 +1158,7 @@ void setup() {
         if (finished != lastDemo) {
             const unsigned episode = static_cast<unsigned>(demoNames[lastDemo][2] - '1');
             routesOk = routesOk && episode < 4 && visited[episode] == 0x1ff;
-            Serial.printf("VERIFY: finished %s, route=%s\n", demoNames[lastDemo],
+            DOOM_LOGF("VERIFY: finished %s, route=%s\n", demoNames[lastDemo],
                           routesOk ? "PASS" : "FAIL");
             memset(visited, 0, sizeof(visited));
             lastMap = -1;
@@ -1153,7 +1169,7 @@ void setup() {
             visited[gameepisode - 1] |= 1u << (gamemap - 1);
             const int map = gameepisode * 10 + gamemap;
             if (map != lastMap) {
-                Serial.printf("VERIFY: demo=%u E%dM%d, gametic=%d, health=%d\n",
+                DOOM_LOGF("VERIFY: demo=%u E%dM%d, gametic=%d, health=%d\n",
                               finished + 1, gameepisode, gamemap, gametic,
                               players[consoleplayer].health);
                 lastMap = map;
@@ -1166,7 +1182,7 @@ void setup() {
     routesOk = routesOk && episode < 4 && visited[episode] == 0x1ff;
     const uint32_t elapsed = millis() - started;
     while (true) {
-        Serial.printf("VERIFY: %s, finished=%u/%u, gametic=%d, elapsed=%lu ms\n",
+        DOOM_LOGF("VERIFY: %s, finished=%u/%u, gametic=%d, elapsed=%lu ms\n",
                       routesOk && D_DemoLoopCount() == demoCount ? "PASS" : "FAIL",
                       D_DemoLoopCount(), demoCount, gametic,
                       static_cast<unsigned long>(elapsed));

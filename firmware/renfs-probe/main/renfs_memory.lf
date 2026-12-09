@@ -1,0 +1,26 @@
+[scheme:renfs_psram]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:renfs_game]
+archive: libmain.a
+entries:
+    sound (renfs_psram)
+    font (renfs_psram)
+    loadsave (renfs_psram)
+    road (renfs_psram)
+    smoke (renfs_psram)
+    movie (renfs_psram)
+    menu (renfs_psram)
+    track (renfs_psram)
+    config (renfs_psram)
+    skid (renfs_psram)
+    race (renfs_psram)
+    trackfam (renfs_psram)
+    raster (renfs_psram)
+    polyfill (renfs_psram)
+    replay (renfs_psram)
+    poly (renfs_psram)
+    sky (renfs_psram)
+    racepal (renfs_psram)

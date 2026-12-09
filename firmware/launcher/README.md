@@ -29,8 +29,12 @@
 | Quake, OTA 1 | `0x410000` | 2 МиБ |
 | Сохранения Quake | `0x610000` | 576 КиБ |
 | Stunts, OTA 2 | `0x6a0000` | 2 МиБ |
+| Лаунчер A, OTA 3 | `0x8a0000` | 2 МиБ |
+| Лаунчер B, OTA 4 | `0xaa0000` | 2 МиБ |
+| ReNFS, OTA 5 | `0xca0000` | 2 МиБ |
+| Резерв `game1`–`game3`, OTA 6–8 | `0xea0000`, `0x10a0000`, `0x12a0000` | По 2 МиБ |
 
-Остаётся 23,375 МиБ адресного пространства flash. Старый LittleFS перекрывается приложениями, поэтому перед установкой скопируйте ресурсы Doom на SD. Резервная копия первых 8,625 МиБ включает все участки, затрагиваемые установкой.
+После последнего раздела остаётся 11,375 МиБ адресного пространства flash. Старый LittleFS перекрывается приложениями, поэтому перед первой установкой скопируйте ресурсы Doom на SD. Резервная копия первых 8,625 МиБ включает участки, которые записывает текущий установщик.
 
 Установщик сохраняет данные Quake. Загрузчик выбирает игры через ESP-IDF OTA, каждая игра собрана отдельным приложением.
 
@@ -44,6 +48,7 @@
 - `QDEMO.TXT` — последовательность записей Quake;
 - `QD100Q.TXT` и `ALL_1949.TXT` — оригинальные описания и авторы записей.
 - `stunts/` — распакованные ресурсы Brøderbund Stunts 1.1 от 12 февраля 1991 года. В этой папке должны лежать `MISC.PRE` или `MISC.RES`, `DEFAULT.TRK` и остальные файлы игры. Туда же записываются сохранённые трассы и повторы Stunts.
+- `NFSSE/` — оригинальные файлы DOS-версии The Need for Speed SE. Сохраняйте структуру диска, включая `NFS_DOS.EXE`, `FRONTEND/` и `SIMDATA/`.
 
 Проверены записи от первого лица из [Quake done 100% Quick](https://quake.speeddemosarchive.com/quake/qdq/movies/qd100q.html): все убийства и секреты на Nightmare, игровое время 72:45. Добавлена [Quake done Quick](https://quake.speeddemosarchive.com/quake/qdq/movies/qdq.html): командное прохождение Nightmare за 19:49. Это исторические командные спидраны, а не утверждение о современных рекордах.
 
@@ -66,9 +71,43 @@ python3 tools/flash_arcade.py --port /dev/serial/by-id/usb-Espressif_USB_JTAG_se
 
 Для последующего обновления только Doom используется `pio run -e doom-arcade -t upload`. В этом профиле пользовательская команда обновления проверяет установленный раздел `doom` и пишет только его приложение. Остальные профили PlatformIO остаются самостоятельными конфигурациями; для обновления установленного набора используйте arcade-профиль или `tools/upload_arcade_app.py`.
 
+## Обновление по Wi-Fi
+
+Откройте **WI-FI UPDATE** в лаунчере и оставьте экран открытым до подтверждения `VERIFIED`. Карта microSD должна быть установлена: на неё лаунчер сначала записывает образ и проверяет его контрольную сумму. Если в установленной таблице разделов ещё нет `launcher_a`, `launcher_b` и `nfs`, один раз установите актуальную разметку по USB по инструкции выше.
+
+Запускайте команды из корня репозитория. Параметр `--connect` подключает компьютер к `Arcade-Update` через NetworkManager. Если компьютер уже подключён, его можно опустить. Утилиты берут ключ из локальной конфигурации этой платы.
+
+| Цель | Образ |
+|---|---|
+| `launcher` | `firmware/launcher/.pio/build/matrix/ArcadeLauncher.bin` |
+| `doom` | `.pio/arcade-doom-build/doom-arcade/DoomMatrix.bin` |
+| `quake` | `firmware/quake/.pio/build/matrix/QuakeMatrix.bin` |
+| `stunts` | `firmware/stunts/.pio/build/matrix/StuntsMatrix.bin` |
+| `nfs` | `firmware/renfs-probe/.pio/build/matrix/ReNFSProbe.bin` |
+| `game1`–`game3` | Образ ESP32-S3 для выбранного резервного раздела, до 2 МиБ |
+
+```sh
+python3 tools/build_renfs_probe.py
+python3 tools/upload_arcade_wifi.py nfs firmware/renfs-probe/.pio/build/matrix/ReNFSProbe.bin --connect
+```
+
+`OK verified` означает, что контроллер прочитал образ обратно из flash и сверил SHA‑256. После обновления игры нажмите **○**, чтобы выйти из updater, и выберите игру. После обновления лаунчера плата сама перезапускается в его новую версию. Эффекты встроены в лаунчер и обновляются вместе с ним.
+
+### Файлы microSD и журнал
+
+Для передачи файлов откройте **WI-FI UPDATE**. Путь назначения задаётся относительно корня microSD. Утилита принимает один файл или каталог, а плата проверяет SHA‑256 каждого файла после чтения с карты.
+
+```sh
+python3 tools/upload_arcade_sd_wifi.py /путь/к/playlist.txt playlist.txt --connect
+python3 tools/upload_arcade_sd_wifi.py /путь/к/NFSSE NFSSE --connect
+python3 tools/read_arcade_wifi_log.py --follow --connect > arcade-wifi.log 2>&1
+```
+
+Для чтения журнала достаточно точки доступа работающего лаунчера или игры. Сохранённый отчёт о сбое ReNFS появляется в журнале лаунчера после возврата в меню.
+
 ## Передача файлов без извлечения карты
 
-Вернитесь в меню выбора игр удержанием Options. Подключите S3 к компьютеру через USB для данных; карта остаётся в Waveshare. Нужен Python с `pyserial`, например Python из окружения PlatformIO.
+Для передачи по USB вернитесь в меню выбора игр удержанием Options. Подключите S3 к компьютеру через USB для данных. Карта остаётся в Waveshare. Нужен Python с `pyserial`, например Python из окружения PlatformIO.
 
 ```sh
 python3 tools/arcade_sd.py --port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_38:44:BE:CD:F9:9C-if00 list

@@ -21,7 +21,7 @@ def assemble():
     sources=[(launcher/'bootloader/bootloader.bin','bootloader.bin',0),
              (launcher/'partition_table/partition-table.bin','partitions.bin',0x8000),
              (launcher/'ArcadeLauncher.bin','launcher.bin',0x10000),
-             (ROOT/'.pio/arcade-doom-build/doom-arcade/firmware.bin','doom.bin',0x210000),
+             (ROOT/'.pio/arcade-doom-build/doom-arcade/DoomMatrix.bin','doom.bin',0x210000),
              (quake/'QuakeMatrix.bin','quake.bin',0x410000),
              (stunts/'StuntsMatrix.bin','stunts.bin',0x6a0000)]
     assert (ROOT/'firmware/launcher/partitions.csv').read_bytes()==(ROOT/'partitions-multigame.csv').read_bytes()

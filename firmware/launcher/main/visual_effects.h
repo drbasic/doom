@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 enum class VisualEffect : uint8_t {
-    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, RayScene, Hub75Scan, Count,
+    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, RayScene, Hub75Scan, Tree, Count,
 };
 constexpr int EffectCount = static_cast<int>(VisualEffect::Count);
 constexpr int EffectOptions = EffectCount + 1;
@@ -40,6 +40,8 @@ public:
 
 private:
     static constexpr int Width = 96, Height = 64;
+    void drawTree(uint8_t* wire, uint32_t ageMs);
+    uint8_t treeDepth_[192 * 128];
     void drawStars(uint8_t* wire, uint32_t ageMs) const;
     void drawRain(uint8_t* wire, uint32_t ageMs);
     void drawInk(uint8_t* wire, uint32_t ageMs) const;
@@ -48,7 +50,6 @@ private:
     int64_t morphTime(uint32_t ageMs) const;
 
     uint8_t wave_[256];
-    uint16_t field_[Height][Width];
     static constexpr int MorphGroupCapacity = 768;
     struct MorphGroup { int x, y, z, count; };
     struct MorphScreenPoint {

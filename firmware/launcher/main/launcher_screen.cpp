@@ -5,6 +5,7 @@
 #include <cstring>
 #include "portrait_panel_layout.h"
 #include "visual_effects.h"
+#include "wifi_update.h"
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
 
 extern "C" const uint8_t font8x8_basic[128][8];
@@ -12,8 +13,8 @@ extern "C" const uint8_t font8x8_basic[128][8];
 namespace {
 
 enum : uint8_t { Ink = 192, Copper, Muted, Cream, Amber, Highlight, FlameSwatch,
-                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch, RaySwatch, ScanSwatch };
-static_assert(ScanSwatch - FlameSwatch + 1 == EffectCount);
+                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch, RaySwatch, ScanSwatch, TreeSwatch };
+static_assert(TreeSwatch - FlameSwatch + 1 == EffectCount);
 
 void rect(uint8_t* wire, int left, int top, int width, int height, uint8_t color) {
     for (int y = top; y < top + height; ++y)
@@ -98,6 +99,8 @@ uint32_t LauncherScreen::colorRgb101010(unsigned index, uint8_t brightness) {
     } else if (index < Ink) {
         const auto fire = fireColor((index - 128) * 2);
         color = {9 + fire.red / 10, 4 + fire.green / 16, 8 + fire.blue / 16};
+    } else if (index == TreeSwatch) {
+        color = {67, 218, 112};
     } else if (index - Ink < sizeof(ui) / sizeof(ui[0])) {
         const auto entry = ui[index - Ink];
         color = {float(entry.red), float(entry.green), float(entry.blue)};
@@ -175,52 +178,83 @@ void LauncherScreen::drawFire(uint8_t* wire) const {
 }
 
 void LauncherScreen::draw(uint8_t* wire, const char* const* titles, int count, int selected,
-                          bool demo, unsigned seconds, Status status) const {
+                          bool demo, unsigned seconds, Status status, int batteryPercent) const {
     drawFire(wire);
-    text(wire, 50, 8, "ARCADE", Ink, 2);
-    text(wire, 48, 6, "ARCADE", Cream, 2);
+    text(wire, 40, 8, "ARCADE", Ink, 2);
+    text(wire, 38, 6, "ARCADE", Cream, 2);
 
-    for (int i = 0; i < count; ++i) {
-        const int top = 29 + (3 - count) * 9 + 19 * i;
+    rect(wire, 138, 7, 54, 14, Ink);
+    const bool known = batteryPercent >= 0;
+    const uint8_t chargeColor = !known ? Muted : batteryPercent <= 20 ? RaySwatch :
+        batteryPercent <= 40 ? Amber : CircuitSwatch;
+    rect(wire, 141, 10, 14, 8, chargeColor);
+    rect(wire, 155, 12, 2, 4, chargeColor);
+    rect(wire, 142, 11, 12, 6, Ink);
+    if (known && batteryPercent > 0)
+        rect(wire, 142, 11, (12 * batteryPercent + 99) / 100, 6, chargeColor);
+    char charge[6] = "--";
+    if (known) std::snprintf(charge, sizeof(charge), "%u%%", unsigned(batteryPercent) % 101);
+    text(wire, 190 - 8 * int(std::strlen(charge)), 10, charge, chargeColor);
+
+    const int rows = std::min(count, 4);
+    const int first = std::clamp(selected - rows + 1, 0, count - rows);
+    const int spacing = rows == 4 ? 15 : 19;
+    const int start = rows == 4 ? 25 : 29 + (3 - rows) * 9;
+    for (int i = first; i < first + rows; ++i) {
+        const int top = start + spacing * (i - first);
+        const bool c64 = i == count - 1;
         const bool current = i == selected;
-        shade(wire, 8, top, 172, 17);
-        rect(wire, 8, top, current ? 2 : 1, 17, current ? Amber : Copper);
+        shade(wire, 8, top, 172, spacing - 2);
+        rect(wire, 8, top, current ? 2 : 1, spacing - 2, current ? Amber : Copper);
         rect(wire, 10, top, 170, 1, current ? Amber : Copper);
         text(wire, 15, top + 5, titles[i], current ? Cream : Muted);
 
-        for (int mode = 0; mode < 2; ++mode) {
-            const int left = 84 + mode * 45;
-            const bool active = current && (mode == int(demo));
+        for (int mode = 0; mode < (c64 ? 1 : 2); ++mode) {
+            const int left = c64 ? 129 : 84 + mode * 45;
+            const bool active = current && (c64 || mode == int(demo));
             rect(wire, left, top + 2, 41, 13, active ? Highlight : Ink);
             rect(wire, left, top + 14, 41, 1, active ? Amber : Copper);
             text(wire, left + 5, top + 5, mode == 0 ? "PLAY" : "DEMO", active ? Ink : Muted);
         }
     }
 
-    const bool effectsSelected = selected == count;
-    shade(wire, 8, 88, 172, 17);
-    rect(wire, 8, 88, effectsSelected ? 2 : 1, 17, effectsSelected ? Amber : Copper);
-    rect(wire, 10, 88, 170, 1, effectsSelected ? Amber : Copper);
-    text(wire, 16, 93, "EFFECTS", effectsSelected ? Cream : Muted);
-    rect(wire, 129, 90, 41, 13, effectsSelected ? Highlight : Ink);
-    text(wire, 134, 93, "OPEN", effectsSelected ? Ink : Muted);
+    const auto entry = [&](int top, const char* title, bool active) {
+        shade(wire, 8, top, 172, 13);
+        rect(wire, 8, top, active ? 2 : 1, 13, active ? Amber : Copper);
+        rect(wire, 10, top, 170, 1, active ? Amber : Copper);
+        text(wire, 16, top + 3, title, active ? Cream : Muted);
+        rect(wire, 129, top + 2, 41, 10, active ? Highlight : Ink);
+        text(wire, 134, top + 3, "OPEN", active ? Ink : Muted);
+    };
+    entry(88, "EFFECTS", selected == count);
+    entry(103, "WI-FI UPDATE", selected == count + 1);
 
-    shade(wire, 8, 109, 176, 16);
+    shade(wire, 8, 118, 176, 10);
     if (status == Status::Copying) {
-        text(wire, 56, 114, "COPY TO SD", Highlight);
+        text(wire, 56, 120, "COPY TO SD", Highlight);
     } else if (status == Status::LaunchFailed) {
-        text(wire, 44, 114, "LAUNCH FAILED", Highlight);
+        text(wire, 44, 120, "LAUNCH FAILED", Highlight);
     } else {
-        text(wire, 9, 114, "X START", Cream);
+        text(wire, 9, 120, "X START", Cream);
         if (status == Status::NoCard) {
-            text(wire, 137, 114, "NO SD", Highlight);
+            text(wire, 137, 120, "NO SD", Highlight);
         } else {
             char timer[16];
-            std::snprintf(timer, sizeof(timer), "DEMO %02u", seconds);
-            text(wire, 88, 114, "DOOM", Muted);
-            text(wire, 129, 114, timer, Muted);
+            std::snprintf(timer, sizeof(timer), "DOOM DEMO %02u", seconds);
+            text(wire, 80, 120, timer, Muted);
         }
     }
+}
+
+void LauncherScreen::drawWifiUpdate(uint8_t* wire, const char* label, unsigned progress) {
+    std::memset(wire, Ink, Width * Height);
+    text(wire, 40, 14, "WI-FI UPDATE", Cream);
+    text(wire, 44, 36, WifiUpdate::Network, Highlight);
+    text(wire, 48, 49, "192.168.4.1", Muted);
+    text(wire, 40, 70, label, Cream);
+    rect(wire, 12, 87, 168, 6, Copper);
+    rect(wire, 12, 87, int(progress * 168 / 100), 6, Highlight);
+    text(wire, 36, 109, "O BACK", Muted);
 }
 
 void LauncherScreen::drawEffects(uint8_t* wire, int selected, bool copying) const {

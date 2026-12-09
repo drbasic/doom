@@ -3,6 +3,7 @@
 
 namespace GamepadLink {
 constexpr uint32_t kStateTimeoutMs = 150;
+constexpr uint32_t kBatteryTimeoutMs = 3000;
 
 // Single-command reliable sender. State reception is independent of ACKs.
 class Host {
@@ -14,6 +15,7 @@ public:
             const uint32_t boot = read32(frame.payload + 4);
             if (!bootSeen_ || boot != bootId_) {
                 bootSeen_ = true; bootId_ = boot;
+                battery_ = kBatteryUnknown;
                 stateSeen_ = false; pending_ = false; rumbleQueued_ = false;
                 colorDirty_ = true;
                 ++boots;
@@ -24,8 +26,15 @@ public:
             const bool wasReady = ready(now);
             state_ = state; stateSeen_ = true; stateTime_ = now;
             if (!wasReady && ready(now)) colorDirty_ = true;
+            if (!wasReady || !ready(now)) battery_ = kBatteryUnknown;
             if (!ready(now)) cancelRumble();
             ++states;
+        } else if (frame.type == Battery && frame.length == 1 && ready(now)) {
+            const uint8_t percent = frame.payload[0];
+            if (percent <= 100 || percent == kBatteryUnknown) {
+                battery_ = percent;
+                batteryTime_ = now;
+            }
         } else if (frame.type == Ack && frame.length == 2 && pending_ &&
                    frame.sequence == request_.sequence && frame.payload[0] == request_.type) {
             lastResult = frame.payload[1];
@@ -40,6 +49,11 @@ public:
             (state_.flags & (Connected | Fresh)) == (Connected | Fresh);
     }
     InputState input(uint32_t now) const { return ready(now) ? state_ : InputState{}; }
+    int batteryPercent(uint32_t now) const {
+        if (!ready(now) || uint32_t(now - batteryTime_) >= kBatteryTimeoutMs || battery_ == kBatteryUnknown)
+            return -1;
+        return battery_;
+    }
 
     bool rumble(uint16_t duration, uint8_t weak, uint8_t strong, uint32_t now) {
         if (duration > kMaxRumbleMs || (duration && (weak || strong) && !ready(now))) return false;
@@ -91,10 +105,11 @@ private:
     InputState state_;
     Frame request_;
     uint16_t sequence_ = 0, rumbleDuration_ = 0;
-    uint32_t stateTime_ = 0, lastSend_ = 0, bootId_ = 0;
+    uint32_t stateTime_ = 0, batteryTime_ = 0, lastSend_ = 0, bootId_ = 0;
     unsigned attempts_ = 0;
     bool stateSeen_ = false, bootSeen_ = false, pending_ = false, sent_ = false;
     bool rumbleQueued_ = false, colorDirty_ = true;
+    uint8_t battery_ = kBatteryUnknown;
     uint8_t weak_ = 0, strong_ = 0, red_ = 0, green_ = 40, blue_ = 160;
 };
 } // namespace GamepadLink

@@ -21,6 +21,11 @@ def main():
     ap.add_argument('--project',type=Path,default=PROJECT)
     args=ap.parse_args()
     subprocess.run([sys.executable,str(ROOT/'tools/prepare_quake.py')],check=True)
+    from arcade_wifi_key import prepare as prepare_wifi_key
+    prepare_wifi_key()
+    if args.project.resolve() == ROOT / 'firmware/launcher':
+        from prepare_c64 import prepare as prepare_c64
+        prepare_c64()
     build_project(args.project, args.pio)
 
 def build_project(project, pio):

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-enum { kDefaultAudioVolume = 1, kDefaultAudioGainQ15 = 33 };
+enum { kDefaultAudioVolume = 0, kDefaultAudioGainQ15 = 0 };
 
 #ifdef __cplusplus
 class VolumeControl {
@@ -31,9 +31,9 @@ public:
     }
 
     static int32_t gainQ15(unsigned level) {
-        // 0=mute, 1≈-60 dB (the previous quiet startup level), 20=unity.
+        // 0=mute, 1≈-60 dB, 20=unity.
         static constexpr int32_t gains[] = {
-            0, kDefaultAudioGainQ15, 47, 68, 98, 140, 202, 290, 416, 599, 861,
+            0, 33, 47, 68, 98, 140, 202, 290, 416, 599, 861,
             1238, 1781, 2561, 3684, 5299, 7622, 10964, 15771, 22687, 32767
         };
         return gains[level > kMaxLevel ? kMaxLevel : level];

@@ -1,4 +1,6 @@
 #include <algorithm>
+#include "arcade_log.h"
+#include "arcade_log_network.h"
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
@@ -16,7 +18,7 @@ extern "C" void matrixToggleColorCurve(void) {
     const bool enabled = !useMinimumPwm.load(std::memory_order_relaxed);
     useMinimumPwm.store(enabled, std::memory_order_relaxed);
     colorNoticeMs.store(esp_timer_get_time() / 1000, std::memory_order_release);
-    printf("QUAKE COLOR: %s\n", enabled ? "CIE+MIN" : "CIE1931");
+    ArcadeLog::print("QUAKE COLOR: %s\n", enabled ? "CIE+MIN" : "CIE1931");
 }
 extern "C" int matrixColorCurveNotice(void) {
     const uint32_t changed = colorNoticeMs.load(std::memory_order_acquire);
@@ -67,8 +69,9 @@ extern "C" void displayInit(void) {
     if (!wire) abort();
     for (int x=0;x<384;++x) xMap[x]=x;
     for (int y=0;y<64;++y) yMap[y]=y;
-    puts("QUAKE COLOR: CIE+MIN");
-    printf("QUAKE HUB75: 3 panels, RGB888 palette, 8 planes, refresh=%d Hz, 3D=192x128, UI=320x200\n",panel->calculated_refresh_rate);
+    ArcadeLog::line("QUAKE COLOR: CIE+MIN");
+    ArcadeLogNetwork::startGame("quake");
+    ArcadeLog::print("QUAKE HUB75: 3 panels, RGB888 palette, 8 planes, refresh=%d Hz, 3D=192x128, UI=320x200\n",panel->calculated_refresh_rate);
 }
 extern "C" bool displayIsReady(void) { return panel != nullptr; }
 extern "C" void matrixPresent(int) {

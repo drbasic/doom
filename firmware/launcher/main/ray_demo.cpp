@@ -1,3 +1,4 @@
+#include "arcade_log.h"
 #include "ray_demo.h"
 
 #include <algorithm>
@@ -286,7 +287,7 @@ struct RayDemo::Scene {
         prism({1.1f,0,1.75f},1.0f,0.65f);
         if (!count || overflow) return false;
         build(0,count);
-        printf("RAY DEMO: %u triangles, %u BVH nodes\n", count, used);
+        ArcadeLog::print("RAY DEMO: %u triangles, %u BVH nodes\n", count, used);
         return true;
     }
 };
@@ -330,7 +331,7 @@ void RayDemo::draw(uint16_t* wire, uint32_t* palette) {
         if (++scene.cursor == pixels) {
             scene.cursor = 0;
             if (++scene.passes == 1 || scene.passes == 4 || scene.passes == 16)
-                printf("RAY DEMO: %u samples per pixel\n", scene.passes);
+                ArcadeLog::print("RAY DEMO: %u samples per pixel\n", scene.passes);
         }
     }
     for (int i = 0; i < 1024; ++i)

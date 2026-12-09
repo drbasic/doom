@@ -1,3 +1,4 @@
+#include "arcade_log.h"
 #include "model_demo.h"
 
 #include <algorithm>
@@ -86,7 +87,7 @@ struct ModelDemo::Asset {
         uint32_t size = 0;
         data = readEntry(name, size);
         const auto invalid = [&](const char* field) {
-            printf("MODEL DEMO: %s: invalid %s, %lu bytes\n", name, field, (unsigned long)size);
+            ArcadeLog::print("MODEL DEMO: %s: invalid %s, %lu bytes\n", name, field, (unsigned long)size);
             return false;
         };
         if (!data || size < 20 || std::memcmp(data, "IDPM", 4)) return invalid("header");
@@ -210,7 +211,7 @@ bool ModelDemo::start() {
     current_ = new (std::nothrow) Asset;
     uint32_t size = 0;
     uint8_t* rgb = readEntry("gfx/palette.lmp", size);
-    if (!rgb || size < 768) printf("MODEL DEMO: invalid palette, %lu bytes\n", (unsigned long)size);
+    if (!rgb || size < 768) ArcadeLog::print("MODEL DEMO: invalid palette, %lu bytes\n", (unsigned long)size);
     const bool ready = depth_ && projection_ && current_ && rgb && size >= 768 && current_->load(Models[0]);
     if (ready) {
         for (int i = 0; i < 256; ++i) {
@@ -220,7 +221,7 @@ bool ModelDemo::start() {
     }
     heap_caps_free(rgb);
     if (!ready) stop();
-    else printf("MODEL DEMO: %s, %u frames, texture=%d\n", Models[0], current_->frameCount, current_->skin != nullptr);
+    else ArcadeLog::print("MODEL DEMO: %s, %u frames, texture=%d\n", Models[0], current_->frameCount, current_->skin != nullptr);
     index_ = 0;
     since_ = 0;
     points_ = true;
@@ -255,7 +256,7 @@ void ModelDemo::next(int direction, uint32_t age) {
     match(*target, *current_, map_[1]);
     next_ = target;
     changedAt_ = age;
-    printf("MODEL DEMO: %s, %u frames, texture=%d\n", Models[nextIndex_], target->frameCount, target->skin != nullptr);
+    ArcadeLog::print("MODEL DEMO: %s, %u frames, texture=%d\n", Models[nextIndex_], target->frameCount, target->skin != nullptr);
 }
 
 void ModelDemo::draw(uint8_t* wire, uint32_t* palette, uint32_t age) {
