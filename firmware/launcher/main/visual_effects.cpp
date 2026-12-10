@@ -22,12 +22,14 @@ constexpr struct {
     {"FLAME", "flame"}, {"STARFIELD", "starfield"}, {"NEON RAIN", "rain"},
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
-    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"},
+    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"}, {"SANDSTORM", "sandstorm"},
 };
-constexpr int AnimationCount = int(VisualEffect::Models) + 1;
+constexpr int BaseAnimationCount = int(VisualEffect::Models);
+constexpr int AnimationCount = BaseAnimationCount + 2;
 
 VisualEffect animationAt(int index) {
-    return index == AnimationCount - 1 ? VisualEffect::Tree : static_cast<VisualEffect>(index);
+    return index < BaseAnimationCount ? static_cast<VisualEffect>(index) :
+        static_cast<VisualEffect>(int(VisualEffect::Tree) + index - BaseAnimationCount);
 }
 static_assert(sizeof(Effects) / sizeof(Effects[0]) == EffectCount, "Effect metadata must match VisualEffect");
 
@@ -188,6 +190,7 @@ Rgb effectColor(VisualEffect effect, int index) {
         case VisualEffect::Morph:
         case VisualEffect::Models:
         case VisualEffect::Tree:
+        case VisualEffect::Sandstorm:
         case VisualEffect::Hub75Scan:
         case VisualEffect::RayScene:
         case VisualEffect::Flame:
@@ -217,7 +220,8 @@ void EffectCycle::start(int option, uint32_t now, uint32_t seed) {
 bool EffectCycle::update(uint32_t now) {
     if (!random_ || age(now) < EffectMs) return false;
     const int offset = 1 + randomStep(rng_) % (AnimationCount - 1);
-    const int index = effect_ == VisualEffect::Tree ? AnimationCount - 1 : int(effect_);
+    const int index = effect_ < VisualEffect::Tree ? int(effect_) :
+        BaseAnimationCount + int(effect_) - int(VisualEffect::Tree);
     effect_ = animationAt((index + offset) % AnimationCount);
     started_ = now;
     return true;
@@ -296,6 +300,24 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
             palette[i] = LauncherScreen::colorRgb101010(i, brightness);
         return;
     }
+    if (effect == VisualEffect::Sandstorm) {
+        constexpr Stop stops[] = {
+            {0, {3, 3, 8}}, {28, {25, 16, 24}}, {64, {65, 34, 32}},
+            {104, {122, 59, 39}}, {162, {196, 111, 53}},
+            {210, {242, 171, 83}}, {255, {255, 227, 155}},
+        };
+        for (int i = 0; i < 256; ++i) {
+            unsigned next = 1;
+            while (i > stops[next].at) ++next;
+            const auto& a = stops[next - 1];
+            const auto& b = stops[next];
+            const float t = float(i - a.at) / (b.at - a.at);
+            palette[i] = packRgb({a.color.red + (b.color.red - a.color.red) * t,
+                                  a.color.green + (b.color.green - a.color.green) * t,
+                                  a.color.blue + (b.color.blue - a.color.blue) * t}, brightness);
+        }
+        return;
+    }
     if (effect == VisualEffect::Tree) {
         constexpr Rgb colors[] = {{42, 200, 72}, {152, 87, 44}, {255, 47, 62}, {51, 158, 255},
                                  {255, 207, 76}, {224, 77, 238}, {202, 231, 255}, {124, 178, 255}};
@@ -327,6 +349,7 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
 
 void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uint32_t sequenceSeed) {
     switch (effect) {
+        case VisualEffect::Sandstorm: drawSandstorm(wire, ageMs); break;
         case VisualEffect::Tree: drawTree(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
         case VisualEffect::NeonRain: drawRain(wire, ageMs); break;
@@ -338,6 +361,71 @@ void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uin
         case VisualEffect::RayScene: break;
         case VisualEffect::Flame:
         case VisualEffect::Count: break;
+    }
+}
+
+void VisualEffects::drawSandstorm(uint8_t* wire, uint32_t ageMs) const {
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
+    constexpr int sunX = 129, sunY = 62;
+    const int drift = ageMs / 45;
+    const int cycle = ageMs % 28000;
+    const int center = 23 + cycle * 143 / 28000;
+    const int strength = std::min({255, cycle * 255 / 4700, (28000 - cycle) * 255 / 5800});
+    const auto wave = [&](int v) { return int(wave_[uint8_t(v)]); };
+    const auto light = [&](int x, int y, int value) {
+        if (unsigned(x) >= width || unsigned(y) >= height) return;
+        auto& dst = wire[arcadePanelWireIndex(x, y)];
+        dst = static_cast<uint8_t>(std::clamp(int(dst) + value, 0, 255));
+    };
+
+    for (int x = 0; x < width; ++x) {
+        const int horizon = 82 + wave(x * 2 + 41) / 37 + wave(x * 5 + 13) / 69;
+        const int foreground = 103 + wave(x * 2 + 111) / 20;
+        for (int y = 0; y < height; ++y) {
+            const int dx = x - sunX, dy = y - sunY;
+            const int sun = dx * dx + dy * dy;
+            int value = 10 + y / 3 + std::max(0, 55 - sun / 42);
+            if (sun < 81) value += (81 - sun) * 2;
+            if (y >= horizon) {
+                value = 42 + (height - y) / 4 + wave(x * 5 + y * 17 - drift * 2) / 30;
+                if (y >= foreground) value = 25 + wave(x * 4 + y * 21 - drift * 3) / 22;
+            }
+            const int streak = wave(x * 3 - drift * 2 + wave(y * 10) / 3);
+            const int haze = wave(y * 18 + wave(x * 2 - drift) / 2 + drift);
+            const int lowDust = std::max(0, 27 - std::abs(y - 91));
+            value += lowDust * (streak + haze) / 340;
+            const int funnel = center + (100 - y) / 3;
+            const int shade = std::max(0, 21 - std::abs(x - funnel) - std::abs(y - 72) / 3);
+            value -= shade * strength / 255;
+            wire[arcadePanelWireIndex(x, y)] = static_cast<uint8_t>(std::clamp(value, 0, 255));
+        }
+    }
+
+    uint32_t seed = 0xba321fb7u;
+    for (int i = 0; i < 2300; ++i) {
+        const uint32_t grain = randomStep(seed);
+        const int level = (grain >> 16) % 97;
+        const int release = (grain >> 24) & 31;
+        const int radius = 4 + level * level / 235 + release / 3;
+        const int angle = int(grain & 255) + int(ageMs / (13 + level / 8)) + level * 3;
+        const int depth = wave(angle + 64) - 128;
+        const int stretch = wave(angle) - 128;
+        const int sway = (wave(level * 3 - drift) - 128) / 17;
+        const int x = center + level / 3 + sway + stretch * radius / 128;
+        const int y = 111 - level + depth * radius / 590;
+        const int backlight = std::max(0, 47 - std::abs(x - sunX));
+        const int glow = (3 + (depth + 128) / 21 + backlight / 8) * strength / 255;
+        light(x, y, glow);
+        light(x + 1, y, glow / 2);
+    }
+
+    for (int i = 0; i < 144; ++i) {
+        const uint32_t grain = randomStep(seed);
+        const int depth = (grain >> 20) & 15;
+        const int x = int(((grain & 255) + ageMs / (18 - depth / 2)) % (width + 20)) - 10;
+        const int y = 72 + int((grain >> 8) % 54) + (wave(x * 2 + i * 7) - 128) / 36;
+        const int glow = 6 + depth + depth * strength / 95;
+        for (int tail = 0; tail <= depth / 5; ++tail) light(x - tail, y, glow / (tail + 1));
     }
 }
 
