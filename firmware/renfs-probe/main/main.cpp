@@ -60,7 +60,7 @@ void stage(const char* value) {
     ArcadeLog::print("ReNFS stage: %s\n", value);
 }
 
-bool mountCard() {
+bool mountCard(void* dmaBuffer) {
     spi_bus_config_t bus = {};
     bus.mosi_io_num = 44;
     bus.miso_io_num = 17;
@@ -69,13 +69,17 @@ bool mountCard() {
     if (spi_bus_initialize(SPI2_HOST, &bus, SDSPI_DEFAULT_DMA) != ESP_OK) return false;
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
     host.slot = SPI2_HOST;
+    host.dma_aligned_buffer = dmaBuffer;
+    host.unaligned_multi_block_rw_max_chunk_size = 2;
     sdspi_device_config_t slot = SDSPI_DEVICE_CONFIG_DEFAULT();
     slot.host_id = SPI2_HOST;
     slot.gpio_cs = GPIO_NUM_14;
     esp_vfs_fat_sdmmc_mount_config_t config = {};
     config.max_files = 2;
     sdmmc_card_t *card = nullptr;
-    return esp_vfs_fat_sdspi_mount("/sd", &host, &slot, &config, &card) == ESP_OK;
+    if (esp_vfs_fat_sdspi_mount("/sd", &host, &slot, &config, &card) == ESP_OK) return true;
+    spi_bus_free(SPI2_HOST);
+    return false;
 }
 
 MatrixPanel_I2S_DMA* panel;
@@ -186,6 +190,8 @@ extern "C" void app_main() {
 
     saveDiagnostic("reset", "none");
     saveDiagnostic("panic", "none");
+    // Keep an SD bounce buffer available after the panel and race take RAM.
+    void* sdDma = heap_caps_aligned_alloc(64, 1024, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
     stage("panel initialization");
     HUB75_I2S_CFG cfg(128, WireHeight, 3);
     cfg.gpio = {4, 5, 6, 7, 15, 16, 18, 8, 3, 42, 9, 40, 2, 41};
@@ -208,7 +214,7 @@ extern "C" void app_main() {
     setenv("RENFS_RES", "320", 1);
     setenv("RENFS_SMOOTH", "0", 1);
     stage("mount microSD");
-    if (mountCard()) {
+    if (sdDma && mountCard(sdDma)) {
         stage("find game files");
         if (files_init("/sd/NFSSE", "/sd")) {
             stage("read executable tables");
@@ -223,6 +229,9 @@ extern "C" void app_main() {
                 ArcadeLog::print("ReNFS: race returned %d\n", result);
             }
         }
+    } else {
+        heap_caps_free(sdDma);
+        ArcadeLog::line("ReNFS: could not initialize microSD with a DMA buffer");
     }
     // Keep Wi-Fi logs reachable after a startup error and allow Options to exit.
     for (;;) {
