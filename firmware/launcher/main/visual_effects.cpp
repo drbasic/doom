@@ -22,10 +22,10 @@ constexpr struct {
     {"FLAME", "flame"}, {"STARFIELD", "starfield"}, {"NEON RAIN", "rain"},
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
-    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"}, {"SANDSTORM", "sandstorm"},
+    {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"}, {"SANDSTORM", "sandstorm"}, {"MARS FLIGHT", "mars"},
 };
 constexpr int BaseAnimationCount = int(VisualEffect::Models);
-constexpr int AnimationCount = BaseAnimationCount + 2;
+constexpr int AnimationCount = BaseAnimationCount + EffectCount - int(VisualEffect::Tree);
 
 VisualEffect animationAt(int index) {
     return index < BaseAnimationCount ? static_cast<VisualEffect>(index) :
@@ -186,6 +186,14 @@ Rgb effectColor(VisualEffect effect, int index) {
             return {float(std::min(255, 2 + blue * 4 + rose * 16)),
                     float(std::min(255, 3 + blue * 15 + rose * 4)),
                     float(std::min(255, 9 + blue * 15 + rose * 12))};
+        }
+        case VisualEffect::MarsFlight: {
+            constexpr Stop sky[] = {{0, {14, 8, 24}}, {30, {59, 24, 38}}, {66, {142, 64, 51}},
+                                    {95, {192, 106, 72}}};
+            constexpr Stop ground[] = {{96, {37, 12, 19}}, {125, {90, 29, 22}},
+                                       {159, {150, 58, 28}}, {195, {218, 112, 50}},
+                                       {235, {245, 164, 87}}, {255, {255, 232, 173}}};
+            return index < 96 ? gradient(sky, index) : gradient(ground, index);
         }
         case VisualEffect::Morph:
         case VisualEffect::Models:
@@ -349,6 +357,7 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
 
 void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uint32_t sequenceSeed) {
     switch (effect) {
+        case VisualEffect::MarsFlight: drawMarsFlight(wire, ageMs); break;
         case VisualEffect::Sandstorm: drawSandstorm(wire, ageMs); break;
         case VisualEffect::Tree: drawTree(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
@@ -361,6 +370,80 @@ void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uin
         case VisualEffect::RayScene: break;
         case VisualEffect::Flame:
         case VisualEffect::Count: break;
+    }
+}
+
+void VisualEffects::drawMarsFlight(uint8_t* wire, uint32_t ageMs) const {
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
+    const auto wave = [&](float phase) {
+        const int base = int(std::floor(phase));
+        const int first = wave_[uint8_t(base)];
+        const int second = wave_[uint8_t(base + 1)];
+        return first - 128 + (second - first) * (phase - base);
+    };
+    const auto terrain = [&](float x, float z) {
+        const float rolling = wave(x * .5f + z / 3.f) * .10f + wave(x * 2.f - z * .5f) * .043f;
+        const float ridge = wave(x / 3.f - z * .25f) / 128.f;
+        float elevation = 36.f + rolling + 13.f * (1.f - ridge * ridge) + wave(x * 5.f + z * 3.f) / 64.f;
+
+        // Both crater profiles have zero slope where they meet the surrounding ground.
+        const int tileX = int(std::floor(x / 128.f)), tileZ = int(std::floor(z / 128.f));
+        uint32_t variation = (uint32_t(tileX) * 0x9e3779b9u) ^
+                             (uint32_t(tileZ) * 0x85ebca6bu) ^ 0x4ab12083u;
+        variation = randomStep(variation);
+        const float dx = x - tileX * 128.f - 48.f - float(variation & 31);
+        const float dz = z - tileZ * 128.f - 48.f - float((variation >> 5) & 31);
+        const float radius = 20.f + float((variation >> 10) & 15);
+        const float inside = 1.f - (dx * dx + dz * dz) / (radius * radius);
+        if (inside > 0) {
+            const float lip = smootherStep(std::clamp(inside / .20f, 0.f, 1.f)) *
+                (1.f - smootherStep(std::clamp((inside - .20f) / .30f, 0.f, 1.f)));
+            const float bowl = smootherStep(std::clamp((inside - .28f) / .72f, 0.f, 1.f));
+            elevation += 4.f * lip - 17.f * bowl;
+        }
+        return elevation;
+    };
+
+    // Flight height follows a gentle independent curve, so passing a rim cannot lift the camera.
+    const float cameraZ = 192.f + (ageMs % 167772160u) * .05f;
+    const float flightPhase = float(ageMs % 512000u) / 200.f;
+    const float cameraX = 512.f + wave(flightPhase) * .42f;
+    const float viewHeight = 87.f + wave(flightPhase + 41.f) * .018f;
+    const float horizon = 46.f + wave(flightPhase + 73.f) * .020f;
+    const float steering = wave(flightPhase + 64.f) * .66f;
+    const float sunX = 139.f - steering * .10f;
+    constexpr int sunY = 30;
+
+    for (int x = 0; x < width; ++x) {
+        const float slope = (x - width / 2) * 6.f + steering;
+        const float bank = (x - width / 2) * wave(flightPhase + 18.f) / 3600.f;
+        const float horizonY = horizon + bank;
+        int filled = height;
+        for (int d = 14; d < 710 && filled > 0; d += 2 + d / 28) {
+            const float sampleX = cameraX + slope * d / 800.f;
+            const float sampleZ = cameraZ + d;
+            const float elevation = terrain(sampleX, sampleZ);
+            const int top = std::max(0, int(horizonY + (viewHeight - elevation) * 112.f / d + .5f));
+            if (top >= filled) continue;
+
+            const float slopeLight = elevation - terrain(sampleX + 4, sampleZ - 2);
+            const float stratum = wave(elevation * 9 + sampleZ / 2) / 14;
+            const int soil = std::clamp(int(156.f + elevation / 3.f + slopeLight * 2.f + stratum), 99, 234);
+            const int fog = std::min(695, d);
+            const int color = (soil * (695 - fog) + 185 * fog) / 695;
+            for (int y = top; y < filled; ++y)
+                wire[arcadePanelWireIndex(x, y)] = static_cast<uint8_t>(color);
+            filled = top;
+        }
+        for (int y = 0; y < filled; ++y) {
+            const float dx = x - sunX, dy = y - sunY;
+            const int distanceSquared = int(dx * dx + dy * dy);
+            const int glow = std::max(0, 29 - distanceSquared / 54);
+            const int dust = int(wave(x * 2 + wave(y * 10) - flightPhase) / 19.f);
+            int color = std::clamp(7 + y * 4 / 3 + glow + dust, 0, 95);
+            if (distanceSquared < 27) color = 246 + (27 - distanceSquared) / 4;
+            wire[arcadePanelWireIndex(x, y)] = static_cast<uint8_t>(color);
+        }
     }
 }
 
