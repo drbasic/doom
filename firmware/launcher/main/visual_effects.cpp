@@ -23,6 +23,7 @@ constexpr struct {
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
     {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"}, {"SANDSTORM", "sandstorm"}, {"MARS FLIGHT", "mars"},
+    {"SNOWSTORM", "snowstorm"},
 };
 constexpr int BaseAnimationCount = int(VisualEffect::Models);
 constexpr int AnimationCount = BaseAnimationCount + EffectCount - int(VisualEffect::Tree);
@@ -186,6 +187,11 @@ Rgb effectColor(VisualEffect effect, int index) {
             return {float(std::min(255, 2 + blue * 4 + rose * 16)),
                     float(std::min(255, 3 + blue * 15 + rose * 4)),
                     float(std::min(255, 9 + blue * 15 + rose * 12))};
+        }
+        case VisualEffect::Snowstorm: {
+            constexpr Stop stops[] = {{0, {3, 7, 15}}, {45, {34, 51, 72}},
+                {104, {87, 116, 144}}, {166, {147, 176, 199}}, {255, {245, 251, 255}}};
+            return gradient(stops, index);
         }
         case VisualEffect::MarsFlight: {
             constexpr Stop sky[] = {{0, {14, 8, 24}}, {30, {59, 24, 38}}, {66, {142, 64, 51}},
@@ -355,10 +361,52 @@ void VisualEffects::fillPalette(uint32_t* palette, VisualEffect effect, uint8_t 
         palette[i] = packRgb(effectColor(effect, i), brightness);
 }
 
+namespace {
+template <bool Multisample = false, class Vertex, class Paint>
+void arcTriangle(const Vertex& a, const Vertex& b, const Vertex& c, int width, int height, Paint paint) {
+    const auto edge = [](const Vertex& from, const Vertex& to, float x, float y) {
+        return (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
+    };
+    const float area = edge(a, b, c.x, c.y);
+    if (std::abs(area) < .001f) return;
+    const float inverseArea = 1.f / area;
+    const int left = std::max(0, int(std::floor(std::min({a.x, b.x, c.x}))));
+    const int right = std::min(width - 1, int(std::ceil(std::max({a.x, b.x, c.x}))));
+    const int top = std::max(0, int(std::floor(std::min({a.y, b.y, c.y}))));
+    const int bottom = std::min(height - 1, int(std::ceil(std::max({a.y, b.y, c.y}))));
+    const float du = (b.y - c.y) * inverseArea, dv = (c.y - a.y) * inverseArea;
+    const float uy = (c.x - b.x) * inverseArea, vy = (a.x - c.x) * inverseArea;
+    const float padU = .25f * (std::abs(du) + std::abs(uy));
+    const float padV = .25f * (std::abs(dv) + std::abs(vy));
+    const float padW = .25f * (std::abs(du + dv) + std::abs(uy + vy));
+    for (int y = top; y <= bottom; ++y) {
+        float u = edge(b, c, left + .5f, y + .5f) * inverseArea;
+        float v = edge(c, a, left + .5f, y + .5f) * inverseArea;
+        for (int x = left; x <= right; ++x, u += du, v += dv) {
+            const float w = 1.f - u - v;
+            if constexpr (Multisample) {
+                if (u < -padU || v < -padV || w < -padW) continue;
+                for (int sample = 0; sample < 4; ++sample) {
+                    const float dx = sample & 1 ? .25f : -.25f;
+                    const float dy = sample & 2 ? .25f : -.25f;
+                    const float su = u + dx * du + dy * uy;
+                    const float sv = v + dx * dv + dy * vy;
+                    const float sw = 1.f - su - sv;
+                    if (su >= 0.f && sv >= 0.f && sw >= 0.f) paint(x, y, sample, su, sv, sw);
+                }
+            } else if (u >= 0.f && v >= 0.f && w >= 0.f) {
+                paint(x, y, u, v, w);
+            }
+        }
+    }
+}
+}
+
 void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uint32_t sequenceSeed) {
     switch (effect) {
         case VisualEffect::MarsFlight: drawMarsFlight(wire, ageMs); break;
         case VisualEffect::Sandstorm: drawSandstorm(wire, ageMs); break;
+        case VisualEffect::Snowstorm: drawSnowstorm(wire, ageMs); break;
         case VisualEffect::Tree: drawTree(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
         case VisualEffect::NeonRain: drawRain(wire, ageMs); break;
@@ -509,6 +557,189 @@ void VisualEffects::drawSandstorm(uint8_t* wire, uint32_t ageMs) const {
         const int y = 72 + int((grain >> 8) % 54) + (wave(x * 2 + i * 7) - 128) / 36;
         const int glow = 6 + depth + depth * strength / 95;
         for (int tail = 0; tail <= depth / 5; ++tail) light(x - tail, y, glow / (tail + 1));
+    }
+}
+
+void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
+    constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
+    const auto wave = [&](int phase) { return int(wave_[uint8_t(phase)]); };
+    const int drift = ageMs / 24;
+    const int gust = wave(ageMs / 22);
+    const int front = wave(ageMs / 91);
+    const auto addLight = [&](int x, int y, int amount) {
+        if (unsigned(x) >= width || unsigned(y) >= height) return;
+        auto& dst = wire[arcadePanelWireIndex(x, y)];
+        dst = std::min(int(dst) + amount, 255);
+    };
+
+    const auto pathX = [](float z) {
+        return 21.f * std::sin(z * .018f) + 7.f * std::sin(z * .037f);
+    };
+    constexpr float focal = 113.f;
+    const float cameraZ = ageMs / 28.f;
+    const float cameraX = pathX(cameraZ);
+    const float slope = (pathX(cameraZ + 3.f) - pathX(cameraZ - 3.f)) / 6.f;
+    const float yawCos = 1.f / std::sqrt(1.f + slope * slope);
+    const float yawSin = slope * yawCos;
+    const float cameraHeight = 24.f + (wave(ageMs / 58) - 128) / 82.f;
+    const int horizon = 72 + (wave(ageMs / 58) - 128) / 32;
+    const int moonX = 129 - int(yawSin * 65);
+    constexpr int moonY = 32, moonRadius = 13;
+    const auto moonVisibility = [&](int x, int y) {
+        const int cloud = wave(x * 2 - drift + wave(y * 4 + drift / 3) / 3);
+        const int veil = wave(5 * y - 2 * x + drift + wave(x + drift) / 5);
+        return std::clamp(210 - cloud - veil / 4, 0, 170);
+    };
+    const int moonlight = moonVisibility(moonX, moonY);
+    for (int x = 0; x < width; ++x) {
+        const int ridge = horizon + 3 + (wave(x * 2 + 19) + wave(x * 3 + 107)) / 30;
+        for (int y = 0; y < height; ++y) {
+            const int cloud = wave(x * 2 - drift + wave(y * 4 + drift / 3) / 3);
+            const int veil = wave(5 * y - 2 * x + drift + wave(x + drift) / 5);
+            int level = 22 + y / 4 + cloud / 11 + veil / 19;
+            if (y >= ridge) level -= 12;
+            if (y > horizon) {
+                const int powder = wave(x * 3 - drift * 2 + y * 17);
+                level += std::min(y - horizon, 24) * (8 + powder / 17) / 24;
+            }
+            const int dx = x - moonX, dy = y - moonY;
+            const int radius2 = dx * dx + dy * dy;
+            if (radius2 < 38 * 38) {
+                const int fog = moonVisibility(x, y);
+                const int halo = std::max(0, 55 - radius2 / 25);
+                const int disk = std::clamp(moonRadius * moonRadius + 14 - radius2, 0, 28);
+                const int surface = wave(x * 11 + y * 17) / 18;
+                level += (halo + disk * (132 + surface) / 28) * fog / 170;
+            }
+            wire[arcadePanelWireIndex(x, y)] = std::min(level, 255);
+        }
+    }
+
+    struct Vertex { float x, y, depth; };
+    const auto cameraDepth = [&](float x, float z) {
+        return (z - cameraZ) * yawCos + (x - cameraX) * yawSin;
+    };
+    const auto project = [&](float x, float y, float z) {
+        const float side = (x - cameraX) * yawCos - (z - cameraZ) * yawSin;
+        const float depth = 1.f / cameraDepth(x, z);
+        return Vertex{width / 2.f + side * focal * depth,
+                      horizon + (cameraHeight - y) * focal * depth, depth * 390000.f};
+    };
+
+    struct Spruce {
+        float x, z, depth, tall, radius;
+        uint32_t shape;
+    };
+    constexpr int chunkSize = 46, chunkCount = 10, treesPerChunk = 10;
+    std::array<Spruce, chunkCount * treesPerChunk> trees;
+    size_t treeCount = 0;
+    const int first = std::max(0, int(cameraZ) / chunkSize - 1);
+    for (int chunk = first; chunk < first + chunkCount; ++chunk) {
+        uint32_t forest = (uint32_t(chunk) + 1) * 0x9e3779b9u ^ 0x927d81efu;
+        for (int i = 0; i < treesPerChunk; ++i) {
+            const uint32_t shape = randomStep(forest);
+            const float z = chunk * chunkSize + float(randomStep(forest) % 736) / 16.f;
+            const float radius = 4.f + ((shape >> 7) & 31) * .28f;
+            const float spread = 26.f + radius * 1.4f + ((shape >> 20) & 127) * .95f;
+            const float x = pathX(z) + (shape & 1 ? spread : -spread);
+            const float depth = cameraDepth(x, z);
+            if (depth <= radius + 8.f || depth > 390.f) continue;
+            const float side = (x - cameraX) * yawCos - (z - cameraZ) * yawSin;
+            if (std::abs(side) > depth * .88f + radius + 6.f) continue;
+            trees[treeCount++] = {x, z, depth, 24.f + ((shape >> 13) & 63) * .72f, radius, shape};
+        }
+    }
+
+    // Soft, narrow silhouettes on the ground, projected opposite the moon.
+    for (size_t i = 0; i < treeCount; ++i) {
+        const auto& tree = trees[i];
+        const float length = std::min(tree.tall * .85f, tree.depth * .72f);
+        const float tipX = tree.x - length, tipZ = tree.z + length * .22f;
+        const float root = tree.radius * .42f;
+        if (cameraDepth(tipX, tipZ) <= 6.f) continue;
+        const auto a = project(tree.x + root, 0.f, tree.z - root);
+        const auto b = project(tree.x - root, 0.f, tree.z + root);
+        const auto c = project(tipX, 0.f, tipZ);
+        const int darkness = moonlight * std::max(0, 240 - int(tree.depth)) / 1300;
+        arcTriangle(a, b, c, width, height, [&](int x, int y, float u, float v, float) {
+            auto& dst = wire[arcadePanelWireIndex(x, y)];
+            const float edgeFade = std::min(1.f, std::min(u, v) * 9.f);
+            dst = std::max(0, int(dst) - int(darkness * edgeFade));
+        });
+    }
+
+    std::memset(treeDepth_, 0, sizeof(treeDepth_));
+    constexpr int sides = 8;
+    for (size_t i = 0; i < treeCount; ++i) {
+        const auto& tree = trees[i];
+        const int haze = std::clamp((int(tree.depth) - 28) * (18 + front / 35) / 36, 0, 192);
+        const float lean = (int((tree.shape >> 24) & 15) - 7) * .5f;
+        const int tiers = 4 + ((tree.shape >> 4) & 3);
+        uint32_t crown = tree.shape ^ 0x2d0b592du;
+        const auto face = [&](const Vertex& a, const Vertex& b, const Vertex& c, int shade) {
+            arcTriangle(a, b, c, width, height, [&](int x, int y, float u, float v, float w) {
+                const auto depth = uint16_t(u * a.depth + v * b.depth + w * c.depth);
+                auto& visible = treeDepth_[y * width + x];
+                if (depth <= visible) return;
+                visible = depth;
+                const int mist = 49 + wave(5 * y - 2 * x + drift) / 11;
+                wire[arcadePanelWireIndex(x, y)] = (shade * (255 - haze) + mist * haze) / 255;
+            });
+        };
+        std::array<Vertex, sides> lower, upper;
+        for (int tier = -1; tier < tiers; ++tier) {
+            const bool trunk = tier < 0;
+            const float progress = trunk ? 0.f : float(tier) / tiers;
+            const float bottom = trunk ? 0.f : tree.tall * (.17f + .72f * progress);
+            const float top = trunk ? tree.tall * .26f :
+                std::min(tree.tall, bottom + tree.tall * (2.1f / tiers));
+            const float radius = trunk ? tree.radius * .16f : tree.radius * (1.f - .88f * progress);
+            const int spin = (tree.shape >> 3) + tier * 11;
+            for (int side = 0; side < sides; ++side) {
+                const uint32_t branch = randomStep(crown);
+                const int angle = spin + side * (256 / sides);
+                const float nx = (wave(angle + 64) - 128) / 127.f;
+                const float nz = (wave(angle) - 128) / 127.f;
+                const float reach = radius * (.74f + float(branch & 63) / 120.f);
+                const float skirt = trunk ? 0.f : (int((branch >> 9) & 7) - 3) * .26f;
+                const float tipRadius = trunk ? radius * .85f : radius * .12f;
+                lower[side] = project(tree.x + lean * progress + nx * reach,
+                                      bottom + skirt, tree.z + nz * reach);
+                upper[side] = project(tree.x + lean * top / tree.tall + nx * tipRadius,
+                                      top, tree.z + nz * tipRadius);
+            }
+            for (int side = 0; side < sides; ++side) {
+                const int next = (side + 1) % sides;
+                const int lit = wave(spin + side * (256 / sides) + 28);
+                const int snow = trunk ? 0 : int((randomStep(crown) >> 28) & 7);
+                const int shade = trunk ? 15 + lit / 31 : 12 + snow * 3 + lit * (50 + moonlight) / 1040;
+                face(lower[side], lower[next], upper[side], shade);
+                face(upper[side], lower[next], upper[next], shade + (trunk ? 0 : snow));
+            }
+        }
+    }
+
+    uint32_t seed = 0x9b38aef3u;
+    // Subpixel heads and progressively longer trails suggest motion near the lens.
+    for (int i = 0; i < 1450; ++i) {
+        const uint32_t grain = randomStep(seed);
+        const int layer = i < 950 ? 0 : i < 1320 ? 1 : 2;
+        const uint32_t speed = 26 + (grain & 15) + 35 * layer;
+        const int phase = (grain >> 24) & 255;
+        const uint32_t baseX = (grain & 65535) + ageMs * speed / 8;
+        const uint32_t baseY = ((grain >> 8) & 65535) + ageMs * (3 + layer * 3) / 4;
+        const int sway = (wave(phase + ageMs / 33) - 128) * (2 + layer * 2);
+        const int wind = (wave(ageMs / 22 + layer * 13 + 192) - 128) * (4 + 3 * layer);
+        const unsigned x16 = (baseX + sway + wind + (1u << 12)) % ((width + 20) * 16);
+        const unsigned y16 = baseY % ((height + 12) * 16);
+        const int x = int(x16 >> 4) - 10, y = int(y16 >> 4) - 6;
+        const int glow = 7 + (grain & 15) + layer * 21 + gust / (24 - layer * 6);
+        const int fraction = x16 & 15;
+        addLight(x, y, glow * (16 - fraction) / 16);
+        addLight(x + 1, y, glow * fraction / 16);
+        const int trail = layer * (1 + gust / 73);
+        for (int tail = 1; tail <= trail; ++tail)
+            addLight(x - tail, y - tail / (4 + gust / 80), glow / (tail + 1));
     }
 }
 
