@@ -13,8 +13,8 @@ extern "C" const uint8_t font8x8_basic[128][8];
 namespace {
 
 enum : uint8_t { Ink = 192, Copper, Muted, Cream, Amber, Highlight, FlameSwatch,
-                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch, RaySwatch, ScanSwatch, TreeSwatch, SandstormSwatch, MarsSwatch, SnowstormSwatch };
-static_assert(SnowstormSwatch - FlameSwatch + 1 == EffectCount);
+                 StarSwatch, RainSwatch, InkSwatch, CircuitSwatch, MorphSwatch, ModelsSwatch, RaySwatch, ScanSwatch, TreeSwatch, SandstormSwatch, MarsSwatch, SnowstormSwatch, SunnySnowSwatch };
+static_assert(SunnySnowSwatch - FlameSwatch + 1 == EffectCount);
 
 void rect(uint8_t* wire, int left, int top, int width, int height, uint8_t color) {
     for (int y = top; y < top + height; ++y)
@@ -99,6 +99,8 @@ uint32_t LauncherScreen::colorRgb101010(unsigned index, uint8_t brightness) {
     } else if (index < Ink) {
         const auto fire = fireColor((index - 128) * 2);
         color = {9 + fire.red / 10, 4 + fire.green / 16, 8 + fire.blue / 16};
+    } else if (index == SunnySnowSwatch) {
+        color = {255, 215, 120};
     } else if (index == SnowstormSwatch) {
         color = {206, 230, 255};
     } else if (index == MarsSwatch) {

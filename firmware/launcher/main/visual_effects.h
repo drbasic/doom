@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 enum class VisualEffect : uint8_t {
-    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, RayScene, Hub75Scan, Tree, Sandstorm, MarsFlight, Snowstorm, Count,
+    Flame, Starfield, NeonRain, Ink, Circuit, Morph, Models, RayScene, Hub75Scan, Tree, Sandstorm, MarsFlight, Snowstorm, SunnySnow, Count,
 };
 constexpr int EffectCount = static_cast<int>(VisualEffect::Count);
 constexpr int EffectOptions = EffectCount + 1;
@@ -42,7 +42,7 @@ private:
     static constexpr int Width = 96, Height = 64;
     void drawMarsFlight(uint8_t* wire, uint32_t ageMs) const;
     void drawSandstorm(uint8_t* wire, uint32_t ageMs) const;
-    void drawSnowstorm(uint8_t* wire, uint32_t ageMs);
+    void drawSnowForest(uint8_t* wire, uint32_t ageMs, bool daylight);
     void drawTree(uint8_t* wire, uint32_t ageMs);
     uint16_t treeDepth_[192 * 128];
     void drawStars(uint8_t* wire, uint32_t ageMs) const;

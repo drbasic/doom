@@ -23,7 +23,7 @@ constexpr struct {
     {"INK IN WATER", "ink"}, {"CIRCUIT PULSE", "circuit"}, {"3D MORPH", "morph"},
     {"MODEL DEMO", "models"},
     {"RAY SCENE", "ray"}, {"HUB75 SCAN", "scan"}, {"3D TREE", "tree"}, {"SANDSTORM", "sandstorm"}, {"MARS FLIGHT", "mars"},
-    {"SNOWSTORM", "snowstorm"},
+    {"SNOWSTORM", "snowstorm"}, {"SUNNY SNOW", "sunnysnow"},
 };
 constexpr int BaseAnimationCount = int(VisualEffect::Models);
 constexpr int AnimationCount = BaseAnimationCount + EffectCount - int(VisualEffect::Tree);
@@ -187,6 +187,12 @@ Rgb effectColor(VisualEffect effect, int index) {
             return {float(std::min(255, 2 + blue * 4 + rose * 16)),
                     float(std::min(255, 3 + blue * 15 + rose * 4)),
                     float(std::min(255, 9 + blue * 15 + rose * 12))};
+        }
+        case VisualEffect::SunnySnow: {
+            constexpr Stop stops[] = {{0, {12, 35, 38}}, {38, {37, 76, 62}},
+                {81, {67, 118, 119}}, {108, {112, 163, 194}},
+                {155, {176, 214, 235}}, {190, {222, 237, 247}}, {255, {255, 255, 251}}};
+            return gradient(stops, index);
         }
         case VisualEffect::Snowstorm: {
             constexpr Stop stops[] = {{0, {3, 7, 15}}, {45, {34, 51, 72}},
@@ -406,7 +412,8 @@ void VisualEffects::draw(uint8_t* wire, VisualEffect effect, uint32_t ageMs, uin
     switch (effect) {
         case VisualEffect::MarsFlight: drawMarsFlight(wire, ageMs); break;
         case VisualEffect::Sandstorm: drawSandstorm(wire, ageMs); break;
-        case VisualEffect::Snowstorm: drawSnowstorm(wire, ageMs); break;
+        case VisualEffect::Snowstorm: drawSnowForest(wire, ageMs, false); break;
+        case VisualEffect::SunnySnow: drawSnowForest(wire, ageMs, true); break;
         case VisualEffect::Tree: drawTree(wire, ageMs); break;
         case VisualEffect::Starfield: drawStars(wire, ageMs); break;
         case VisualEffect::NeonRain: drawRain(wire, ageMs); break;
@@ -560,11 +567,11 @@ void VisualEffects::drawSandstorm(uint8_t* wire, uint32_t ageMs) const {
     }
 }
 
-void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
+void VisualEffects::drawSnowForest(uint8_t* wire, uint32_t ageMs, bool daylight) {
     constexpr int width = LauncherScreen::Width, height = LauncherScreen::Height;
     const auto wave = [&](int phase) { return int(wave_[uint8_t(phase)]); };
-    const int drift = ageMs / 24;
-    const int gust = wave(ageMs / 22);
+    const int drift = ageMs / (daylight ? 88 : 24);
+    const int gust = wave(ageMs / (daylight ? 124 : 22));
     const int front = wave(ageMs / 91);
     const auto addLight = [&](int x, int y, int amount) {
         if (unsigned(x) >= width || unsigned(y) >= height) return;
@@ -576,21 +583,22 @@ void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
         return 21.f * std::sin(z * .018f) + 7.f * std::sin(z * .037f);
     };
     constexpr float focal = 113.f;
-    const float cameraZ = ageMs / 28.f;
+    const float cameraZ = ageMs / (daylight ? 57.f : 28.f);
     const float cameraX = pathX(cameraZ);
     const float slope = (pathX(cameraZ + 3.f) - pathX(cameraZ - 3.f)) / 6.f;
     const float yawCos = 1.f / std::sqrt(1.f + slope * slope);
     const float yawSin = slope * yawCos;
     const float cameraHeight = 24.f + (wave(ageMs / 58) - 128) / 82.f;
     const int horizon = 72 + (wave(ageMs / 58) - 128) / 32;
-    const int moonX = 129 - int(yawSin * 65);
-    constexpr int moonY = 32, moonRadius = 13;
-    const auto moonVisibility = [&](int x, int y) {
+    const int lightX = 129 - int(yawSin * 65);
+    const int lightY = daylight ? 24 : 32;
+    const int lightRadius = daylight ? 9 : 13;
+    const auto lightVisibility = [&](int x, int y) {
         const int cloud = wave(x * 2 - drift + wave(y * 4 + drift / 3) / 3);
         const int veil = wave(5 * y - 2 * x + drift + wave(x + drift) / 5);
-        return std::clamp(210 - cloud - veil / 4, 0, 170);
+        return daylight ? 155 - cloud / 8 : std::clamp(210 - cloud - veil / 4, 0, 170);
     };
-    const int moonlight = moonVisibility(moonX, moonY);
+    const int lightStrength = lightVisibility(lightX, lightY);
     for (int x = 0; x < width; ++x) {
         const int ridge = horizon + 3 + (wave(x * 2 + 19) + wave(x * 3 + 107)) / 30;
         for (int y = 0; y < height; ++y) {
@@ -602,12 +610,16 @@ void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
                 const int powder = wave(x * 3 - drift * 2 + y * 17);
                 level += std::min(y - horizon, 24) * (8 + powder / 17) / 24;
             }
-            const int dx = x - moonX, dy = y - moonY;
+            if (daylight) {
+                level = 97 + y / 2 + cloud / 19 + veil / 26;
+                if (y >= ridge) level = 188 + cloud / 12 + veil / 17 + (y - ridge) / 4;
+            }
+            const int dx = x - lightX, dy = y - lightY;
             const int radius2 = dx * dx + dy * dy;
             if (radius2 < 38 * 38) {
-                const int fog = moonVisibility(x, y);
+                const int fog = lightVisibility(x, y);
                 const int halo = std::max(0, 55 - radius2 / 25);
-                const int disk = std::clamp(moonRadius * moonRadius + 14 - radius2, 0, 28);
+                const int disk = std::clamp(lightRadius * lightRadius + 14 - radius2, 0, 28);
                 const int surface = wave(x * 11 + y * 17) / 18;
                 level += (halo + disk * (132 + surface) / 28) * fog / 170;
             }
@@ -650,21 +662,26 @@ void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
         }
     }
 
-    // Soft, narrow silhouettes on the ground, projected opposite the moon.
+    // Soft, narrow silhouettes on the ground, away from the light.
     for (size_t i = 0; i < treeCount; ++i) {
         const auto& tree = trees[i];
-        const float length = std::min(tree.tall * .85f, tree.depth * .72f);
-        const float tipX = tree.x - length, tipZ = tree.z + length * .22f;
-        const float root = tree.radius * .42f;
+        const float length = std::min(tree.tall * (daylight ? 1.65f : .85f),
+                                      tree.depth * (daylight ? .86f : .72f));
+        const float tipX = tree.x - length * (daylight ? .35f : 1.f);
+        const float tipZ = tree.z + length * (daylight ? -.94f : .22f);
+        const float root = tree.radius * (daylight ? .78f : .42f);
+        const float rootZ = root * (daylight ? -.35f : -1.f);
         if (cameraDepth(tipX, tipZ) <= 6.f) continue;
-        const auto a = project(tree.x + root, 0.f, tree.z - root);
-        const auto b = project(tree.x - root, 0.f, tree.z + root);
+        const auto a = project(tree.x + root, 0.f, tree.z + rootZ);
+        const auto b = project(tree.x - root, 0.f, tree.z - rootZ);
         const auto c = project(tipX, 0.f, tipZ);
-        const int darkness = moonlight * std::max(0, 240 - int(tree.depth)) / 1300;
-        arcTriangle(a, b, c, width, height, [&](int x, int y, float u, float v, float) {
+        const int darkness = daylight ? std::max(0, 65 - int(tree.depth) / 5) :
+            lightStrength * std::max(0, 240 - int(tree.depth)) / 1300;
+        arcTriangle(a, b, c, width, height, [&](int x, int y, float u, float v, float along) {
             auto& dst = wire[arcadePanelWireIndex(x, y)];
-            const float edgeFade = std::min(1.f, std::min(u, v) * 9.f);
-            dst = std::max(0, int(dst) - int(darkness * edgeFade));
+            const float edgeFade = std::min(1.f, std::min(u, v) * (daylight ? 6.f : 9.f));
+            const float opacity = daylight ? edgeFade * (1.f - .62f * along) : edgeFade;
+            dst = std::max(0, int(dst) - int(darkness * opacity));
         });
     }
 
@@ -676,14 +693,24 @@ void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
         const float lean = (int((tree.shape >> 24) & 15) - 7) * .5f;
         const int tiers = 4 + ((tree.shape >> 4) & 3);
         uint32_t crown = tree.shape ^ 0x2d0b592du;
-        const auto face = [&](const Vertex& a, const Vertex& b, const Vertex& c, int shade) {
+        const auto face = [&](const Vertex& a, const Vertex& b, const Vertex& c, int shade,
+                              int snow, int lit, bool twoUpper) {
             arcTriangle(a, b, c, width, height, [&](int x, int y, float u, float v, float w) {
                 const auto depth = uint16_t(u * a.depth + v * b.depth + w * c.depth);
                 auto& visible = treeDepth_[y * width + x];
                 if (depth <= visible) return;
                 visible = depth;
-                const int mist = 49 + wave(5 * y - 2 * x + drift) / 11;
-                wire[arcadePanelWireIndex(x, y)] = (shade * (255 - haze) + mist * haze) / 255;
+                int material = shade;
+                if (daylight && snow >= 2) {
+                    const float elevation = twoUpper ? u + w : w;
+                    const float lowerSnowline = .35f - snow * .029f;
+                    const float upperSnowline = .58f + snow * .024f;
+                    const float cover = std::clamp((elevation - lowerSnowline) * 14.f, 0.f, 1.f) *
+                        std::clamp((upperSnowline - elevation) * 12.f, 0.f, 1.f);
+                    material += int((173 + lit / 4 - material) * cover);
+                }
+                const int mist = (daylight ? 151 : 49) + wave(5 * y - 2 * x + drift) / 11;
+                wire[arcadePanelWireIndex(x, y)] = (material * (255 - haze) + mist * haze) / 255;
             });
         };
         std::array<Vertex, sides> lower, upper;
@@ -712,18 +739,38 @@ void VisualEffects::drawSnowstorm(uint8_t* wire, uint32_t ageMs) {
                 const int next = (side + 1) % sides;
                 const int lit = wave(spin + side * (256 / sides) + 28);
                 const int snow = trunk ? 0 : int((randomStep(crown) >> 28) & 7);
-                const int shade = trunk ? 15 + lit / 31 : 12 + snow * 3 + lit * (50 + moonlight) / 1040;
-                face(lower[side], lower[next], upper[side], shade);
-                face(upper[side], lower[next], upper[next], shade + (trunk ? 0 : snow));
+                const int shade = trunk ? 15 + lit / 31 : 12 + snow * 3 + lit * (50 + lightStrength) / 1040;
+                const int foliage = daylight ? shade + (trunk ? 0 : 13 + lit / 10) : shade;
+                face(lower[side], lower[next], upper[side], foliage, snow, lit, false);
+                face(upper[side], lower[next], upper[next], foliage + snow, snow, lit, true);
             }
         }
     }
 
     uint32_t seed = 0x9b38aef3u;
     // Subpixel heads and progressively longer trails suggest motion near the lens.
-    for (int i = 0; i < 1450; ++i) {
+    for (int i = 0; i < (daylight ? 440 : 1450); ++i) {
         const uint32_t grain = randomStep(seed);
-        const int layer = i < 950 ? 0 : i < 1320 ? 1 : 2;
+        const int layer = i < (daylight ? 320 : 950) ? 0 : i < (daylight ? 420 : 1320) ? 1 : 2;
+        if (daylight) {
+            const unsigned x16 = ((grain & 65535) + ageMs * (2 + layer * 3) / 8 +
+                (wave(int(grain >> 24) + ageMs / 77) - 128) * (1 + layer)) % ((width + 20) * 16);
+            const unsigned y16 = (((grain >> 8) & 65535) + ageMs * (4 + layer * 5) / 12) % ((height + 12) * 16);
+            const int x = int(x16 >> 4) - 10, y = int(y16 >> 4) - 6;
+            const int fx = x16 & 15, fy = y16 & 15;
+            const int glow = 16 + layer * 21 + (grain & 15);
+            addLight(x, y, glow * (16 - fx) * (16 - fy) / 256);
+            addLight(x + 1, y, glow * fx * (16 - fy) / 256);
+            addLight(x, y + 1, glow * (16 - fx) * fy / 256);
+            addLight(x + 1, y + 1, glow * fx * fy / 256);
+            if (layer == 2) {
+                addLight(x - 1, y, glow / 3);
+                addLight(x + 2, y + 1, glow / 3);
+                addLight(x, y - 1, glow / 4);
+                addLight(x + 1, y + 2, glow / 4);
+            }
+            continue;
+        }
         const uint32_t speed = 26 + (grain & 15) + 35 * layer;
         const int phase = (grain >> 24) & 255;
         const uint32_t baseX = (grain & 65535) + ageMs * speed / 8;
